@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oddlings — Your Oddlings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'soft-cloud': '#F7F8F5',
+        'warm-white': '#FFFFFF',
+        'pale-cream': '#F6F1E8',
+        'deep-charcoal': '#30323A',
+        'secondary-grey': '#777B85',
+        'mint': '#B8DEC7',
+        'on-mint': '#143727',
+        'lavender': '#D9CEF1',
+        'on-lavender': '#1E1731',
+        'peach': '#F2CDBA',
+        'on-peach': '#2A170B',
+        'sky-blue': '#BFD9EA',
+        'on-sky-blue': '#031E2B',
+        'butter-yellow': '#F3E39D',
+        'on-butter-yellow': '#211B00',
+        'soft-coral': '#E9A9A2',
+        'on-soft-coral': '#34100D',
+        'primary': '#436653',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#B8DEC7',
+        'on-primary-container': '#143727',
+        'secondary': '#625A78',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9CEF1',
+        'on-secondary-container': '#1E1731',
+        'tertiary': '#745849',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#F2CDBA',
+        'on-tertiary-container': '#2A170B',
+        'surface': '#F7F8F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F6F1E8',
+        'surface-container': '#EFF1EC',
+        'surface-container-high': '#E6E8E2',
+        'on-surface': '#30323A',
+        'on-surface-variant': '#5A5E68',
+        'outline': '#737781',
+        'outline-variant': '#DFE2EE',
+        'success': '#2C4D3C',
+        'on-success': '#FFFFFF',
+        'success-container': '#C5EBD4',
+        'on-success-container': '#002113',
+        'warning': '#6A5E26',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F3E39D',
+        'on-warning-container': '#211B00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-mint selection:text-on-mint">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Shell Parity with GameHomeDesktop) -->
+    <header class="w-full px-gutter-lg pt-gutter-md pb-gutter-sm z-30">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-gutter-md rounded-full bg-surface-container-lowest border border-outline-variant px-gutter-lg py-gutter-sm shadow-sm">
+        <a href="#habitat" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full pr-2">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-mint text-on-mint">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">potted_plant</span>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface leading-none">Oddlings</span>
+          </span>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex items-center gap-gutter-xs">
+          <a href="#habitat" class="inline-flex items-center gap-1.5 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-4 py-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">yard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Habitat</span>
+          </a>
+          <a href="#collection" aria-current="page" class="inline-flex items-center gap-1.5 rounded-full bg-mint text-on-mint px-4 py-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">cruelty_free</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Creature Collection</span>
+          </a>
+          <a href="#discover" class="inline-flex items-center gap-1.5 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-4 py-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Discover</span>
+          </a>
+          <a href="#journal" class="inline-flex items-center gap-1.5 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-4 py-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Journal</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          </button>
+
+          <button type="button" aria-label="Player Profile" class="inline-flex items-center gap-2 rounded-full bg-lavender text-on-lavender pl-1.5 pr-3.5 py-1.5 hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-container-lowest text-on-lavender">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">face</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Profile</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Collection + Detail Workspace -->
+    <main class="flex-1 px-gutter-lg pb-gutter-lg">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Page Heading + Filter Row -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Your Oddlings</h1>
+            <span data-design-text-token="label-md" class="rounded-full bg-mint text-on-mint px-3 py-1 font-label text-label-md tabular-nums">4 of 8 Shown</span>
+          </div>
+
+          <!-- Filters: All, New, Favourite, By species, By habitat -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter Oddlings">
+            <button type="button" onclick="filterCards(&#39;all&#39;, this)" class="filter-chip rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-md">All</button>
+            <button type="button" onclick="filterCards(&#39;new&#39;, this)" class="filter-chip rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">New</button>
+            <button type="button" onclick="filterCards(&#39;fav&#39;, this)" class="filter-chip rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">Favourite</button>
+            <button type="button" onclick="filterCards(&#39;species&#39;, this)" class="filter-chip rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">By species</button>
+            <button type="button" onclick="filterCards(&#39;habitat&#39;, this)" class="filter-chip rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">By habitat</button>
+          </div>
+        </div>
+
+        <!-- 2-Column Split: Creature Grid (7 cols) + Creature Detail Panel (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left: Creature Cards Grid -->
+          <section aria-label="Creature cards" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+
+            <!-- Card 1: Pip -->
+            <div role="button" tabindex="0" data-tags="all new fav species" onclick="selectDetail(&#39;pip&#39;)" class="creature-card h-full rounded-xl bg-surface-container-lowest border-2 border-primary p-5 shadow-sm hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-3">
+              <div class="relative rounded-lg bg-surface-container-low overflow-hidden aspect-square">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVCAZcW5pmpMx6IrjDxxGxg8RMKj-ifqMq7--8P1CMw05L376RGJcm4CU5HP9ijuCbfxYpZ4MkVXhAWfKg5TGBoFde07EjftJIE1WKMs7_b4qUuUvnMa2qxm39fJwawwVCS1I2mgr52jnlx0MB6dgDLc5pwv_c_ll5E_Ho1DNWjrQrq6myR5fPRUpJ05kmIydQAbAu2GMHtQN27yJpYCXjypGxI93oRQI3MKSLIaAMNvISSnUm" alt="Pip the Sproutling" class="w-full h-full object-cover">
+                <span data-design-text-token="label-sm" class="absolute top-2.5 left-2.5 rounded-full bg-mint text-on-mint px-2.5 py-0.5 font-label text-label-sm">Common</span>
+                <span class="absolute top-2.5 right-2.5 inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-lowest text-soft-coral shadow-sm">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Pip</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sproutling • Round</p>
+                </div>
+                <span data-design-text-token="label-md" class="rounded-full bg-butter-yellow text-on-butter-yellow px-3 py-1 font-label text-label-md tabular-nums">Lv. 4</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-auto pt-1">
+                <span data-design-text-token="label-sm" class="rounded-full bg-lavender text-on-lavender px-2.5 py-0.5 font-label text-label-sm">Curious</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low text-on-surface px-2.5 py-0.5 font-label text-label-sm tabular-nums">96% Happy</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Momo -->
+            <div role="button" tabindex="0" data-tags="all fav habitat" onclick="selectDetail(&#39;momo&#39;)" class="creature-card h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-3">
+              <div class="relative rounded-lg bg-surface-container-low overflow-hidden aspect-square">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEpCSk-5rcez3ZQ2WOjXR7HUw1J_bjoMD3RUuOufQvCuEfqaW5SH68Y9nVHODtXIn53tjnL-6rSlDqKXdqCcNx2DFoXZ_4tMoEsMPE7w-gmBHxm7LDjWCubwwbzC83iiLr8CI7DXnibGz6aIrAb7kcVkQMzSdHGPIXcGZLh96rHPWIwlAf8M4NYboG3bl0T1ZpKYLWgkAdwXmGPR4pblXG9wdjTINNOG6gJ_GFcBY7kVGwTwsEHA" alt="Momo the Pebblepuff" class="w-full h-full object-cover">
+                <span data-design-text-token="label-sm" class="absolute top-2.5 left-2.5 rounded-full bg-lavender text-on-lavender px-2.5 py-0.5 font-label text-label-sm">Uncommon</span>
+                <span class="absolute top-2.5 right-2.5 inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-lowest text-soft-coral shadow-sm">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Momo</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pebblepuff • Compact</p>
+                </div>
+                <span data-design-text-token="label-md" class="rounded-full bg-butter-yellow text-on-butter-yellow px-3 py-1 font-label text-label-md tabular-nums">Lv. 3</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-auto pt-1">
+                <span data-design-text-token="label-sm" class="rounded-full bg-peach text-on-peach px-2.5 py-0.5 font-label text-label-sm">Lazy</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low text-on-surface px-2.5 py-0.5 font-label text-label-sm tabular-nums">91% Happy</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Lumi -->
+            <div role="button" tabindex="0" data-tags="all new species habitat" onclick="selectDetail(&#39;lumi&#39;)" class="creature-card h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-3">
+              <div class="relative rounded-lg bg-surface-container-low overflow-hidden aspect-square">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA4-Z76nyQlYakLFgdyP7YOeN8zThMMHaaDNju2ZYPLMZOPb4g48ixfP-Y8LXZTi7SChTBbD77kfb6KjckQPDgeWP8tvgmARhwFDAWMV1PmhCGcT6F_xPuCwVGfjyvct2jTi0ZYWfTfBO4fPbJMR6vsvbKvRlDeNxpxFL6uUiatylCjXV4oMxIQk9Qmze5FYwnSwBBTS4mYhhmN2BhT3lAIYMf1TKgAmgJlWYrgPCwDMmonV9Ns" alt="Lumi the Dewdrop" class="w-full h-full object-cover">
+                <span data-design-text-token="label-sm" class="absolute top-2.5 left-2.5 rounded-full bg-sky-blue text-on-sky-blue px-2.5 py-0.5 font-label text-label-sm">Rare</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Lumi</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dewdrop • Blob</p>
+                </div>
+                <span data-design-text-token="label-md" class="rounded-full bg-butter-yellow text-on-butter-yellow px-3 py-1 font-label text-label-md tabular-nums">Lv. 5</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-auto pt-1">
+                <span data-design-text-token="label-sm" class="rounded-full bg-sky-blue text-on-sky-blue px-2.5 py-0.5 font-label text-label-sm">Playful</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low text-on-surface px-2.5 py-0.5 font-label text-label-sm tabular-nums">98% Happy</span>
+              </div>
+            </div>
+
+            <!-- Card 4: Bramble -->
+            <div role="button" tabindex="0" data-tags="all new" onclick="selectDetail(&#39;bramble&#39;)" class="creature-card h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer flex flex-col gap-3">
+              <div class="relative rounded-lg bg-surface-container-low overflow-hidden aspect-square">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDiy6ObK5MGT-QPzbE-0Z2vNGF9ndr6S0YlRhdBWB_fY-NcJsDv4gMiQE5SrPGanxqYBAvfAqtKAH4BJTj9IWAWsd00e4F8U987pO5IBMMHbpVHh6P5rNtecQ_1gtHImpTGwV-O6Jk3J4YhXn7BDE2NHlzOf2t1BhVZO7oxIGW7vmLyDNtNajJfFlF1uYtb64igwpae5-_asDv0Rkamu5f45hr43tyZ52vRDuTC1pdn7xu9mi5Wh0CJiIs" alt="Bramble the Flutterkin" class="w-full h-full object-cover">
+                <span data-design-text-token="label-sm" class="absolute top-2.5 left-2.5 rounded-full bg-soft-coral text-on-soft-coral px-2.5 py-0.5 font-label text-label-sm">Rare</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Bramble</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Flutterkin • Winged</p>
+                </div>
+                <span data-design-text-token="label-md" class="rounded-full bg-butter-yellow text-on-butter-yellow px-3 py-1 font-label text-label-md tabular-nums">Lv. 2</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-auto pt-1">
+                <span data-design-text-token="label-sm" class="rounded-full bg-mint text-on-mint px-2.5 py-0.5 font-label text-label-sm">Brave</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low text-on-surface px-2.5 py-0.5 font-label text-label-sm tabular-nums">89% Happy</span>
+              </div>
+            </div>
+
+          </section>
+
+          <!-- Right: Creature Detail View -->
+          <aside aria-label="Selected creature details" class="lg:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 id="det-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Pip</h2>
+                <span id="det-stage" data-design-text-token="label-md" class="rounded-full bg-mint text-on-mint px-3 py-1 font-label text-label-md">Sprout • 12 days</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" aria-label="Rename creature" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                </button>
+                <button type="button" aria-label="Toggle favourite" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-soft-coral text-on-soft-coral">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Large Creature Preview -->
+            <div class="rounded-xl bg-surface-container-low p-4 flex flex-col items-center">
+              <img id="det-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBVCAZcW5pmpMx6IrjDxxGxg8RMKj-ifqMq7--8P1CMw05L376RGJcm4CU5HP9ijuCbfxYpZ4MkVXhAWfKg5TGBoFde07EjftJIE1WKMs7_b4qUuUvnMa2qxm39fJwawwVCS1I2mgr52jnlx0MB6dgDLc5pwv_c_ll5E_Ho1DNWjrQrq6myR5fPRUpJ05kmIydQAbAu2GMHtQN27yJpYCXjypGxI93oRQI3MKSLIaAMNvISSnUm" alt="Pip preview" class="w-48 h-48 rounded-xl object-cover">
+              <div class="flex items-center gap-2 mt-3">
+                <span id="det-personality" data-design-text-token="label-md" class="rounded-full bg-lavender text-on-lavender px-3 py-1 font-label text-label-md">Curious</span>
+                <span id="det-habitat" data-design-text-token="label-md" class="rounded-full bg-surface-container-lowest border border-outline-variant px-3 py-1 font-label text-label-md text-on-surface">Mossy Meadow</span>
+              </div>
+            </div>
+
+            <!-- Hunger, Energy, Happiness Meters -->
+            <div class="flex flex-col gap-3">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Hunger</span>
+                  <span id="det-hunger" data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">82%</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-peach w-4/5"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Energy</span>
+                  <span id="det-energy" data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">76%</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-sky-blue w-3/4"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Happiness</span>
+                  <span id="det-happy" data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">96%</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-mint w-11/12"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Traits & Discovered Abilities -->
+            <div class="flex flex-col gap-2">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Traits &amp; Abilities</h3>
+              <div id="det-traits" class="flex flex-wrap gap-1.5">
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-surface">Leaf Ears</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-surface">Curly Tail</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-butter-yellow text-on-butter-yellow px-3 py-1 font-label text-label-sm">Dewdrop Forager</span>
+              </div>
+            </div>
+
+            <!-- Recent Interactions -->
+            <div class="flex flex-col gap-1.5 rounded-xl bg-surface-container-low p-3.5">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Recent Interactions</h3>
+              <p id="det-recent" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Shared dewdrop berries with Momo by the lily pond.</p>
+            </div>
+
+            <!-- Care & Management Actions -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="inline-flex items-center justify-center gap-1 rounded-full bg-peach text-on-peach py-2.5 font-label text-label-md hover:opacity-90">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bakery_dining</span>
+                <span data-design-text-token="label-md">Feed</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center gap-1 rounded-full bg-lavender text-on-lavender py-2.5 font-label text-label-md hover:opacity-90">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports_esports</span>
+                <span data-design-text-token="label-md">Play</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center gap-1 rounded-full bg-primary text-on-primary py-2.5 font-label text-label-md hover:opacity-95">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+                <span data-design-text-token="label-md">Pet</span>
+              </button>
+            </div>
+
+            <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface py-2.5 font-label text-label-md hover:bg-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">yard</span>
+              <span data-design-text-token="label-md">Assign to Habitat</span>
+            </button>
+          </aside>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script data-stitch-original-script="36d236bac8f22508===../../images/creature_pip.jpg|||5d42cdb6f46c5659===../../images/creature_momo.jpg|||5a2578159b920934===../../images/creature_lumi.jpg|||9f8bdac3faeb5ceb===../../images/creature_bramble.jpg">
+    const creatures = {
+      pip: {
+        name: 'Pip', stage: 'Sprout • 12 days', img: 'https://lh3.googleusercontent.com/aida/ALJJyrBVCAZcW5pmpMx6IrjDxxGxg8RMKj-ifqMq7--8P1CMw05L376RGJcm4CU5HP9ijuCbfxYpZ4MkVXhAWfKg5TGBoFde07EjftJIE1WKMs7_b4qUuUvnMa2qxm39fJwawwVCS1I2mgr52jnlx0MB6dgDLc5pwv_c_ll5E_Ho1DNWjrQrq6myR5fPRUpJ05kmIydQAbAu2GMHtQN27yJpYCXjypGxI93oRQI3MKSLIaAMNvISSnUm',
+        personality: 'Curious', habitat: 'Mossy Meadow', hunger: '82%', energy: '76%', happy: '96%',
+        recent: 'Shared dewdrop berries with Momo by the lily pond.'
+      },
+      momo: {
+        name: 'Momo', stage: 'Bud • 18 days', img: 'https://lh3.googleusercontent.com/aida/ALJJyrAEpCSk-5rcez3ZQ2WOjXR7HUw1J_bjoMD3RUuOufQvCuEfqaW5SH68Y9nVHODtXIn53tjnL-6rSlDqKXdqCcNx2DFoXZ_4tMoEsMPE7w-gmBHxm7LDjWCubwwbzC83iiLr8CI7DXnibGz6aIrAb7kcVkQMzSdHGPIXcGZLh96rHPWIwlAf8M4NYboG3bl0T1ZpKYLWgkAdwXmGPR4pblXG9wdjTINNOG6gJ_GFcBY7kVGwTwsEHA',
+        personality: 'Lazy', habitat: 'Mossy Meadow', hunger: '74%', energy: '52%', happy: '91%',
+        recent: 'Napped beside the warm lantern stone for two hours.'
+      },
+      lumi: {
+        name: 'Lumi', stage: 'Bloom • 24 days', img: 'https://lh3.googleusercontent.com/aida/ALJJyrA4-Z76nyQlYakLFgdyP7YOeN8zThMMHaaDNju2ZYPLMZOPb4g48ixfP-Y8LXZTi7SChTBbD77kfb6KjckQPDgeWP8tvgmARhwFDAWMV1PmhCGcT6F_xPuCwVGfjyvct2jTi0ZYWfTfBO4fPbJMR6vsvbKvRlDeNxpxFL6uUiatylCjXV4oMxIQk9Qmze5FYwnSwBBTS4mYhhmN2BhT3lAIYMf1TKgAmgJlWYrgPCwDMmonV9Ns',
+        personality: 'Playful', habitat: 'Lily Pond', hunger: '90%', energy: '88%', happy: '98%',
+        recent: 'Splashed ripples across the glowing pond.'
+      },
+      bramble: {
+        name: 'Bramble', stage: 'Hatchling • 3 days', img: 'https://lh3.googleusercontent.com/aida/ALJJyrDiy6ObK5MGT-QPzbE-0Z2vNGF9ndr6S0YlRhdBWB_fY-NcJsDv4gMiQE5SrPGanxqYBAvfAqtKAH4BJTj9IWAWsd00e4F8U987pO5IBMMHbpVHh6P5rNtecQ_1gtHImpTGwV-O6Jk3J4YhXn7BDE2NHlzOf2t1BhVZO7oxIGW7vmLyDNtNajJfFlF1uYtb64igwpae5-_asDv0Rkamu5f45hr43tyZ52vRDuTC1pdn7xu9mi5Wh0CJiIs',
+        personality: 'Brave', habitat: 'Mossy Meadow', hunger: '68%', energy: '94%', happy: '89%',
+        recent: 'Explored the tallest glowcap mushroom.'
+      }
+    };
+
+    function selectDetail(key) {
+      const c = creatures[key];
+      document.getElementById('det-name').textContent = c.name;
+      document.getElementById('det-stage').textContent = c.stage;
+      document.getElementById('det-img').src = c.img;
+      document.getElementById('det-personality').textContent = c.personality;
+      document.getElementById('det-habitat').textContent = c.habitat;
+      document.getElementById('det-hunger').textContent = c.hunger;
+      document.getElementById('det-energy').textContent = c.energy;
+      document.getElementById('det-happy').textContent = c.happy;
+      document.getElementById('det-recent').textContent = c.recent;
+    }
+
+    function filterCards(tag, btn) {
+      document.querySelectorAll('.filter-chip').forEach(b => {
+        b.classList.remove('bg-primary', 'text-on-primary');
+        b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+      });
+      btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+      btn.classList.add('bg-primary', 'text-on-primary');
+      document.querySelectorAll('.creature-card').forEach(card => {
+        const tags = card.getAttribute('data-tags') || '';
+        card.classList.toggle('hidden', !tags.includes(tag));
+      });
+    }
+  </script>
+
+
+</body></html>

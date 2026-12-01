@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oddlings — Discover New Wonders</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'soft-cloud': '#F7F8F5',
+        'warm-white': '#FFFFFF',
+        'pale-cream': '#F6F1E8',
+        'deep-charcoal': '#30323A',
+        'secondary-grey': '#777B85',
+        'mint': '#B8DEC7',
+        'on-mint': '#143727',
+        'lavender': '#D9CEF1',
+        'on-lavender': '#1E1731',
+        'peach': '#F2CDBA',
+        'on-peach': '#2A170B',
+        'sky-blue': '#BFD9EA',
+        'on-sky-blue': '#031E2B',
+        'butter-yellow': '#F3E39D',
+        'on-butter-yellow': '#211B00',
+        'soft-coral': '#E9A9A2',
+        'on-soft-coral': '#34100D',
+        'primary': '#436653',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#B8DEC7',
+        'on-primary-container': '#143727',
+        'secondary': '#625A78',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9CEF1',
+        'on-secondary-container': '#1E1731',
+        'tertiary': '#745849',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#F2CDBA',
+        'on-tertiary-container': '#2A170B',
+        'surface': '#F7F8F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F6F1E8',
+        'surface-container': '#EFF1EC',
+        'surface-container-high': '#E6E8E2',
+        'on-surface': '#30323A',
+        'on-surface-variant': '#5A5E68',
+        'outline': '#737781',
+        'outline-variant': '#DFE2EE',
+        'success': '#2C4D3C',
+        'on-success': '#FFFFFF',
+        'success-container': '#C5EBD4',
+        'on-success-container': '#002113',
+        'warning': '#6A5E26',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F3E39D',
+        'on-warning-container': '#211B00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-mint selection:text-on-mint">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Shell Parity) -->
+    <header class="w-full px-gutter-lg pt-gutter-md pb-gutter-sm z-30">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-gutter-md rounded-full bg-surface-container-lowest border border-outline-variant px-gutter-lg py-gutter-sm shadow-sm">
+        <a href="#habitat" class="flex items-center gap-gutter-sm shrink-0 rounded-full pr-2">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-mint text-on-mint">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">potted_plant</span>
+          </span>
+          <span class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface leading-none">Oddlings</span>
+          </span>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex items-center gap-gutter-xs">
+          <a href="#habitat" class="inline-flex items-center gap-1.5 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-4 py-2 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">yard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Habitat</span>
+          </a>
+          <a href="#collection" class="inline-flex items-center gap-1.5 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-4 py-2 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">cruelty_free</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Creature Collection</span>
+          </a>
+          <a href="#discover" aria-current="page" class="inline-flex items-center gap-1.5 rounded-full bg-mint text-on-mint px-4 py-2 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Discover</span>
+          </a>
+          <a href="#journal" class="inline-flex items-center gap-1.5 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface px-4 py-2 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Journal</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button type="button" aria-label="Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          </button>
+          <button type="button" aria-label="Player Profile" class="inline-flex items-center gap-2 rounded-full bg-lavender text-on-lavender pl-1.5 pr-3.5 py-1.5">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-container-lowest text-on-lavender">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">face</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Profile</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Discover & Explore Content -->
+    <main class="flex-1 px-gutter-lg pb-gutter-lg">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-lg pt-gutter-sm">
+
+        <!-- Heading & Summary -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Discover New Wonders</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Track unlocked species, emerging traits, rare mutations, and hidden habitat flora.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="rounded-full bg-mint text-on-mint px-4 py-2 font-label text-label-md tabular-nums">4 Discovered</span>
+            <span data-design-text-token="label-md" class="rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant px-4 py-2 font-label text-label-md tabular-nums">2 Locked</span>
+          </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Discovery categories">
+          <button type="button" onclick="filterDisc(&#39;all&#39;, this)" class="disc-tab rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-md">All Discoveries</button>
+          <button type="button" onclick="filterDisc(&#39;species&#39;, this)" class="disc-tab rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">Unlocked Species</button>
+          <button type="button" onclick="filterDisc(&#39;traits&#39;, this)" class="disc-tab rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">New Traits</button>
+          <button type="button" onclick="filterDisc(&#39;mutations&#39;, this)" class="disc-tab rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">Rare Mutations</button>
+          <button type="button" onclick="filterDisc(&#39;habitat&#39;, this)" class="disc-tab rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-4 py-2 font-label text-label-md hover:bg-surface-container-low">Habitat Discoveries</button>
+        </div>
+
+        <!-- Discovery Journal Cards Grid -->
+        <section aria-label="Discovery journal entries" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+
+          <!-- Entry 1: Discovered Species (Sproutling) -->
+          <article data-cat="all species" class="disc-card h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex flex-col gap-3">
+            <div class="flex items-start gap-3.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVCAZcW5pmpMx6IrjDxxGxg8RMKj-ifqMq7--8P1CMw05L376RGJcm4CU5HP9ijuCbfxYpZ4MkVXhAWfKg5TGBoFde07EjftJIE1WKMs7_b4qUuUvnMa2qxm39fJwawwVCS1I2mgr52jnlx0MB6dgDLc5pwv_c_ll5E_Ho1DNWjrQrq6myR5fPRUpJ05kmIydQAbAu2GMHtQN27yJpYCXjypGxI93oRQI3MKSLIaAMNvISSnUm" alt="Sproutling" class="w-20 h-20 rounded-xl object-cover bg-surface-container-low shrink-0">
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="rounded-full bg-mint text-on-mint px-2.5 py-0.5 font-label text-label-sm">Species</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Discovered</span>
+                </div>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1.5">Sproutling</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Gentle meadow dwellers with leaf-shaped ears that perk up near water.</p>
+              </div>
+            </div>
+            <div class="mt-auto pt-3 border-t border-outline-variant flex flex-col gap-2">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><span class="font-label">Condition:</span> Starter habitat arrival</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">Leaf Ears</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">Dewdrop Forager</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Entry 2: Discovered Species (Dewdrop) -->
+          <article data-cat="all species traits" class="disc-card h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex flex-col gap-3">
+            <div class="flex items-start gap-3.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA4-Z76nyQlYakLFgdyP7YOeN8zThMMHaaDNju2ZYPLMZOPb4g48ixfP-Y8LXZTi7SChTBbD77kfb6KjckQPDgeWP8tvgmARhwFDAWMV1PmhCGcT6F_xPuCwVGfjyvct2jTi0ZYWfTfBO4fPbJMR6vsvbKvRlDeNxpxFL6uUiatylCjXV4oMxIQk9Qmze5FYwnSwBBTS4mYhhmN2BhT3lAIYMf1TKgAmgJlWYrgPCwDMmonV9Ns" alt="Dewdrop" class="w-20 h-20 rounded-xl object-cover bg-surface-container-low shrink-0">
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="rounded-full bg-sky-blue text-on-sky-blue px-2.5 py-0.5 font-label text-label-sm">New Trait</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Discovered</span>
+                </div>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1.5">Dewdrop</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Playful pond-loving Oddlings with shimmering pastel coats.</p>
+              </div>
+            </div>
+            <div class="mt-auto pt-3 border-t border-outline-variant flex flex-col gap-2">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><span class="font-label">Condition:</span> Place a Tiny Pond in habitat</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">Sparkle Eyes</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">Ripple Dancer</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Entry 3: Discovered Habitat Discovery (Glowcap Cluster) -->
+          <article data-cat="all habitat" class="disc-card h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex flex-col gap-3">
+            <div class="flex items-start gap-3.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjfLFzYRnW3DmKxFI5zKy0yn-DFq4Rhh-28gmgSuI5oNkpPibLX6NOyppA7ji_iKfeEkgOyaKyyjeKlNUptk9MNyDXHM0-4Ahu_Z64Y4V-n2xxQ9uzfg5Q24EqpecyQ76BqswQDoRDH-DBYKv89BkYq0VjNgrlcxOYeG8ZyX-Tc-BD_PTGWSCSpJPklNGIlAwj_gsW0_0OESN9XdwZd1UBym6zyEb8xcrJDFKBJcDx_-wD-rhj" alt="Glowcap Cluster" class="w-20 h-20 rounded-xl object-cover bg-surface-container-low shrink-0">
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="rounded-full bg-peach text-on-peach px-2.5 py-0.5 font-label text-label-sm">Habitat</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Discovered</span>
+                </div>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1.5">Glowcap Cluster</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bioluminescent mushrooms that soothe sleepy Oddlings at dusk.</p>
+              </div>
+            </div>
+            <div class="mt-auto pt-3 border-t border-outline-variant flex flex-col gap-2">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><span class="font-label">Condition:</span> Found by Pip during Golden Hour</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">+10 Calm</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">Soft Glow</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Entry 4: Discovered Species (Flutterkin) -->
+          <article data-cat="all species traits" class="disc-card h-full rounded-xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex flex-col gap-3">
+            <div class="flex items-start gap-3.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDiy6ObK5MGT-QPzbE-0Z2vNGF9ndr6S0YlRhdBWB_fY-NcJsDv4gMiQE5SrPGanxqYBAvfAqtKAH4BJTj9IWAWsd00e4F8U987pO5IBMMHbpVHh6P5rNtecQ_1gtHImpTGwV-O6Jk3J4YhXn7BDE2NHlzOf2t1BhVZO7oxIGW7vmLyDNtNajJfFlF1uYtb64igwpae5-_asDv0Rkamu5f45hr43tyZ52vRDuTC1pdn7xu9mi5Wh0CJiIs" alt="Flutterkin" class="w-20 h-20 rounded-xl object-cover bg-surface-container-low shrink-0">
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="rounded-full bg-soft-coral text-on-soft-coral px-2.5 py-0.5 font-label text-label-sm">Species</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Discovered</span>
+                </div>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1.5">Flutterkin</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tiny winged explorers that glide between wildflowers.</p>
+              </div>
+            </div>
+            <div class="mt-auto pt-3 border-t border-outline-variant flex flex-col gap-2">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><span class="font-label">Condition:</span> Reach 90% Habitat Happiness</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">Winged Body</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface">Pollen Glide</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Entry 5: LOCKED Rare Mutation -->
+          <article data-cat="all mutations" class="disc-card h-full rounded-xl bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-3">
+            <div class="flex items-start gap-3.5">
+              <div class="w-20 h-20 rounded-xl bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant">
+                <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">lock</span>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="rounded-full bg-lavender text-on-lavender px-2.5 py-0.5 font-label text-label-sm">Rare Mutation</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Locked</span>
+                </div>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1.5">??? Starlight Coat</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">An undiscovered mutation with shimmering nocturnal markings.</p>
+              </div>
+            </div>
+            <div class="mt-auto pt-3 border-t border-outline-variant flex flex-col gap-2">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"><span class="font-label">Hint:</span> Breed two Rare Oddlings during Night cycle</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-lowest px-2.5 py-0.5 font-label text-label-sm text-on-surface-variant">Trait Locked</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Entry 6: LOCKED Habitat Discovery -->
+          <article data-cat="all habitat" class="disc-card h-full rounded-xl bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-3">
+            <div class="flex items-start gap-3.5">
+              <div class="w-20 h-20 rounded-xl bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant">
+                <span class="material-symbols-outlined text-headline-md text-on-surface-variant" aria-hidden="true">lock</span>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-sm" class="rounded-full bg-butter-yellow text-on-butter-yellow px-2.5 py-0.5 font-label text-label-sm">Habitat</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Locked</span>
+                </div>
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1.5">??? Whispering Arch</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Undiscovered ancient garden landmark for your Oddlings.</p>
+              </div>
+            </div>
+            <div class="mt-auto pt-3 border-t border-outline-variant flex flex-col gap-2">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"><span class="font-label">Hint:</span> Raise 5 Oddlings to Lv. 5 in Mossy Meadow</p>
+              <div class="flex flex-wrap gap-1.5">
+                <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-lowest px-2.5 py-0.5 font-label text-label-sm text-on-surface-variant">Undiscovered</span>
+              </div>
+            </div>
+          </article>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function filterDisc(cat, btn) {
+      document.querySelectorAll('.disc-tab').forEach(b => {
+        b.classList.remove('bg-primary', 'text-on-primary');
+        b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+      });
+      btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+      btn.classList.add('bg-primary', 'text-on-primary');
+      document.querySelectorAll('.disc-card').forEach(c => {
+        const tags = c.getAttribute('data-cat') || '';
+        c.classList.toggle('hidden', !tags.includes(cat));
+      });
+    }
+  </script>
+
+
+</body></html>

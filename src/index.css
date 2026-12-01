@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme {
+  --color-soft-cloud: #F7F8F5;
+  --color-warm-white: #FFFFFF;
+  --color-pale-cream: #F6F1E8;
+  --color-deep-charcoal: #30323A;
+  --color-secondary-grey: #777B85;
+  --color-mint: #B8DEC7;
+  --color-on-mint: #143727;
+  --color-lavender: #D9CEF1;
+  --color-on-lavender: #1E1731;
+  --color-peach: #F2CDBA;
+  --color-on-peach: #2A170B;
+  --color-sky-blue: #BFD9EA;
+  --color-on-sky-blue: #031E2B;
+  --color-butter-yellow: #F3E39D;
+  --color-on-butter-yellow: #211B00;
+  --color-soft-coral: #E9A9A2;
+  --color-on-soft-coral: #34100D;
+
+  --color-primary: #436653;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #B8DEC7;
+  --color-on-primary-container: #143727;
+  --color-secondary: #625A78;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #D9CEF1;
+  --color-on-secondary-container: #1E1731;
+  --color-tertiary: #745849;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #F2CDBA;
+  --color-on-tertiary-container: #2A170B;
+
+  --color-surface: #F7F8F5;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F6F1E8;
+  --color-surface-container: #EFF1EC;
+  --color-surface-container-high: #E6E8E2;
+  --color-on-surface: #30323A;
+  --color-on-surface-variant: #5A5E68;
+  --color-outline: #737781;
+  --color-outline-variant: #DFE2EE;
+
+  --color-success: #2C4D3C;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #C5EBD4;
+  --color-on-success-container: #002113;
+  --color-warning: #6A5E26;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #F3E39D;
+  --color-on-warning-container: #211B00;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #410002;
+
+  --font-display: 'Nunito', sans-serif;
+  --font-headline: 'Nunito', sans-serif;
+  --font-title: 'Nunito', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-label: 'Nunito', sans-serif;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #F7F8F5;
+  color: #30323A;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display,
+.font-headline,
+.font-title,
+.font-label {
+  font-family: 'Nunito', sans-serif;
+}
+
+.font-body {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.habitat-grid-pattern {
+  background-image: linear-gradient(to right, rgba(67, 102, 83, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(67, 102, 83, 0.22) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow {
+    animation: none;
+  }
+}
+
+/* Cozy subtle scrollbar for panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(48, 50, 58, 0.16);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(48, 50, 58, 0.28);
+}
+
+/* Touch friendly canvas */
+canvas {
+  touch-action: none;
+  display: block;
+}

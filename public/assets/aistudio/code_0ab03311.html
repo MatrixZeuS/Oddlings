@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oddlings — Habitat Builder (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'soft-cloud': '#F7F8F5',
+        'warm-white': '#FFFFFF',
+        'pale-cream': '#F6F1E8',
+        'deep-charcoal': '#30323A',
+        'secondary-grey': '#777B85',
+        'mint': '#B8DEC7',
+        'on-mint': '#143727',
+        'lavender': '#D9CEF1',
+        'on-lavender': '#1E1731',
+        'peach': '#F2CDBA',
+        'on-peach': '#2A170B',
+        'sky-blue': '#BFD9EA',
+        'on-sky-blue': '#031E2B',
+        'butter-yellow': '#F3E39D',
+        'on-butter-yellow': '#211B00',
+        'soft-coral': '#E9A9A2',
+        'on-soft-coral': '#34100D',
+        'primary': '#436653',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#B8DEC7',
+        'on-primary-container': '#143727',
+        'secondary': '#625A78',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9CEF1',
+        'on-secondary-container': '#1E1731',
+        'tertiary': '#745849',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#F2CDBA',
+        'on-tertiary-container': '#2A170B',
+        'surface': '#F7F8F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F6F1E8',
+        'surface-container': '#EFF1EC',
+        'surface-container-high': '#E6E8E2',
+        'on-surface': '#30323A',
+        'on-surface-variant': '#5A5E68',
+        'outline': '#737781',
+        'outline-variant': '#DFE2EE',
+        'success': '#2C4D3C',
+        'on-success': '#FFFFFF',
+        'success-container': '#C5EBD4',
+        'on-success-container': '#002113',
+        'warning': '#6A5E26',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F3E39D',
+        'on-warning-container': '#211B00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .habitat-grid-pattern {
+      background-image: linear-gradient(to right, rgba(67, 102, 83, 0.22) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(67, 102, 83, 0.22) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-mint selection:text-on-mint">
+  <div class="relative min-h-[884px] w-full flex flex-col justify-between overflow-hidden bg-surface-container-low" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 3D Habitat Background -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrA74oD8M7BSUISnWJ0MiW086cP2jphYZQdpZviMKYmoqRgD7NJpyzJnbLCWxEKQQMS8oh3LS0MKH19I2nC6knrLxJhVnGPz_dbYm3cPQNa8iPL6xSuGdy685zq3Vr4j9f8_vH907NEvYWBNSbSm27IAoDn0d0nArHEXBTpHfLL8UovFwnYumP9Zwz34AQiQa_5Ls9NZQoN_8Ksn7zKCj2boxY9UDKCz3hFr7xM2Lt8b0M6LS6ljRCKG" alt="Mossy Meadow 3D miniature habitat in builder mode" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 habitat-grid-pattern pointer-events-none"></div>
+
+    <!-- Top Mobile Editor Bar -->
+    <header class="relative z-20 p-gutter-md flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <a href="#habitat" aria-label="Back to Habitat" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+
+        <div class="flex items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant px-2 py-1 shadow-sm">
+          <button type="button" aria-label="Undo" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">undo</span>
+          </button>
+          <button type="button" aria-label="Redo" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">redo</span>
+          </button>
+          <button type="button" aria-label="Toggle grid" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mint text-on-mint">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_on</span>
+          </button>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-1 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-md shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+          <span data-design-text-token="label-md">Save</span>
+        </button>
+      </div>
+
+      <!-- Placement Mode Indicator -->
+      <div class="self-start inline-flex items-center gap-2 rounded-full bg-surface-container-lowest border border-outline-variant px-3.5 py-1.5 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Place • Glowcap Cluster</span>
+      </div>
+    </header>
+
+    <!-- Bottom Touch-Friendly Object Tray -->
+    <section aria-label="Object tray" class="relative z-20 rounded-t-2xl bg-surface-container-lowest border-t border-outline-variant p-gutter-md shadow-lg flex flex-col gap-3">
+      <!-- Quick Tools Row -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" class="inline-flex items-center justify-center gap-1 rounded-full bg-primary text-on-primary py-1.5 font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add_location_alt</span>
+          <span data-design-text-token="label-sm">Place</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center gap-1 rounded-full bg-surface-container-low text-on-surface py-1.5 font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">rotate_right</span>
+          <span data-design-text-token="label-sm">Rotate</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center gap-1 rounded-full bg-surface-container-low text-on-surface py-1.5 font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">open_with</span>
+          <span data-design-text-token="label-sm">Move</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center gap-1 rounded-full bg-error-container text-on-error-container py-1.5 font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+          <span data-design-text-token="label-sm">Delete</span>
+        </button>
+      </div>
+
+      <!-- Categories -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button type="button" class="rounded-full bg-mint text-on-mint px-3 py-1 font-label text-label-sm shrink-0">Mushrooms</button>
+        <button type="button" class="rounded-full bg-surface-container-low text-on-surface px-3 py-1 font-label text-label-sm shrink-0">Plants</button>
+        <button type="button" class="rounded-full bg-surface-container-low text-on-surface px-3 py-1 font-label text-label-sm shrink-0">Trees</button>
+        <button type="button" class="rounded-full bg-surface-container-low text-on-surface px-3 py-1 font-label text-label-sm shrink-0">Flowers</button>
+        <button type="button" class="rounded-full bg-surface-container-low text-on-surface px-3 py-1 font-label text-label-sm shrink-0">Water</button>
+        <button type="button" class="rounded-full bg-surface-container-low text-on-surface px-3 py-1 font-label text-label-sm shrink-0">Rocks</button>
+        <button type="button" class="rounded-full bg-surface-container-low text-on-surface px-3 py-1 font-label text-label-sm shrink-0">Shelters</button>
+      </div>
+
+      <!-- Horizontal Illustrated Tiles -->
+      <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+        <button type="button" class="w-28 shrink-0 rounded-xl bg-mint/30 border-2 border-primary p-2 flex flex-col items-center gap-1.5">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjfLFzYRnW3DmKxFI5zKy0yn-DFq4Rhh-28gmgSuI5oNkpPibLX6NOyppA7ji_iKfeEkgOyaKyyjeKlNUptk9MNyDXHM0-4Ahu_Z64Y4V-n2xxQ9uzfg5Q24EqpecyQ76BqswQDoRDH-DBYKv89BkYq0VjNgrlcxOYeG8ZyX-Tc-BD_PTGWSCSpJPklNGIlAwj_gsW0_0OESN9XdwZd1UBym6zyEb8xcrJDFKBJcDx_-wD-rhj" alt="Glowcap" class="w-16 h-16 rounded-lg object-cover">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Glowcap</span>
+        </button>
+        <button type="button" class="w-28 shrink-0 rounded-xl bg-surface-container-low border border-outline-variant p-2 flex flex-col items-center gap-1.5">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJhhez-slUpXnVsT8RSeDMIYMRlVD7lNBRFRQ01aFGQZDIVsLs5Jrv5C4PBLqYQf6ggYbtjjsNgL1NZAD1WxGFR5hONGLRmSoU7qilu2KSwU_5MLlsFilq-IXr-db1pWw7gtxjO77Eya3Fay6iHV6nxDuF-_lqUaoZavTfHsDSb9bXoMXQk2hz2UXgG2vNVJ43upWRSf6liKc7hSHVOGp5Es4v7gP-zbIx2uH_0WN3K8ePtQ" alt="Cottage" class="w-16 h-16 rounded-lg object-cover">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Cottage</span>
+        </button>
+        <button type="button" class="w-28 shrink-0 rounded-xl bg-surface-container-low border border-outline-variant p-2 flex flex-col items-center gap-1.5">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7Zp6vsuLVk_Fdm7srAHbrDydymAtAMLzYNgDQr7Ar_SuZYc70M0rd754Us6cCiUStfzR677bkczgh52xazxP4Wr5vfAJl45ZnXE3XGRKjddAyT8qPabjfWK0Vu6M6Wml_bnhJ_v8ADvm37Qfk_-81iDV0GIlRpLhCMhxrJy-4FRpVz2adm96QJ0I7sSgTeZAzxg_Bp-C1lQxkRZW_Z9eW-cTZYirIbAQmD-5I4PlewUn60v-SmbQ4ZGAP" alt="Berries" class="w-16 h-16 rounded-lg object-cover">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Berries</span>
+        </button>
+        <button type="button" class="w-28 shrink-0 rounded-xl bg-surface-container-low border border-outline-variant p-2 flex flex-col items-center gap-1.5">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgRd86rmEOtq1XYDeDJwdR35petq6V-S1X3mXp7oDc5Zzha3fV6peUPL90a133zn_omArHHUB_jjnAJeXtMFoZS_o_aDMMHa6VnBFpghPSdrmwhDtzl9QFj_L4c38xy3i64NkSViUCq1YPmWgyAFUOetuyBeY0qJEApFD6PTG0TL8ddGDtVTI3msPkybP5aM6L9hL28otBH1lOt0nzmev6CDt-da08l5_HDXT3C4Nr9H6pdP4" alt="Flowers" class="w-16 h-16 rounded-lg object-cover">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Flowers</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>
