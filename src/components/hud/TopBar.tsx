@@ -1,15 +1,18 @@
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../game/core/GameState';
 import { chapterAtLeast, getChapter } from '../../data/chapters';
 import { ItemIcon } from '../common/ItemIcon';
 import { MATERIAL_IDS, MATERIALS } from '../../data/materials';
 import { AREAS } from '../../data/worldAreas';
 import { WEATHER_LABELS } from '../../data/sanctuaries';
-import { cycleTimeOfDay, cycleWeather, enterPhotoMode, setSimSpeed, toggleMute, togglePause } from '../../game/core/GameManager';
+import { cycleTimeOfDay, cycleWeather, enterPhotoMode, openIslandsModal, setSimSpeed, toggleMute, togglePause } from '../../game/core/GameManager';
 import { evaluateDayNight } from '../../three/lighting/dayNight';
 import type { ItemId, SanctuaryWeather } from '../../types/save';
 import {
+  Backpack,
   Camera,
   CloudRain,
+  Compass,
   FastForward,
   Heart,
   MapPin,
@@ -60,6 +63,8 @@ export function TopBar() {
   const muted = useGame((s) => s.ui.muted);
   const paused = useGame((s) => s.ui.paused);
   const simSpeed = useGame((s) => s.ui.simSpeed);
+  const [bagOpen, setBagOpen] = useState(false);
+  const bagRef = useRef<HTMLDivElement>(null);
 
   const ch = getChapter(chapterId);
   const dn = evaluateDayNight(timeOfDay);
@@ -69,7 +74,17 @@ export function TopBar() {
     ...(mode === 'cozy' || chapterAtLeast(chapterId, 'ch2') || inv.sweetberry > 0 ? (['sweetberry'] as ItemId[]) : []),
     ...MATERIAL_IDS.filter((m) => inv[m] > 0 || mode === 'cozy' || chapterAtLeast(chapterId, 'ch3')),
   ];
+  const totalItems = shown.reduce((sum, i) => sum + (inv[i] ?? 0), 0);
   const areaName = AREAS.find((a) => a.id === area)?.name;
+
+  useEffect(() => {
+    if (!bagOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (bagRef.current && !bagRef.current.contains(e.target as Node)) setBagOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [bagOpen]);
 
   return (
     <header className="topbar">
@@ -83,9 +98,14 @@ export function TopBar() {
       {mode === 'cozy' ? (
         <div className="topbar-cozy-meta">
           {areaName && (
-            <div className="topbar-area pill" aria-live="polite">
+            <button
+              type="button"
+              className="topbar-area pill topbar-area-btn"
+              onClick={() => openIslandsModal(true)}
+              title="Visit floating islands"
+            >
               <MapPin size={14} /> {areaName}
-            </div>
+            </button>
           )}
           <div className="topbar-stat pill" title="Oddlings in your sanctuary">
             <PawPrint size={13} />
@@ -98,23 +118,65 @@ export function TopBar() {
         </div>
       ) : (
         areaName && (
-          <div className="topbar-area pill" aria-live="polite">
+          <button
+            type="button"
+            className="topbar-area pill topbar-area-btn"
+            onClick={() => openIslandsModal(true)}
+            title="Visit floating islands"
+          >
             <MapPin size={14} /> {areaName}
-          </div>
+          </button>
         )
       )}
       <div className="topbar-right">
         {shown.length > 0 && (
-          <div className="topbar-inventory pill" aria-label="Inventory">
-            {shown.map((i) => (
-              <span key={i} className="inv-item" title={i === 'sweetberry' ? 'Sweetberries' : MATERIALS[i as keyof typeof MATERIALS]?.name}>
-                <ItemIcon item={i} size={19} />
-                <b>{inv[i] ?? 0}</b>
-              </span>
-            ))}
+          <div className="topbar-bag-wrap" ref={bagRef}>
+            <div className="topbar-inventory pill" aria-label="Inventory">
+              {shown.map((i) => (
+                <span key={i} className="inv-item" title={i === 'sweetberry' ? 'Sweetberries' : MATERIALS[i as keyof typeof MATERIALS]?.name}>
+                  <ItemIcon item={i} size={19} />
+                  <b>{inv[i] ?? 0}</b>
+                </span>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={`topbar-bag-btn pill ${bagOpen ? 'active' : ''}`}
+              aria-label={`Open bag (${totalItems} items)`}
+              aria-expanded={bagOpen}
+              onClick={() => setBagOpen((o) => !o)}
+            >
+              <Backpack size={15} />
+              <span>Bag</span>
+              <b>{totalItems}</b>
+            </button>
+            {bagOpen && (
+              <div className="topbar-bag-popover card" role="dialog" aria-label="Sanctuary Bag">
+                {shown.map((i) => {
+                  const label = i === 'sweetberry' ? 'Sweetberries' : MATERIALS[i as keyof typeof MATERIALS]?.name ?? i;
+                  return (
+                    <div key={i} className="bag-popover-row">
+                      <ItemIcon item={i} size={20} />
+                      <span>{label}</span>
+                      <b>{inv[i] ?? 0}</b>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
         <div className="topbar-controls pill" role="group" aria-label="Sanctuary controls">
+          <button
+            type="button"
+            className="hud-ctrl-btn"
+            onClick={() => openIslandsModal(true)}
+            aria-label="Travel Islands"
+            title="Skyway Islands"
+          >
+            <Compass size={15} />
+            <span className="hud-ctrl-label">Islands</span>
+          </button>
           {mode === 'cozy' && (
             <>
               <button

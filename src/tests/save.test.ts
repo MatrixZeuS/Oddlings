@@ -4,7 +4,7 @@ import { validateSave } from '../utils/validation';
 import { migrateSave, saveService } from '../services/saveService';
 import { cozyLifeSaveService } from '../services/cozyLifeSaveService';
 import { CHAPTERS } from '../data/chapters';
-import { GATES, ZONES, COLLECTIBLE_SPAWNS, INTERACTABLES } from '../data/worldAreas';
+import { GATES, ZONES, COLLECTIBLE_SPAWNS, INTERACTABLES, PORTALS, TRAVEL_ISLANDS } from '../data/worldAreas';
 import { isWalkable } from '../game/world/WorldManager';
 import { EGG_DEFINITIONS } from '../data/eggDefinitions';
 
@@ -59,6 +59,19 @@ describe('world layout', () => {
       if (g.opensAt !== null) expect(isWalkable(g.x, g.z, 0.3, 'prologue', [], 'cozy')).toBe(true);
     }
     expect(ZONES.length).toBeGreaterThan(5);
+  });
+  it('portals and floating island landing spots are walkable', () => {
+    for (const p of PORTALS) {
+      expect(isWalkable(p.x, p.z, 0.3, 'ch6', [], 'story'), p.id).toBe(true);
+      if (p.targetIslandId) {
+        const dest = TRAVEL_ISLANDS.find((isl) => isl.id === p.targetIslandId);
+        expect(dest, `${p.id}-target`).toBeDefined();
+      }
+    }
+    for (const isl of TRAVEL_ISLANDS) {
+      expect(isWalkable(isl.landing[0], isl.landing[1], 0.3, 'ch6', [], 'cozy'), isl.id).toBe(true);
+      if (!isl.minChapter) expect(isWalkable(isl.landing[0], isl.landing[1], 0.3, 'prologue', [], 'story'), `${isl.id}-prologue`).toBe(true);
+    }
   });
 });
 

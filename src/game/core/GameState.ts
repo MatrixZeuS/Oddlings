@@ -117,6 +117,7 @@ export interface UIState {
   loaded: boolean;
   activeArea: string | null;
   objectiveFlash: number;
+  islandsOpen: boolean;
 }
 
 export const initialUI: UIState = {
@@ -141,6 +142,7 @@ export const initialUI: UIState = {
   loaded: false,
   activeArea: null,
   objectiveFlash: 0,
+  islandsOpen: false,
 };
 
 export interface GameStoreState {

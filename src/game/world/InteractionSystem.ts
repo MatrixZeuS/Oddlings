@@ -1,8 +1,9 @@
 import { getSave, getUI, pushToast, updateSave, updateUI } from '../core/GameState';
 import { runtime, setEmote } from '../core/Runtime';
-import { INTERACTABLES, GATES, COLLECTIBLE_SPAWNS } from '../../data/worldAreas';
+import { INTERACTABLES, GATES, COLLECTIBLE_SPAWNS, PORTALS } from '../../data/worldAreas';
 import { chapterAtLeast } from '../../data/chapters';
 import { isGateOpen } from './WorldManager';
+import { openIslandsModal, travelToIsland } from '../core/GameManager';
 import { availableSpawns, collect, itemName } from '../inventory/MaterialManager';
 import { beginHatch, discoverEgg } from '../eggs/EggManager';
 import { eggTitle } from '../eggs/EggFactory';
@@ -26,7 +27,11 @@ type Candidate = { id: string; label: string; verb: string; x: number; z: number
 const EGG_CHAPTER: Record<string, Parameters<typeof chapterAtLeast>[1]> = {
   hollow_egg: 'ch1',
   crystal_egg: 'ch3',
+  moss_egg: 'ch3',
+  starlight_egg: 'ch4',
   first_egg: 'prologue',
+  cloud_egg: 'prologue',
+  shadow_egg: 'prologue',
   crafted: 'ch5',
 };
 
@@ -193,6 +198,24 @@ export function updateInteractions(dt: number): void {
     add({ id: `gate:${g.id}`, label: g.name, verb: 'Inspect', x: g.x, z: g.z, priority: 0, run: () => showDialog({ title: g.name, lines: [g.lockedText] }) }, g.radius + 1.6);
   }
 
+  for (const p of PORTALS) {
+    add(
+      {
+        id: `portal:${p.id}`,
+        label: p.label,
+        verb: p.verb,
+        x: p.x,
+        z: p.z,
+        priority: 2.3,
+        run: () => {
+          if (p.opensIslands) openIslandsModal(true);
+          else if (p.targetIslandId) travelToIsland(p.targetIslandId);
+        },
+      },
+      p.radius,
+    );
+  }
+
   for (const sp of availableSpawns(s)) {
     add({ id: `col:${sp.id}`, label: itemName(sp.item), verb: sp.item === 'sweetberry' ? 'Pick' : 'Collect', x: sp.x, z: sp.z, priority: 2.5, run: () => collectWithAnim(sp.id) }, 1.7);
   }
@@ -289,6 +312,7 @@ export function buildPois(): PointOfInterest[] {
   for (const e of Object.values(s.eggs)) if (e.state === 'discovered') pois.push({ id: e.id, x: e.position[0], z: e.position[1], kind: 'egg' });
   for (const o of s.habitat.objects) pois.push({ id: o.uid, x: o.x, z: o.z, kind: 'habitat', fn: HABITAT_ITEMS[o.itemId].fn, food: o.food });
   for (const l of LANDMARK_POIS) pois.push({ id: l.id, x: l.x, z: l.z, kind: 'landmark' });
+  for (const p of PORTALS) pois.push({ id: p.id, x: p.x, z: p.z, kind: 'landmark' });
   return pois;
 }
 

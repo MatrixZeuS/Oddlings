@@ -18,12 +18,12 @@ function recompute(): void {
 }
 
 /** Keyboard input. Ignores keys while typing in UI fields. Returns an unsubscribe function. */
-export function attachKeyboard(handlers: { onEscape: () => void; onRotateItem: () => void; onTogglePaint?: () => void }): () => void {
 export function attachKeyboard(handlers: {
   onEscape: () => void;
   onRotateItem: () => void;
   onPause?: () => void;
   onMute?: () => void;
+  onTogglePaint?: () => void;
 }): () => void {
   const down = (e: KeyboardEvent) => {
     if (isTyping(e)) return;
@@ -39,13 +39,10 @@ export function attachKeyboard(handlers: {
         performInteract();
       }
     }
-    if (e.code === 'Escape') handlers.onEscape();
-    if (e.code === 'KeyR') handlers.onRotateItem();
-    if (e.code === 'KeyQ') runtime.camera.yaw += 0.25;
-    if (e.code === 'KeyP' && !e.repeat) handlers.onTogglePaint?.();
     if (e.code === 'Escape' && !e.repeat) handlers.onEscape();
     if (e.code === 'KeyP' && !e.repeat) handlers.onPause?.();
     if (e.code === 'KeyM' && !e.repeat) handlers.onMute?.();
+    if (e.code === 'KeyF' && !e.repeat) handlers.onTogglePaint?.();
     if (e.code === 'KeyR' && !getUI().paused) handlers.onRotateItem();
     if (e.code === 'KeyQ' && !getUI().paused) runtime.camera.yaw += 0.25;
   };

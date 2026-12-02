@@ -19,12 +19,12 @@ export const CHAPTERS: ChapterDef[] = [
     intro: 'The meadow is wide and full of whispers. Somewhere out there, another heartbeat is waiting.',
     outro: 'Two little lives, one big adventure.',
     objectives: [
-      { id: 'c1_meadow', text: 'Explore the Sunlit Meadow', hint: 'Head toward the warm, flowery patch to the north-east.', trigger: { type: 'reach', x: 7, z: 11, radius: 3.8 }, guide: [7, 11] },
-      { id: 'c1_pond', text: 'Approach Stillwater Pond', hint: 'Listen for water — the pond lies to the west.', trigger: { type: 'reach', x: -9, z: 13, radius: 6.2 }, guide: [-5, 14] },
-      { id: 'c1_log', text: 'Investigate the fallen tree', hint: 'Follow the path north. A great log lies across it.', trigger: { type: 'interact', targetId: 'fallen_log' }, guide: [6.2, 23.6] },
-      { id: 'c1_trail', text: 'Follow the glowing trail', hint: 'Tiny lights drift ahead along the path.', trigger: { type: 'reach', x: 11.2, z: 36.6, radius: 2.6 }, guide: [11.2, 36.6] },
-      { id: 'c1_nest', text: 'Discover the hidden nest', hint: 'Look between the roots of the old tree.', trigger: { type: 'reach', x: 12.2, z: 39.6, radius: 3 }, guide: [12.2, 39.6] },
-      { id: 'c1_hatch', text: 'Help the second egg hatch', hint: 'Get close to the egg and interact with it.', trigger: { type: 'hatch', eggDefinitionId: 'hollow_egg' }, guide: [12.2, 39.6] },
+      { id: 'c1_meadow', text: 'Explore the Sunlit Meadow', hint: 'Head toward the warm, flowery patch to the north-east.', trigger: { type: 'reach', x: 4.5, z: 6.8, radius: 3.2 }, guide: [4.5, 6.8] },
+      { id: 'c1_pond', text: 'Approach Stillwater Pond', hint: 'Listen for water — the pond lies to the west.', trigger: { type: 'reach', x: -5.4, z: 7.8, radius: 4.5 }, guide: [-2.8, 8.2] },
+      { id: 'c1_log', text: 'Investigate the fallen tree', hint: 'Follow the path north. A great log lies across it.', trigger: { type: 'interact', targetId: 'fallen_log' }, guide: [4.0, 14.4] },
+      { id: 'c1_trail', text: 'Follow the glowing trail', hint: 'Tiny lights drift ahead along the path.', trigger: { type: 'reach', x: 7.0, z: 21.8, radius: 2.4 }, guide: [7.0, 21.8] },
+      { id: 'c1_nest', text: 'Discover the hidden nest', hint: 'Look between the roots of the old tree.', trigger: { type: 'reach', x: 7.6, z: 23.8, radius: 2.8 }, guide: [7.6, 23.8] },
+      { id: 'c1_hatch', text: 'Help the second egg hatch', hint: 'Get close to the egg and interact with it.', trigger: { type: 'hatch', eggDefinitionId: 'hollow_egg' }, guide: [7.6, 23.8] },
       { id: 'c1_name', text: 'Name your new companion', trigger: { type: 'named', eggDefinitionId: 'hollow_egg' } },
     ],
   },
@@ -33,12 +33,12 @@ export const CHAPTERS: ChapterDef[] = [
     intro: 'Two Oddlings need somewhere safe to rest. West of the path, a sheltered clearing hides an old, empty nest.',
     outro: 'The clearing feels warmer now. It feels like home.',
     objectives: [
-      { id: 'c2_nest', text: 'Find the abandoned nest', hint: 'A small path branches west from the fallen tree.', trigger: { type: 'interact', targetId: 'abandoned_nest' }, guide: [-8, 34] },
+      { id: 'c2_nest', text: 'Find the abandoned nest', hint: 'A small path branches west from the fallen tree.', trigger: { type: 'interact', targetId: 'abandoned_nest' }, guide: [-5.2, 21.2] },
       { id: 'c2_berries', text: 'Gather sweetberries', hint: 'Red berry bushes grow around the meadow and clearing.', trigger: { type: 'collect', itemId: 'sweetberry', count: 3 }, counted: true },
-      { id: 'c2_feed', text: 'Feed your Oddlings at the Berry Bowl', hint: 'Interact with the Berry Bowl at home to fill it.', trigger: { type: 'care', action: 'feed' }, guide: [-5.2, 31.4] },
+      { id: 'c2_feed', text: 'Feed your Oddlings at the Berry Bowl', hint: 'Interact with the Berry Bowl at home to fill it.', trigger: { type: 'care', action: 'feed' }, guide: [-3.2, 19.2] },
       { id: 'c2_play', text: 'Play with your companion', hint: 'Walk up to your companion and choose Play.', trigger: { type: 'care', action: 'play' } },
       { id: 'c2_decorate', text: 'Decorate your home', hint: 'Open Habitat and place something in the clearing.', trigger: { type: 'place_habitat', count: 1 } },
-      { id: 'c2_rest', text: 'Rest together in the Moss Bed', hint: 'Interact with the Moss Bed at home.', trigger: { type: 'care', action: 'rest' }, guide: [-9, 31.4] },
+      { id: 'c2_rest', text: 'Rest together in the Moss Bed', hint: 'Interact with the Moss Bed at home.', trigger: { type: 'care', action: 'rest' }, guide: [-6.6, 19.2] },
     ],
   },
   {
@@ -46,10 +46,10 @@ export const CHAPTERS: ChapterDef[] = [
     intro: 'Overnight, the brambles around the clearing withered back. New paths open to the west and east.',
     outro: 'The meadow is far bigger — and far stranger — than it first seemed.',
     objectives: [
-      { id: 'c3_moon', text: 'Collect Moonpetals in the Mushroom Grove', hint: 'Past the western brambles, glowing flowers hide in the shade.', trigger: { type: 'collect', itemId: 'moonpetal', count: 2 }, counted: true, guide: [-27, 38] },
-      { id: 'c3_seed', text: 'Find a Wildseed near the Hollow Roots', hint: 'Old trees drop rare seeds near their roots.', trigger: { type: 'collect', itemId: 'wildseed', count: 1 }, counted: true, guide: [16, 39] },
-      { id: 'c3_crystal', text: 'Gather Crystal Shards', hint: 'East of the Hollow Roots, something sparkles.', trigger: { type: 'collect', itemId: 'crystal_shard', count: 2 }, counted: true, guide: [34, 49] },
-      { id: 'c3_egg', text: 'Discover the egg in Crystal Hollow', hint: 'Look among the crystals by the cave.', trigger: { type: 'hatch', eggDefinitionId: 'crystal_egg' }, guide: [37.2, 52.6] },
+      { id: 'c3_moon', text: 'Collect Moonpetals in the Mushroom Grove', hint: 'Past the western brambles, glowing flowers hide in the shade.', trigger: { type: 'collect', itemId: 'moonpetal', count: 2 }, counted: true, guide: [-16.2, 23.2] },
+      { id: 'c3_seed', text: 'Find a Wildseed near the Hollow Roots', hint: 'Old trees drop rare seeds near their roots.', trigger: { type: 'collect', itemId: 'wildseed', count: 1 }, counted: true, guide: [9.6, 23.2] },
+      { id: 'c3_crystal', text: 'Gather Crystal Shards', hint: 'East of the Hollow Roots, something sparkles.', trigger: { type: 'collect', itemId: 'crystal_shard', count: 2 }, counted: true, guide: [19.8, 28.8] },
+      { id: 'c3_egg', text: 'Discover the egg in Crystal Hollow', hint: 'Look among the crystals by the cave.', trigger: { type: 'hatch', eggDefinitionId: 'crystal_egg' }, guide: [21.8, 30.8] },
       { id: 'c3_name', text: 'Name the crystal-born Oddling', trigger: { type: 'named', eggDefinitionId: 'crystal_egg' } },
     ],
     optional: [
@@ -62,9 +62,9 @@ export const CHAPTERS: ChapterDef[] = [
     intro: 'Your Oddlings keep glancing north. The old vines beyond the grove have loosened, as if something is calling.',
     outro: 'Every Oddling carries a little of those who came before.',
     objectives: [
-      { id: 'c4_reach', text: 'Reach the Forgotten Nest', hint: 'Through the vines north of the Mushroom Grove.', trigger: { type: 'reach', x: -22, z: 60, radius: 6 }, guide: [-24, 55] },
+      { id: 'c4_reach', text: 'Reach the Forgotten Nest', hint: 'Through the vines north of the Mushroom Grove.', trigger: { type: 'reach', x: -13.4, z: 36.2, radius: 4.8 }, guide: [-14.2, 33.4] },
       { id: 'c4_clues', text: 'Examine the ancient clues', hint: 'Shell fragments, carved stones and a standing stone.', trigger: { type: 'flag', flag: 'clues_done' }, counted: true },
-      { id: 'c4_heart', text: 'Touch the Heartstone', hint: 'The glowing stone in the middle of the ring.', trigger: { type: 'interact', targetId: 'heartstone' }, guide: [-22, 61.2] },
+      { id: 'c4_heart', text: 'Touch the Heartstone', hint: 'The glowing stone in the middle of the ring.', trigger: { type: 'interact', targetId: 'heartstone' }, guide: [-13.4, 36.5] },
     ],
   },
   {
@@ -81,7 +81,7 @@ export const CHAPTERS: ChapterDef[] = [
     intro: 'Far to the east, past Crystal Hollow, a glittering mist hides the way beyond the meadow.',
     outro: '',
     objectives: [
-      { id: 'c6_wait', text: 'The Misty Pass is still sealed — keep raising your family', hint: 'Collect materials, care for your Oddlings and create new generations while the mist lingers.', trigger: { type: 'never' }, guide: [41.6, 56.9] },
+      { id: 'c6_wait', text: 'The Misty Pass is still sealed — keep raising your family', hint: 'Collect materials, care for your Oddlings and create new generations while the mist lingers.', trigger: { type: 'never' }, guide: [24.8, 33.3] },
     ],
   },
 ];

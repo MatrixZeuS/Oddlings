@@ -101,7 +101,11 @@ export function GameLoopAndCamera() {
 
   useFrame((_, rawDt) => {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const measuredDt = swGl ? Math.min(0.12, Math.max(0.016, (now - lastMsRef.current) / 1000)) : Math.min(0.05, rawDt);
+    const uiMode = getUI().mode;
+    const isCineOrHatch = cinematic.active || uiMode === 'hatching';
+    const measuredDt = swGl
+      ? Math.min(isCineOrHatch ? 0.65 : 0.12, Math.max(0.016, (now - lastMsRef.current) / 1000))
+      : Math.min(0.05, rawDt);
     lastMsRef.current = now;
 
     const [mx, mz] = cameraRelativeMove();

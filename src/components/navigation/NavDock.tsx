@@ -14,21 +14,21 @@ export function NavDock() {
   const items =
     mode === 'cozy'
       ? [
-          { to: '/play', label: 'Sanctuary', icon: <Compass size={20} />, end: true, show: true },
-          { to: '/play/creatures', label: 'Creatures', icon: <PawPrint size={20} />, show: hasCreatures },
-          { to: '/play/habitat', label: 'Build', icon: <Home size={20} />, show: homeUnlocked },
-          { to: '/play/discover', label: 'Discover', icon: <Sparkles size={20} />, show: true },
-          { to: '/play/lab', label: 'Breeding', icon: <FlaskConical size={20} />, show: labUnlocked || hasHeartNest, badge: pendingEgg },
-          { to: '/play/journal', label: 'Journal', icon: <BookOpen size={20} />, show: true },
-          { to: '/play/settings', label: 'Settings', icon: <Settings size={20} />, show: true },
+          { to: '/play', label: 'Sanctuary', shortLabel: 'Home', icon: <Compass size={20} />, end: true, show: true },
+          { to: '/play/creatures', label: 'Creatures', shortLabel: 'Oddlings', icon: <PawPrint size={20} />, show: hasCreatures },
+          { to: '/play/habitat', label: 'Build', shortLabel: 'Build', icon: <Home size={20} />, show: homeUnlocked },
+          { to: '/play/discover', label: 'Discover', shortLabel: 'Wild', icon: <Sparkles size={20} />, show: true },
+          { to: '/play/lab', label: 'Breeding', shortLabel: 'Breed', icon: <FlaskConical size={20} />, show: labUnlocked || hasHeartNest, badge: pendingEgg },
+          { to: '/play/journal', label: 'Journal', shortLabel: 'Notes', icon: <BookOpen size={20} />, show: true },
+          { to: '/play/settings', label: 'Settings', shortLabel: 'Setup', icon: <Settings size={20} />, show: true },
         ]
       : [
-          { to: '/play', label: 'Explore', icon: <Compass size={20} />, end: true, show: true },
-          { to: '/play/creatures', label: 'Creatures', icon: <PawPrint size={20} />, show: hasCreatures },
-          { to: '/play/journal', label: 'Journal', icon: <BookOpen size={20} />, show: true },
-          { to: '/play/lab', label: 'Lab', icon: <FlaskConical size={20} />, show: labUnlocked, badge: pendingEgg },
-          { to: '/play/habitat', label: 'Habitat', icon: <Home size={20} />, show: homeUnlocked },
-          { to: '/play/settings', label: 'Settings', icon: <Settings size={20} />, show: true },
+          { to: '/play', label: 'Explore', shortLabel: 'Explore', icon: <Compass size={20} />, end: true, show: true },
+          { to: '/play/creatures', label: 'Creatures', shortLabel: 'Oddlings', icon: <PawPrint size={20} />, show: hasCreatures },
+          { to: '/play/journal', label: 'Journal', shortLabel: 'Notes', icon: <BookOpen size={20} />, show: true },
+          { to: '/play/lab', label: 'Lab', shortLabel: 'Lab', icon: <FlaskConical size={20} />, show: labUnlocked, badge: pendingEgg },
+          { to: '/play/habitat', label: 'Habitat', shortLabel: 'Build', icon: <Home size={20} />, show: homeUnlocked },
+          { to: '/play/settings', label: 'Settings', shortLabel: 'Setup', icon: <Settings size={20} />, show: true },
         ];
 
   return (
@@ -38,7 +38,8 @@ export function NavDock() {
         .map((i) => (
           <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `dock-item ${isActive ? 'active' : ''}`}>
             {i.icon}
-            <span>{i.label}</span>
+            <span className="dock-label-long">{i.label}</span>
+            <span className="dock-label-short">{i.shortLabel}</span>
             {i.badge && <i className="dock-badge" />}
           </NavLink>
         ))}

@@ -15,6 +15,7 @@ class AudioService {
   private musicTimer: number | null = null;
   private birdTimer: number | null = null;
   private volumes = { master: 0.8, music: 0.45, ambience: 0.6, sfx: 0.8 };
+  private muted = false;
   private suspendedByVisibility = false;
   private lastStep = 0;
 
@@ -79,6 +80,16 @@ class AudioService {
     });
   }
 
+  isMuted(): boolean {
+    return this.muted;
+  }
+
+  toggleMute(): boolean {
+    this.muted = !this.muted;
+    this.applyVolumes();
+    return this.muted;
+  }
+
   setVolumes(v: Partial<typeof this.volumes>): void {
     this.volumes = { ...this.volumes, ...v };
     this.applyVolumes();
@@ -87,7 +98,7 @@ class AudioService {
   private applyVolumes(): void {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.master.gain.setTargetAtTime(this.volumes.master, t, 0.1);
+    this.master.gain.setTargetAtTime(this.muted ? 0 : this.volumes.master, t, 0.1);
     this.buses.music.gain.setTargetAtTime(this.volumes.music * 0.5, t, 0.1);
     this.buses.ambience.gain.setTargetAtTime(this.volumes.ambience * 0.7, t, 0.1);
     this.buses.sfx.gain.setTargetAtTime(this.volumes.sfx, t, 0.1);

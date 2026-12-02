@@ -74,7 +74,7 @@ export function SettingsPanel() {
           />
           <label className="toggle">
             <input type="checkbox" checked={st.paintFinish !== false} onChange={(e) => set('paintFinish', e.target.checked)} />
-            <span>Painted finish — brush filter and ink lines (P)</span>
+            <span>Painted finish — brush filter and ink lines (F)</span>
           </label>
           <h4><Sun size={16} /> Time of day</h4>
           <Segmented<Settings['timeOfDay']>
@@ -113,8 +113,7 @@ export function SettingsPanel() {
           </label>
           <ul className="controls-help">
             <li><kbd>W A S D</kbd> / arrows — move · <kbd>Shift</kbd> — scamper</li>
-            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>Esc</kbd> — close · <kbd>P</kbd> — painted finish</li>
-            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>P</kbd> / <kbd>Esc</kbd> — pause · <kbd>M</kbd> — mute</li>
+            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>P</kbd> / <kbd>Esc</kbd> — pause · <kbd>M</kbd> — mute · <kbd>F</kbd> — painted finish</li>
             <li>Drag — turn camera · Scroll / pinch — zoom</li>
           </ul>
         </section>

@@ -211,8 +211,8 @@ export function updateCompanion(a: Agent, c: Creature, dt: number, ctx: Behavior
         a.nextDecision = 0.8 + Math.random() * 2;
         a.moving = false;
       }
-      // stuck far away: quietly catch up
-      if (a.stuckTime > 2.5 && dl > 9) {
+      // stuck far away or across floating islands: quietly catch up
+      if ((a.stuckTime > 2.5 && dl > 9) || dl > 22) {
         const spot = randomPointNear(followTarget.x, followTarget.z, 2.5, r, ctx);
         if (spot) {
           a.x = spot[0];

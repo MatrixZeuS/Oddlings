@@ -70,7 +70,7 @@ function CreatureActor({ id }: { id: string }) {
     if (ring.current) {
       ring.current.visible = isLeader;
       ring.current.position.set(a.x, a.y + 0.03, a.z);
-      const s = sc * (0.55 + Math.sin(clock.elapsedTime * 2.5) * 0.03);
+      const s = sc * (0.48 + Math.sin(clock.elapsedTime * 2.5) * 0.025);
       ring.current.scale.set(s, s, s);
     }
   });

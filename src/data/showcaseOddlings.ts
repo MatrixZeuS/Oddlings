@@ -1,9 +1,15 @@
-import heroMeadowImg from '../assets/images/hero_whispering_meadow_1796203424129.jpg';
-import eggNestImg from '../assets/images/egg_mossy_nest_1796203424592.jpg';
-import cozySanctuaryImg from '../assets/images/cozy_sanctuary_meadow_1796203424226.jpg';
-import mushroomGroveImg from '../assets/images/mushroom_grove_biome_1796203424324.jpg';
-import crystalHollowImg from '../assets/images/crystal_hollow_biome_1796203424956.jpg';
-import offspringNestImg from '../assets/images/offspring_reveal_nest_1796203425284.jpg';
+import heroMeadowImg from '../assets/images/hero_whispering_meadow_1796207290118.jpg';
+import eggNestImg from '../assets/images/egg_mossy_nest_1796207289555.jpg';
+import cozySanctuaryImg from '../assets/images/cozy_sanctuary_meadow_1796207290534.jpg';
+import mushroomGroveImg from '../assets/images/mushroom_grove_biome_1796207291545.jpg';
+import crystalHollowImg from '../assets/images/crystal_hollow_biome_1796207291281.jpg';
+import offspringNestImg from '../assets/images/offspring_reveal_nest_1796207291339.jpg';
+import bloomArtImg from '../assets/images/oddling_bloom_art_1796208236140.jpg';
+import pebbleArtImg from '../assets/images/oddling_pebble_art_1796208235679.jpg';
+import sunnyArtImg from '../assets/images/oddling_sunny_art_1796208238145.jpg';
+import frostyArtImg from '../assets/images/oddling_frosty_art_1796208237200.jpg';
+import mellowArtImg from '../assets/images/oddling_mellow_art_1796208238108.jpg';
+import leafyArtImg from '../assets/images/oddling_leafy_art_1796208240003.jpg';
 import type { Genome } from '../types/genetics';
 
 export const SHOWCASE_MEDIA = {
@@ -23,6 +29,7 @@ export interface ShowcaseOddling {
   dotColor: string;
   dotBorder: string;
   cardTint: string;
+  artwork: string;
   genome: Genome;
 }
 
@@ -35,18 +42,19 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
     dotColor: '#D9CEF1',
     dotBorder: '#625A78',
     cardTint: '#F2ECFB',
+    artwork: bloomArtImg,
     genome: {
       body: 'bean',
       ear: 'round',
       horn: 'none',
-      tail: 'tuft',
+      tail: 'fluffy',
       wing: 'none',
       pattern: 'belly',
       mainColor: '#C8B5EA',
       secondaryColor: '#F6F1E8',
       eyeColor: '#2B253A',
-      eyeStyle: 'round',
-      special: ['petal'],
+      special: ['floaty'],
+      size: 1,
     },
   },
   {
@@ -57,6 +65,7 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
     dotColor: '#B8DEC7',
     dotBorder: '#436653',
     cardTint: '#E9F5ED',
+    artwork: pebbleArtImg,
     genome: {
       body: 'pear',
       ear: 'leaf',
@@ -67,8 +76,8 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
       mainColor: '#8FD1A9',
       secondaryColor: '#F5EFE4',
       eyeColor: '#233A2E',
-      eyeStyle: 'round',
       special: ['sprout'],
+      size: 0.98,
     },
   },
   {
@@ -79,6 +88,7 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
     dotColor: '#F2CDBA',
     dotBorder: '#745849',
     cardTint: '#FBF0EA',
+    artwork: sunnyArtImg,
     genome: {
       body: 'puff',
       ear: 'pointed',
@@ -89,8 +99,8 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
       mainColor: '#F2B28B',
       secondaryColor: '#FAF3E7',
       eyeColor: '#3B271D',
-      eyeStyle: 'star',
-      special: ['cheek'],
+      special: ['sunkissed'],
+      size: 1.02,
     },
   },
   {
@@ -101,18 +111,19 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
     dotColor: '#BFD9EA',
     dotBorder: '#436653',
     cardTint: '#EBF4FA',
+    artwork: frostyArtImg,
     genome: {
       body: 'bean',
       ear: 'pointed',
       horn: 'crystal',
-      tail: 'tuft',
+      tail: 'wisp',
       wing: 'none',
-      pattern: 'gradient',
+      pattern: 'crystalline',
       mainColor: '#9ACCE8',
       secondaryColor: '#F4F9FC',
       eyeColor: '#173245',
-      eyeStyle: 'round',
-      special: ['sparkles'],
+      special: ['shimmer'],
+      size: 1,
     },
   },
   {
@@ -123,6 +134,7 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
     dotColor: '#E9A9A2',
     dotBorder: '#745849',
     cardTint: '#FCEEEA',
+    artwork: mellowArtImg,
     genome: {
       body: 'puff',
       ear: 'floppy',
@@ -133,8 +145,8 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
       mainColor: '#EDA5A0',
       secondaryColor: '#FDF5F2',
       eyeColor: '#3D2220',
-      eyeStyle: 'round',
-      special: ['cheek'],
+      special: ['sunkissed'],
+      size: 0.96,
     },
   },
   {
@@ -145,6 +157,7 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
     dotColor: '#B8DEC7',
     dotBorder: '#436653',
     cardTint: '#EAF5EB',
+    artwork: leafyArtImg,
     genome: {
       body: 'drop',
       ear: 'leaf',
@@ -155,35 +168,14 @@ export const SHOWCASE_ODDLINGS: ShowcaseOddling[] = [
       mainColor: '#76BA88',
       secondaryColor: '#F3F7E9',
       eyeColor: '#1E3524',
-      eyeStyle: 'round',
       special: ['sprout'],
-    },
-  },
-  {
-    id: 'drizzle',
-    name: 'Drizzle',
-    shortDesc: 'Cheerful and aquatic.',
-    lore: 'Small, cheerful aquatic-inspired Oddling who adores pond ripples and gentle morning rain.',
-    dotColor: '#BFD9EA',
-    dotBorder: '#436653',
-    cardTint: '#EBF5FB',
-    genome: {
-      body: 'drop',
-      ear: 'feather',
-      horn: 'none',
-      tail: 'leaf',
-      wing: 'fin',
-      pattern: 'belly',
-      mainColor: '#7CC4D8',
-      secondaryColor: '#EEF8FB',
-      eyeColor: '#12313B',
-      eyeStyle: 'round',
-      special: ['sparkles'],
+      size: 1.04,
     },
   },
 ];
 
 export const MORE_COMPANIONS: Array<{ name: string; chipClass: string; desc: string }> = [
+  { name: 'Drizzle', chipClass: 'chip-sky', desc: 'Cheerful aquatic Oddling who adores pond ripples and gentle morning rain.' },
   { name: 'Noctis', chipClass: 'chip-lavender', desc: 'Stargazing twilight wanderer with luminous markings.' },
   { name: 'Nimbus', chipClass: 'chip-cloud', desc: 'Cloud-soft floater with featherlight ears.' },
   { name: 'Juno', chipClass: 'chip-peach', desc: 'Curious explorer who collects sun-warmed pebbles.' },

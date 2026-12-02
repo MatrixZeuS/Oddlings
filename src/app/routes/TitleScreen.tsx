@@ -154,11 +154,6 @@ export function TitleScreen() {
     <main className="title title-stitch">
       <TitleBackdrop />
 
-      {/* Subtle Floating Light Particles */}
-      <span className="title-particle p1" aria-hidden="true" />
-      <span className="title-particle p2" aria-hidden="true" />
-      <span className="title-particle p3" aria-hidden="true" />
-
       <div className="title-stitch-shell">
         {/* Top Utility Bar */}
         <header className="title-top-bar">

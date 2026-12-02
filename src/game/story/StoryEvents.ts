@@ -40,6 +40,7 @@ export function applyChapterStart(id: ChapterId, fresh: boolean): void {
       break;
     case 'ch3':
       ensureStoryEgg('crystal_egg');
+      ensureStoryEgg('moss_egg');
       unlockItems(['leaf_shelter']);
       for (const g of GATES) if (g.opensAt === 'ch3') runtime.gateOpen.set(g.id, fresh ? 0.001 : 1);
       if (fresh)
@@ -53,6 +54,7 @@ export function applyChapterStart(id: ChapterId, fresh: boolean): void {
         });
       break;
     case 'ch4':
+      ensureStoryEgg('starlight_egg');
       unlockItems(['pebble_ball']);
       for (const g of GATES) if (g.opensAt === 'ch4') runtime.gateOpen.set(g.id, fresh ? 0.001 : 1);
       if (fresh)

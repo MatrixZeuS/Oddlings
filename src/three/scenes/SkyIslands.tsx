@@ -12,8 +12,8 @@ const BASE = `${import.meta.env.BASE_URL}models/sky/`;
 const HAZE = new THREE.Color('#CFE4EE');
 
 const ISLANDS = [
-  { file: 'jungle-waterfall-island.glb', pos: [-70, 16, 132] as const, scale: 0.6, rot: 0.6, haze: 0.42, bob: 0.0 },
-  { file: 'crystal-sky-islets.glb', pos: [84, 20, 122] as const, scale: 0.7, rot: -0.9, haze: 0.38, bob: 1.7 },
+  { file: 'jungle-waterfall-island.glb', pos: [-48, 16, 64] as const, scale: 0.52, rot: 0.6, haze: 0.28, bob: 0.0 },
+  { file: 'crystal-sky-islets.glb', pos: [50, 15, 62] as const, scale: 0.58, rot: -0.9, haze: 0.26, bob: 1.7 },
 ];
 
 function Island({ file, pos, scale, rot, haze, bob }: (typeof ISLANDS)[number]) {

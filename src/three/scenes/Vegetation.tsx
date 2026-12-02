@@ -121,106 +121,104 @@ export function Vegetation({ density }: { density: number }) {
     const { minX, maxX, minZ, maxZ } = WORLD_BOUNDS;
     const W = maxX - minX;
     const D = maxZ - minZ;
-    // grass tufts inside walkable space and on the lower hills
-    const grassN = Math.round(24000 * density);
+    // grass tufts inside walkable space and just up to the mossy rim
+    const grassN = Math.round(14000 * density);
     for (let i = 0; i < grassN * 3 && grass.length < grassN; i++) {
       const x = minX + rng() * W;
       const z = minZ + rng() * D;
       const sd = walkSd(x, z);
-      if (sd > 6 || !isClear(x, z, 0.1)) continue;
-      if (sd > 0 && rng() < sd / 6) continue;
+      if (sd > 1.8 || !isClear(x, z, 0.1)) continue;
+      if (sd > 0 && rng() < sd / 1.8) continue;
       // keep the nest and the opening camera glide clear
-      if (Math.hypot(x, z) < 1.1 || inCameraLane(x, z, 0.75)) continue;
-      const s = 0.75 + rng() * 0.7;
-      grass.push(mat4(x, heightAt(x, z) - 0.02, z, rng() * 6.28, s * 1.2, s * (0.7 + rng() * 0.7), s * 1.2));
+      if (Math.hypot(x, z) < 0.9 || inCameraLane(x, z, 0.75)) continue;
+      const s = 0.72 + rng() * 0.6;
+      grass.push(mat4(x, heightAt(x, z) - 0.02, z, rng() * 6.28, s * 1.15, s * (0.65 + rng() * 0.6), s * 1.15));
       // match the painted ground palette, with sunny yellow-green patches
-      const patch = Math.sin(x * 0.21) * Math.cos(z * 0.17) * 0.5 + 0.5;
+      const patch = Math.sin(x * 0.24) * Math.cos(z * 0.2) * 0.5 + 0.5;
       const c = new THREE.Color('#7FB651').lerp(new THREE.Color('#B9D766'), patch * 0.8 + rng() * 0.2);
-      if (Math.exp(-((x + 27) ** 2 + (z - 38) ** 2) / 90) > 0.3) c.lerp(new THREE.Color('#5E9474'), 0.6);
+      if (Math.exp(-((x + 16.2) ** 2 + (z - 23.2) ** 2) / 38) > 0.3) c.lerp(new THREE.Color('#5E9474'), 0.6);
       grassColors.push(c);
     }
     // flower clusters (more in the sunlit meadow)
-    const flowerN = Math.round(1400 * density);
+    const flowerN = Math.round(900 * density);
     for (let i = 0; i < flowerN * 4 && flowers.length < flowerN; i++) {
-      // flowers grow in drifts: pick a patch centre, then scatter around it
       const sunny = rng() < 0.45;
-      const pcx = sunny ? 7 + (rng() - 0.5) * 14 : minX + rng() * W;
-      const pcz = sunny ? 11 + (rng() - 0.5) * 12 : minZ + rng() * D;
+      const pcx = sunny ? 4.5 + (rng() - 0.5) * 9 : minX + rng() * W;
+      const pcz = sunny ? 6.8 + (rng() - 0.5) * 8 : minZ + rng() * D;
       const ang = rng() * Math.PI * 2;
-      const rad = Math.pow(rng(), 0.6) * 1.6;
+      const rad = Math.pow(rng(), 0.6) * 1.3;
       const x = pcx + Math.cos(ang) * rad;
       const z = pcz + Math.sin(ang) * rad;
-      if (walkSd(x, z) > 2 || !isClear(x, z, 0.3) || inCameraLane(x, z, 0.45)) continue;
+      if (walkSd(x, z) > 1.4 || !isClear(x, z, 0.3) || inCameraLane(x, z, 0.45)) continue;
       const y = heightAt(x, z);
       const s = 0.7 + rng() * 0.5;
-      const h = 0.07 + rng() * 0.1;
+      const h = 0.07 + rng() * 0.09;
       stems.push(mat4(x, y, z, 0, s, h / 0.3, s));
       flowers.push(mat4(x, y + h * s * 0.98 + 0.02, z, rng() * 6.28, s));
       flowerColors.push(flowerPalette[Math.floor(rng() * flowerPalette.length)]);
     }
-    // forest ring: trees just outside walkable space, more further out
+    // island rim trees: frame the floating island edges without closing off the sky view
     const canopyPalette = ['#7FB27A', '#93C17F', '#6FA57D', '#A3C98A', '#86B9A0'].map((c) => new THREE.Color(c));
-    const treeN = Math.round(420 * Math.max(0.5, density));
-    for (let i = 0; i < treeN * 6 && trunks.length < treeN; i++) {
+    const treeN = Math.round(165 * Math.max(0.5, density));
+    for (let i = 0; i < treeN * 10 && trunks.length < treeN; i++) {
       const x = minX + rng() * W;
       const z = minZ + rng() * D;
       const sd = walkSd(x, z);
-      if (sd < 0.9 || sd > 22) continue;
-      if (inCameraLane(x, z, 4.5)) continue;
-      // thin the outer forest so hills, mountains and sky open up behind it
-      if (sd > 9 && rng() < 0.55) continue;
-      if (GATES.some((g) => Math.hypot(g.x - x, g.z - z) < g.radius + 1.5)) continue;
-      if (rng() > 0.85 - sd * 0.01) continue;
+      if (sd < 0.85 || sd > 2.25) continue;
+      // Keep the south waterfall cliff open to the sky
+      if (z < 1 && Math.abs(x) < 6.5) continue;
+      if (inCameraLane(x, z, 3.6)) continue;
+      if (GATES.some((g) => Math.hypot(g.x - x, g.z - z) < g.radius + 1.4)) continue;
+      if (rng() > 0.72) continue;
       const y = heightAt(x, z);
-      const s = 0.9 + rng() * 0.9 + Math.min(1.2, sd * 0.04);
-      const lean = (rng() - 0.5) * 0.12;
-      // the deeper forest gets taller pines for a layered silhouette
-      if (sd > 6 && rng() < 0.38) {
-        (rng() < 0.5 ? pines : pines2).push(mat4(x, y - 0.1, z, rng() * 6.28, s * 3.1, s * (3.3 + rng() * 0.8), s * 3.1));
+      const s = 0.8 + rng() * 0.7;
+      const lean = (rng() - 0.5) * 0.1;
+      if (sd > 1.5 && rng() < 0.32) {
+        (rng() < 0.5 ? pines : pines2).push(mat4(x, y - 0.1, z, rng() * 6.28, s * 2.8, s * (3.0 + rng() * 0.7), s * 2.8));
         continue;
       }
       trunks.push(mat4(x, y - 0.1, z, rng() * 6.28, s, s, s, lean, lean));
-      const blobs = 3 + Math.floor(rng() * 3);
+      const blobs = 3 + Math.floor(rng() * 2);
       const base = canopyPalette[Math.floor(rng() * canopyPalette.length)];
-      const crown = new THREE.Vector3(x, y + 2.6 * s + 0.4 * s, z);
+      const crown = new THREE.Vector3(x, y + 2.5 * s + 0.4 * s, z);
       for (let b = 0; b < blobs; b++) {
         const a = (b / blobs) * Math.PI * 2 + rng();
-        const r = b === 0 ? 0 : 0.7 * s;
-        const bs = s * (1.05 - b * 0.08) * (0.9 + rng() * 0.3);
-        canopy.push(mat4(x + Math.cos(a) * r, y + 2.5 * s + (b === 0 ? 0.6 * s : rng() * 0.5 * s), z + Math.sin(a) * r, rng() * 6, bs, bs * 0.85, bs));
+        const r = b === 0 ? 0 : 0.65 * s;
+        const bs = s * (1.0 - b * 0.08) * (0.9 + rng() * 0.25);
+        canopy.push(mat4(x + Math.cos(a) * r, y + 2.4 * s + (b === 0 ? 0.55 * s : rng() * 0.45 * s), z + Math.sin(a) * r, rng() * 6, bs, bs * 0.85, bs));
         canopyColors.push(base.clone().offsetHSL((rng() - 0.5) * 0.03, 0, (rng() - 0.5) * 0.06));
         canopyCrowns.push(crown);
       }
     }
     // bushes along the edge of walkable space
-    const bushN = Math.round(320 * Math.max(0.5, density));
-    for (let i = 0; i < bushN * 8 && bushes.length < bushN; i++) {
+    const bushN = Math.round(160 * Math.max(0.5, density));
+    for (let i = 0; i < bushN * 10 && bushes.length < bushN; i++) {
       const x = minX + rng() * W;
       const z = minZ + rng() * D;
       const sd = walkSd(x, z);
-      if (sd < -0.2 || sd > 2.2) continue;
-      if (inCameraLane(x, z, 2.5)) continue;
+      if (sd < -0.2 || sd > 1.5) continue;
+      if (inCameraLane(x, z, 2.2)) continue;
       if (GATES.some((g) => Math.hypot(g.x - x, g.z - z) < g.radius + 0.8)) continue;
-      if (COLLECTIBLE_SPAWNS.some((c) => Math.hypot(c.x - x, c.z - z) < 1.2)) continue;
-      const s = 0.45 + rng() * 0.55;
-      bushes.push(mat4(x, heightAt(x, z) + s * 0.25, z, rng() * 6, s * 1.2, s * 0.85, s));
+      if (COLLECTIBLE_SPAWNS.some((c) => Math.hypot(c.x - x, c.z - z) < 1.1)) continue;
+      const s = 0.42 + rng() * 0.48;
+      bushes.push(mat4(x, heightAt(x, z) + s * 0.25, z, rng() * 6, s * 1.15, s * 0.85, s));
       bushColors.push(new THREE.Color('#6E9F6A').lerp(new THREE.Color('#9CC27D'), rng()));
     }
-    // rocks
-    for (let i = 0; i < 260 && rocks.length < 110; i++) {
+    // cliff rim rocks & meadow pebbles
+    for (let i = 0; i < 220 && rocks.length < 75; i++) {
       const x = minX + rng() * W;
       const z = minZ + rng() * D;
       const sd = walkSd(x, z);
-      if (sd < 0.3 || sd > 8) continue;
-      if (inCameraLane(x, z, 3.5)) continue;
-      const s = 0.3 + rng() * 0.9;
-      rocks.push(mat4(x, heightAt(x, z) + s * 0.1, z, rng() * 6, s * 1.3, s * 0.7, s, rng() * 0.3, rng() * 0.3));
+      if (sd < 0.3 || sd > 2.2) continue;
+      if (inCameraLane(x, z, 2.8)) continue;
+      const s = 0.28 + rng() * 0.72;
+      rocks.push(mat4(x, heightAt(x, z) + s * 0.1, z, rng() * 6, s * 1.25, s * 0.7, s, rng() * 0.3, rng() * 0.3));
     }
-    for (let i = 0; i < 900 && pebbles.length < 260; i++) {
+    for (let i = 0; i < 600 && pebbles.length < 160; i++) {
       const x = minX + rng() * W;
       const z = minZ + rng() * D;
-      if (walkSd(x, z) > 0.5 || !isClear(x, z, 0.2)) continue;
-      const s = 0.05 + rng() * 0.08;
+      if (walkSd(x, z) > 0.4 || !isClear(x, z, 0.2)) continue;
+      const s = 0.045 + rng() * 0.07;
       pebbles.push(mat4(x, heightAt(x, z) + s * 0.2, z, rng() * 6, s * 1.3, s * 0.6, s));
     }
     return { grass, grassColors, flowers, flowerColors, stems, trunks, pines, pines2, canopy, canopyColors, canopyCrowns, bushes, bushColors, rocks, pebbles };
@@ -263,10 +261,6 @@ export function Vegetation({ density }: { density: number }) {
     return g;
   }, [data]);
   const bushMat = useMemo(() => new THREE.MeshLambertMaterial(), []);
-  const rockGeo = useMemo(() => new THREE.DodecahedronGeometry(1, 1), []);
-  const rockMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#B9B7AE', roughness: 0.95, flatShading: true }), []);
-  const blobMat = useMemo(() => withWind(new THREE.MeshStandardMaterial({ roughness: 0.85 }), 0.06, 3), []);
-  const bushMat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.9 }), []);
   const rockGeo = useMemo(() => {
     const g = new THREE.IcosahedronGeometry(1, 2);
     const pos = g.getAttribute('position') as THREE.BufferAttribute;

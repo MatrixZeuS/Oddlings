@@ -9,6 +9,7 @@ import { mixHex } from '../../utils/color';
  * UVs follow THREE.SphereGeometry: u wraps (u = 0.25 faces +z), v = 1 at the top.
  */
 const cache = new Map<string, { map: THREE.Texture; emissive: THREE.Texture | null }>();
+let bumpTex: THREE.Texture | null = null;
 const W = 512;
 const H = 256;
 const FRONT = 0.25;
@@ -139,6 +140,73 @@ function paintPattern(g: Genome, ctx: CanvasRenderingContext2D, ectx: CanvasRend
         }
       }
       break;
+    case 'dusk_runes': {
+      glow = true;
+      const runeCol = hex8(mixHex(g.secondaryColor, '#D7B8FF', 0.55));
+      const drawCrescent = (cx2: CanvasRenderingContext2D, x: number, y: number, r: number, col: string) => {
+        cx2.fillStyle = col;
+        cx2.beginPath();
+        cx2.arc(x, y, r, 0, Math.PI * 2);
+        cx2.fill();
+        cx2.globalCompositeOperation = 'destination-out';
+        cx2.beginPath();
+        cx2.arc(x + r * 0.42, y - r * 0.22, r * 0.85, 0, Math.PI * 2);
+        cx2.fill();
+        cx2.globalCompositeOperation = 'source-over';
+      };
+      if (part === 'head') {
+        // crescent moon mark on forehead
+        for (const [cx2, col] of [[ctx, runeCol], [ectx, '#C89EFF']] as [CanvasRenderingContext2D, string][]) {
+          cx2.save();
+          cx2.fillStyle = col;
+          cx2.beginPath();
+          cx2.arc(W * FRONT, Y(0.76), 11, 0.35 * Math.PI, 1.65 * Math.PI, false);
+          cx2.arc(W * FRONT + 5, Y(0.76), 8.5, 1.55 * Math.PI, 0.45 * Math.PI, true);
+          cx2.closePath();
+          cx2.fill();
+          cx2.restore();
+        }
+      } else {
+        for (const [u, v, r] of [[BACK, 0.74, 15], [BACK - 0.13, 0.58, 9], [BACK + 0.13, 0.58, 9]]) {
+          softEllipse(ctx, W * u, Y(v), r * 1.1, r * 0.9, runeCol, 0.45);
+          softEllipse(ectx, W * u, Y(v), r * 0.85, r * 0.75, '#B688FF', 0.4);
+          void drawCrescent;
+        }
+        ctx.strokeStyle = runeCol;
+        ctx.lineWidth = 3;
+        ectx.strokeStyle = '#D7B8FF';
+        ectx.lineWidth = 3;
+        for (const cx2 of [ctx, ectx]) {
+          cx2.beginPath();
+          cx2.moveTo(W * BACK, Y(0.84));
+          cx2.lineTo(W * BACK + 12, Y(0.74));
+          cx2.lineTo(W * BACK, Y(0.62));
+          cx2.lineTo(W * BACK - 12, Y(0.74));
+          cx2.closePath();
+          cx2.stroke();
+        }
+      }
+      break;
+    }
+    case 'cloud_swirl': {
+      const swirlCol = hex8(mixHex(g.secondaryColor, '#FFFFFF', 0.65));
+      const skyCol = hex8(mixHex(g.mainColor, '#8FBFE8', 0.45));
+      if (part === 'head') {
+        softEllipse(ctx, W * BACK, Y(0.82), 36, 16, swirlCol, 0.55);
+        softEllipse(ctx, W * (BACK - 0.11), Y(0.72), 20, 11, skyCol, 0.55);
+        softEllipse(ctx, W * (BACK + 0.11), Y(0.72), 20, 11, skyCol, 0.55);
+      } else {
+        for (const [u, v, rx, ry, col] of [
+          [BACK, 0.76, 44, 15, swirlCol],
+          [BACK - 0.14, 0.62, 26, 12, skyCol],
+          [BACK + 0.14, 0.62, 26, 12, skyCol],
+          [BACK, 0.48, 32, 11, swirlCol],
+        ] as [number, number, number, number, string][]) {
+          softEllipse(ctx, W * u, Y(v), rx, ry, col, 0.5);
+        }
+      }
+      break;
+    }
     default:
       break;
   }
@@ -181,8 +249,20 @@ export function coatTexture(g: Genome, part: 'body' | 'head'): { map: THREE.Text
     // belly
     softEllipse(ctx, W * FRONT, H * 0.8, W * 0.16, H * 0.38, cr, 0.45);
   }
-  const glow = paintPattern(g, ctx, ectx, part) || g.special.includes('glow');
-  if (g.special.includes('glow') && g.pattern !== 'glowmarks') for (let i = 0; i < 6; i++) softEllipse(ectx, W * (BACK + (rng() - 0.5) * 0.4), H * (0.2 + rng() * 0.4), 8, 8, '#5a4a7a', 0.4);
+  const glow =
+    paintPattern(g, ctx, ectx, part) ||
+    g.special.includes('glow') ||
+    g.special.includes('shadow_veil') ||
+    g.special.includes('sky_aura');
+  if (g.special.includes('glow') && g.pattern !== 'glowmarks') {
+    for (let i = 0; i < 6; i++) softEllipse(ectx, W * (BACK + (rng() - 0.5) * 0.4), H * (0.2 + rng() * 0.4), 8, 8, '#5a4a7a', 0.4);
+  }
+  if (g.special.includes('shadow_veil')) {
+    for (let i = 0; i < 5; i++) softEllipse(ectx, W * (BACK + (rng() - 0.5) * 0.35), H * (0.25 + rng() * 0.4), 9, 7, '#7A54C8', 0.45);
+  }
+  if (g.special.includes('sky_aura')) {
+    for (let i = 0; i < 5; i++) softEllipse(ectx, W * (BACK + (rng() - 0.5) * 0.35), H * (0.25 + rng() * 0.4), 10, 7, '#72B8EA', 0.45);
+  }
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
@@ -195,3 +275,34 @@ export function coatTexture(g: Genome, part: 'body' | 'head'): { map: THREE.Text
   cache.set(key, out);
   return out;
 }
+
+/** Subtle directional fur / velvet micro-relief bump texture shared across sculpted Oddlings. */
+export function coatBumpMap(): THREE.Texture {
+  if (bumpTex) return bumpTex;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, c.width, c.height);
+  const rng = createRng(91247);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 420; i++) {
+    const x = rng() * c.width;
+    const y = rng() * c.height;
+    const len = 4 + rng() * 7;
+    const shade = rng() < 0.5 ? 'rgba(218,218,218,0.22)' : 'rgba(54,54,54,0.22)';
+    ctx.strokeStyle = shade;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (rng() - 0.5) * 2.2, y + len);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  bumpTex = tex;
+  return tex;
+}
+

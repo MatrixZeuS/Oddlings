@@ -4,18 +4,15 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sky } from './timeOfDay';
 import { createRng } from '../../utils/random';
-import { paintMountainStrip, paintFoothillStrip } from './backdropPainter';
 
 /**
- * The painted sky: gradient dome with a soft sun, a ring of sphere-pile cumulus lit by the hour,
- * and painted backdrops (faceted mountains + three foothill ranks receding into haze).
- * Backdrops are painted once into textures and only repainted when the hour moves on.
+ * The painted sky: gradient dome with a soft sun and sphere-pile cumulus clouds
+ * ringing both the upper sky and the misty cloud sea below the floating island.
  */
 export function PainterlySky({ clouds }: { clouds: number }) {
   return (
     <group>
       <SkyDome />
-      <Backdrops />
       <Cumulus count={clouds} />
     </group>
   );
@@ -43,9 +40,12 @@ function SkyDome() {
             float h = d.y;
             vec3 c = mix(horizon, mid, smoothstep(-0.02, 0.22, h));
             c = mix(c, top, smoothstep(0.22, 0.75, h));
+            // Open sky abyss below the floating island horizon
+            vec3 abyss = mix(horizon, mid, 0.42);
+            c = mix(c, abyss, smoothstep(0.02, -0.45, h) * 0.72);
             float toward = max(0.0, dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(sunDir.x, 0.0, sunDir.z))));
             // warm wash on the sun side of the horizon
-            c = mix(c, mix(horizon, sunCol, 0.55), pow(toward, 6.0) * (1.0 - smoothstep(0.0, 0.35, h)) * 0.6);
+            c = mix(c, mix(horizon, sunCol, 0.55), pow(toward, 6.0) * (1.0 - smoothstep(0.0, 0.35, abs(h))) * 0.55);
             float s = max(0.0, dot(d, sunDir));
             c += sunCol * (pow(s, 600.0) * 1.6 + pow(s, 40.0) * 0.22 + pow(s, 6.0) * 0.06);
             c += (hash(gl_FragCoord.xy) - 0.5) / 255.0; // dithering, no banding
@@ -64,47 +64,6 @@ function SkyDome() {
     <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false}>
       <sphereGeometry args={[300, 48, 24]} />
     </mesh>
-  );
-}
-
-/** Painted mountain + foothill strips on cylinders that stay centred on the camera (at "infinity"). */
-function Backdrops() {
-  const layers = useMemo(
-    () => [
-      { r: 290, h: 92, y: -12, kind: 'mountain' as const, seed: 3 },
-      { r: 270, h: 46, y: -10, kind: 'hills' as const, seed: 11, depth: 0 },
-      { r: 255, h: 36, y: -10, kind: 'hills' as const, seed: 17, depth: 1 },
-      { r: 240, h: 28, y: -10, kind: 'hills' as const, seed: 23, depth: 2 },
-    ],
-    [],
-  );
-  const textures = useMemo(() => layers.map(() => new THREE.CanvasTexture(document.createElement('canvas'))), [layers]);
-  const painted = useRef(-1);
-  const group = useRef<THREE.Group>(null);
-  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
-  useFrame(({ camera }) => {
-    if (group.current) group.current.position.set(camera.position.x, 0, camera.position.z);
-    if (painted.current === sky.version) return;
-    painted.current = sky.version;
-    layers.forEach((l, i) => {
-      const t = textures[i];
-      const canvas = l.kind === 'mountain' ? paintMountainStrip(l.seed) : paintFoothillStrip(l.seed, l.depth ?? 0);
-      t.image = canvas;
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.wrapS = THREE.RepeatWrapping;
-      t.anisotropy = 4;
-      t.needsUpdate = true;
-    });
-  });
-  return (
-    <group ref={group}>
-      {layers.map((l, i) => (
-        <mesh key={i} position-y={l.y + l.h / 2} renderOrder={-9 + i} frustumCulled={false}>
-          <cylinderGeometry args={[l.r, l.r, l.h, 128, 1, true]} />
-          <meshBasicMaterial map={textures[i]} transparent side={THREE.BackSide} fog={false} depthWrite={false} toneMapped />
-        </mesh>
-      ))}
-    </group>
   );
 }
 
@@ -144,13 +103,15 @@ function Cumulus({ count }: { count: number }) {
   const { geometry, material } = useMemo(() => {
     const rng = createRng(909);
     const pieces: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < count; i++) {
-      const ang = (i / count) * Math.PI * 2 + rng() * 0.4;
-      const dist = 150 + rng() * 70;
+    const total = Math.max(6, count * 2);
+    for (let i = 0; i < total; i++) {
+      const lowerBand = i % 2 === 1;
+      const ang = (i / total) * Math.PI * 2 + rng() * 0.4;
+      const dist = lowerBand ? 85 + rng() * 65 : 135 + rng() * 65;
       const cx = Math.cos(ang) * dist;
       const cz = Math.sin(ang) * dist;
-      const cy = 46 + rng() * 26;
-      const size = 9 + rng() * 9;
+      const cy = lowerBand ? -12 - rng() * 14 : 34 + rng() * 22;
+      const size = (lowerBand ? 8 : 9) + rng() * 8;
       const puffs = 7 + Math.floor(rng() * 7);
       const center = new THREE.Vector3(cx, cy - size * 0.2, cz);
       for (let k = 0; k < puffs; k++) {

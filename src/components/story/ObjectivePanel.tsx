@@ -12,7 +12,7 @@ export function ObjectivePanel() {
   const cozyWishes = useGame((s) => s.save.cozyWishes);
   const showHints = useGame((s) => s.save.settings.showHints);
   const flash = useGame((s) => s.ui.objectiveFlash);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 760 : false));
   const [hint, setHint] = useState(false);
   const [pulse, setPulse] = useState(false);
 

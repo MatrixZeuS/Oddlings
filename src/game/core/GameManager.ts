@@ -13,8 +13,8 @@ import { updateInteractions, buildPois } from '../world/InteractionSystem';
 import { updateHatching } from '../eggs/EggHatchingController';
 import { updateLeader, updateCompanion, type BehaviorContext, type PointOfInterest } from '../creatures/CreatureBehavior';
 import { consumeBowlFood, establishCozySanctuaryHabitat, clearHabitatHistory } from '../habitat/HabitatManager';
-import { areaAt, surfaceAt, POND, streamX } from '../world/WorldManager';
-import { AREAS, GATES } from '../../data/worldAreas';
+import { areaAt, nearestWalkable, surfaceAt, POND, streamX } from '../world/WorldManager';
+import { AREAS, GATES, TRAVEL_ISLANDS, type TravelIslandDef } from '../../data/worldAreas';
 import { events } from '../../services/eventService';
 import { addJournal } from '../story/JournalManager';
 import { OPENING_DURATION } from '../world/CameraController';
@@ -134,6 +134,58 @@ export function exitPhotoMode(): void {
   }
 }
 
+export function openIslandsModal(open: boolean): void {
+  updateUI({ islandsOpen: open, careTarget: null });
+}
+
+/** Travel directly between islands & floating sky landscapes, bringing following Oddlings along cleanly. */
+export function travelToIsland(islandId: TravelIslandDef['id']): void {
+  const dest = TRAVEL_ISLANDS.find((i) => i.id === islandId);
+  if (!dest) return;
+  const s = getSave();
+  const [tx, tz] = nearestWalkable(dest.landing[0], dest.landing[1], 0.35, s.story.chapterId, s.mode);
+  const leaderId = s.leaderId;
+  runtime.input.clickTarget = null;
+
+  let idx = 0;
+  for (const [id, agent] of runtime.agents) {
+    const c = s.creatures[id];
+    if (id === leaderId) {
+      agent.x = tx;
+      agent.z = tz;
+      agent.y = surfaceAt(tx, tz);
+      agent.moving = false;
+      agent.target = null;
+      agent.stuckTime = 0;
+    } else if (c && !c.staysHome) {
+      const ang = idx * 1.45 + 0.6;
+      const rad = 1.4 + (idx % 3) * 0.45;
+      const [cx, cz] = nearestWalkable(tx + Math.cos(ang) * rad, tz + Math.sin(ang) * rad, 0.35, s.story.chapterId, s.mode);
+      agent.x = cx;
+      agent.z = cz;
+      agent.y = surfaceAt(cx, cz);
+      agent.moving = false;
+      agent.target = null;
+      agent.stuckTime = 0;
+      idx++;
+    }
+  }
+
+  updateSave((d) => {
+    d.world.player = [tx, tz];
+    for (const [id, agent] of runtime.agents) {
+      if (d.creatures[id]) d.creatures[id].position = [agent.x, agent.z];
+    }
+  });
+  const area = areaAt(tx, tz);
+  updateUI({ islandsOpen: false, activeArea: area, focusCreatureId: null });
+  runtime.camera.panX = 0;
+  runtime.camera.panZ = 0;
+  audio.discovery();
+  pushToast({ title: `Arrived at ${dest.name}`, text: dest.subtitle, tone: 'discovery', icon: 'map' }, 3200);
+  requestSave(true);
+}
+
 /** Start a brand-new Story Adventure: the opening cinematic begins immediately. */
 export function newGame(): void {
   resetRuntime();
@@ -142,6 +194,8 @@ export function newGame(): void {
   gameStore.set({ save: fresh, ui: { ...initialUI, mode: 'cinematic', loaded: true, muted: getUI().muted } });
   initStory();
   ensureStoryEgg('first_egg');
+  ensureStoryEgg('cloud_egg');
+  ensureStoryEgg('shadow_egg');
   updateSave((s) => {
     const egg = Object.values(s.eggs).find((e) => e.definitionId === 'first_egg');
     if (egg) egg.state = 'discovered';
@@ -211,8 +265,8 @@ export function newCozySanctuary(config: CozySanctuarySetupConfig): void {
     const eggId = nextId('egg');
     const creatureId = nextId('odd');
     const wildEgg = createStoryEgg(wildDefId, eggId, creatureId, fresh.createdAt);
-    if (Math.hypot(wildEgg.position[0] - def.homeCenter[0], wildEgg.position[1] - def.homeCenter[1]) < 6) {
-      wildEgg.position = config.environment === 'mushroom' ? [-19.8, 30.8] : config.environment === 'crystal' ? [41.0, 56.2] : [0.5, 2.2];
+    if (Math.hypot(wildEgg.position[0] - def.homeCenter[0], wildEgg.position[1] - def.homeCenter[1]) < 4.5) {
+      wildEgg.position = config.environment === 'mushroom' ? [-11.8, 18.8] : config.environment === 'crystal' ? [24.0, 33.0] : [0.5, 1.8];
     }
     updateSave((s) => {
       s.eggs[eggId] = wildEgg;
@@ -285,10 +339,14 @@ export function startFromSave(rawSave: SaveData): void {
   initStory();
   if (save.mode === 'cozy') {
     for (const g of GATES) if (g.opensAt !== null) runtime.gateOpen.set(g.id, 1);
+    ensureStoryEgg('cloud_egg');
+    ensureStoryEgg('shadow_egg');
     saveService.write(getSave());
   } else {
     const first = findEggByDefinition('first_egg') ?? ensureStoryEgg('first_egg');
     if (first.state === 'hidden') updateSave((s) => { s.eggs[first.id].state = 'discovered'; });
+    ensureStoryEgg('cloud_egg');
+    ensureStoryEgg('shadow_egg');
     restoreStory();
   }
   syncAgents();
@@ -470,8 +528,8 @@ export function gameUpdate(dt: number, moveX: number, moveZ: number): void {
   if (waterTimer <= 0 && leader) {
     waterTimer = 0.5;
     const dp = Math.hypot(leader.x - POND.x, leader.z - POND.z) - POND.r;
-    const ds = leader.z < 12 ? Math.abs(leader.x - streamX(leader.z)) : 99;
-    audio.setWater(Math.max(0, 1 - Math.min(dp, ds) / 9));
+    const ds = leader.z < 7.5 ? Math.abs(leader.x - streamX(leader.z)) : 99;
+    audio.setWater(Math.max(0, 1 - Math.min(dp, ds) / 7));
   }
 
   periodicSave += simDt;

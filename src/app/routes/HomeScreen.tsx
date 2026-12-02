@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CreatureAvatar } from '../../components/creatures/CreatureAvatar';
 import { CreaturePreview } from '../../three/scenes/PreviewCanvas';
 import {
   MORE_COMPANIONS,
@@ -313,7 +312,12 @@ export function HomeScreen() {
                 onClick={() => setPopup({ kind: 'oddling', oddling })}
               >
                 <div className="home-oddling-art" style={{ background: oddling.cardTint }}>
-                  <CreatureAvatar genome={oddling.genome} size={132} />
+                  <img
+                    src={oddling.artwork}
+                    alt={`${oddling.name} — ${oddling.shortDesc}`}
+                    className="home-oddling-artwork"
+                    referrerPolicy="no-referrer"
+                  />
                 </div>
                 <div className="home-oddling-head">
                   <span>{oddling.name}</span>
@@ -326,23 +330,25 @@ export function HomeScreen() {
                 <p>{oddling.shortDesc}</p>
               </button>
             ))}
+          </div>
 
-            <div className="home-more-companions">
+          <div className="home-more-companions">
+            <div>
               <h3>More Companions</h3>
-              <div className="chip-row">
-                {MORE_COMPANIONS.map((c) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    className={`chip ${c.chipClass}`}
-                    style={{ border: 0 }}
-                    onClick={() => setPopup({ kind: 'companion', name: c.name, desc: c.desc })}
-                  >
-                    {c.name}
-                  </button>
-                ))}
-              </div>
-              <p>Discover nocturnal, crystal, and floral variations in the wild.</p>
+              <p>Discover nocturnal, aquatic, crystal, and floral variations in the wild.</p>
+            </div>
+            <div className="chip-row">
+              {MORE_COMPANIONS.map((c) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  className={`chip ${c.chipClass}`}
+                  style={{ border: 0 }}
+                  onClick={() => setPopup({ kind: 'companion', name: c.name, desc: c.desc })}
+                >
+                  {c.name}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -594,7 +600,7 @@ export function HomeScreen() {
               {popup.kind === 'oddling' && (
                 <>
                   <div className="preview-canvas">
-                    <CreaturePreview genome={popup.oddling.genome} height={210} interactive />
+                    <CreaturePreview genome={popup.oddling.genome} height={210} />
                   </div>
                   <p style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--on-surface-variant)' }}>{popup.oddling.lore}</p>
                 </>

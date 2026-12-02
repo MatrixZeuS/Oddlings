@@ -91,7 +91,7 @@ function HatchStage({ eggId }: { eggId: string }) {
       const rise = THREE.MathUtils.smoothstep(e, 0, 1);
       const stepOut = THREE.MathUtils.smoothstep(g, 0.55, 1);
       const faceYaw = hatchCameraYaw(t, hatchBaseYaw);
-      rig.root.position.set(Math.sin(faceYaw) * stepOut * 0.55, -0.22 * (1 - rise) + 0.04 * (1 - stepOut), Math.cos(faceYaw) * stepOut * 0.55);
+      rig.root.position.set(Math.sin(faceYaw) * stepOut * 0.78, -0.24 * (1 - rise) + 0.04 * (1 - stepOut), Math.cos(faceYaw) * stepOut * 0.78);
       rig.root.rotation.y = faceYaw + (e < 1 ? Math.sin(t * 2.2) * 0.4 * (1 - e) : 0);
       rig.root.scale.setScalar(base * (0.55 + 0.45 * pop) * (0.85 + 0.15 * rise));
       const lookYaw = g > 0 && g < 0.55 ? Math.sin(g * Math.PI * 3.6) * 0.65 : 0;

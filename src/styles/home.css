@@ -226,8 +226,13 @@
 }
 
 /* Sections */
+.home-hero-section {
+  scroll-margin-top: 96px;
+}
+
 .home-band {
   padding: 56px 24px;
+  scroll-margin-top: 96px;
 }
 
 .home-band-cream {
@@ -354,8 +359,8 @@
 /* Oddlings Showcase Grid */
 .home-oddling-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   align-items: stretch;
 }
 
@@ -382,9 +387,15 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: var(--r-lg);
-  display: grid;
-  place-items: center;
   overflow: hidden;
+  border: 1px solid rgba(48, 50, 58, 0.06);
+}
+
+.home-oddling-artwork {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .home-oddling-head {
@@ -418,23 +429,25 @@
   border-radius: var(--r-xl);
   background: var(--pale-cream);
   border: 1px solid var(--outline-variant);
-  padding: 18px;
+  padding: 20px 22px;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .home-more-companions h3 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--charcoal);
 }
 
 .home-more-companions p {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--on-surface-variant);
+  margin-top: 3px;
 }
 
 /* Biomes */
@@ -924,9 +937,17 @@
   }
   .home-mobile-menu-btn {
     display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .home-mobile-drawer a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
   .home-hero-section {
     padding: 8px 14px 20px;
+    scroll-margin-top: 76px;
   }
   .home-hero-frame {
     min-height: 0;
@@ -969,21 +990,24 @@
   }
   .home-band {
     padding: 28px 14px;
+    scroll-margin-top: 76px;
   }
   .home-story-media img {
     height: 200px;
   }
   .home-oddling-grid {
-    display: flex;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    padding-bottom: 6px;
-    scrollbar-width: none;
   }
-  .home-oddling-card,
+  .home-oddling-card {
+    padding: 12px;
+    gap: 8px;
+  }
   .home-more-companions {
-    width: 176px;
-    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
   }
   .home-future-grid,
   .home-pillars-grid {

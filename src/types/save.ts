@@ -13,7 +13,7 @@ export type MaterialId =
   | 'starlight_dust';
 export type ItemId = MaterialId | 'sweetberry';
 export type SaveMode = 'story' | 'cozy';
-export type StarterEggChoice = 'first_egg' | 'hollow_egg' | 'crystal_egg' | 'moss_egg' | 'starlight_egg';
+export type StarterEggChoice = 'first_egg' | 'hollow_egg' | 'crystal_egg' | 'moss_egg' | 'starlight_egg' | 'cloud_egg' | 'shadow_egg';
 
 export type SanctuaryEnvironment = 'meadow' | 'mushroom' | 'crystal' | 'cloud';
 export type ActiveSanctuaryEnvironment = 'meadow' | 'mushroom' | 'crystal';

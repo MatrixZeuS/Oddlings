@@ -18,13 +18,12 @@ import { RevealCard } from '../../components/eggs/RevealCard';
 import { PlacementBar } from '../../components/hud/PlacementBar';
 import { PauseModal } from '../../components/hud/PauseModal';
 import { PhotoModeOverlay } from '../../components/cozy/PhotoModeOverlay';
+import { IslandsModal } from '../../components/cozy/IslandsModal';
 import { attachKeyboard } from '../../game/world/MovementController';
 import { cancelPlacing, rotatePlacement } from '../../game/habitat/HabitatBuilder';
 import { closeDialog, pump } from '../../game/story/StoryPresenter';
 import { requestSave, saveNow } from '../../game/core/autosave';
-import { continueGame } from '../../game/core/GameManager';
-import { saveNow } from '../../game/core/autosave';
-import { continueGame, exitPhotoMode, newCozyGame, toggleMute, togglePause } from '../../game/core/GameManager';
+import { continueGame, exitPhotoMode, newCozyGame, openIslandsModal, toggleMute, togglePause } from '../../game/core/GameManager';
 import { audio } from '../../services/audioService';
 
 function useTouch(): boolean {
@@ -80,6 +79,7 @@ export function GameScreen() {
         onEscape: () => {
           const ui = getUI();
           if (ui.paused) togglePause(false);
+          else if (ui.islandsOpen) openIslandsModal(false);
           else if (ui.mode === 'photo') exitPhotoMode();
           else if (ui.mode === 'placing') cancelPlacing();
           else if (ui.careTarget) updateUI({ careTarget: null });
@@ -142,6 +142,7 @@ export function GameScreen() {
         <ChapterBanner />
         <CinematicOverlay />
         <RevealCard />
+        <IslandsModal />
         <PauseModal />
       </div>
       {exploring && <Outlet />}

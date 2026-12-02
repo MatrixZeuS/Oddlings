@@ -18,7 +18,7 @@ export const STAGE_LABEL: Record<GrowthStage, string> = { hatchling: 'Hatchling'
 /** Visual scale from growth: smooth so creatures visibly grow over time. */
 export function growthScale(growth: number): number {
   const g = Math.max(0, Math.min(1, growth / GROWTH_THRESHOLDS.mature));
-  return 0.6 + 0.4 * Math.pow(g, 0.8);
+  return 1.05 + 0.7 * Math.pow(g, 0.8);
 }
 
 /** Enforce valid trait combinations. Returns the fixed genome and a list of adjustments. */

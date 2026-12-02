@@ -1,7 +1,16 @@
-import { ZONES, GATES, OBSTACLES, AREAS, BRIDGES, type Zone, type GateDef } from '../../data/worldAreas';
+import { ZONES, CLOUD_ZONES, SHADOW_ZONES, GATES, OBSTACLES, AREAS, BRIDGES, type Zone, type GateDef } from '../../data/worldAreas';
 import type { ChapterId } from '../../types/story';
 import type { SaveMode } from '../../types/save';
 import { chapterAtLeast } from '../../data/chapters';
+
+export type IslandKey = 'main' | 'cloud' | 'shadow';
+
+export function islandFor(x: number, z: number): IslandKey {
+  if (x < -40) return 'cloud';
+  if (x > 40) return 'shadow';
+  void z;
+  return 'main';
+}
 
 /** Signed distance to a zone (negative inside). */
 function zoneSd(z: Zone, x: number, y: number): number {
@@ -12,10 +21,12 @@ function zoneSd(z: Zone, x: number, y: number): number {
   return Math.hypot(x - (z.ax + abx * t), y - (z.az + abz * t)) - z.r;
 }
 
-/** Signed distance to the walkable union. */
+/** Signed distance to the walkable union on whichever floating island (x, z) lies on. */
 export function walkSd(x: number, z: number): number {
+  const isl = islandFor(x, z);
+  const zones = isl === 'cloud' ? CLOUD_ZONES : isl === 'shadow' ? SHADOW_ZONES : ZONES;
   let d = Infinity;
-  for (const zone of ZONES) d = Math.min(d, zoneSd(zone, x, z));
+  for (const zone of zones) d = Math.min(d, zoneSd(zone, x, z));
   return d;
 }
 
@@ -24,33 +35,69 @@ function smoothstep(a: number, b: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export const POND = { x: -9, z: 13, r: 3.9, level: -0.32 };
+export const POND = { x: -5.4, z: 7.8, r: 2.6, level: -0.28 };
+export const CLOUD_POOL = { x: -64.0, z: 26.0, r: 2.2, level: 11.18 };
+export const SHADOW_POOL = { x: 64.0, z: 27.0, r: 2.2, level: 8.18 };
 
-/** Terrain height field. Gentle rolling meadow, hills outside walkable space, a pond and a knoll. */
+export const CLOUD_BOUNDS = { minX: -88, maxX: -48, minZ: 12, maxZ: 42 };
+export const SHADOW_BOUNDS = { minX: 48, maxX: 88, minZ: 12, maxZ: 42 };
+
+/** Terrain height field across Whispering Isle, Cloud Sky Isles, and Twilight Shadow Isle. */
 export function heightAt(x: number, z: number): number {
-  let h = 0.32 * Math.sin(x * 0.13 + 1.3) * Math.cos(z * 0.11 - 0.4) + 0.22 * Math.sin((x + z) * 0.07) + 0.12 * Math.cos(x * 0.31 - z * 0.27);
+  const isl = islandFor(x, z);
   const sd = walkSd(x, z);
-  h += smoothstep(0.5, 12, sd) * 5.5 + smoothstep(8, 22, sd) * 4;
+  if (isl === 'cloud') {
+    let h = 11.5 + 0.18 * Math.sin(x * 0.22 + 0.4) * Math.cos(z * 0.2 - 0.3) + 0.08 * Math.cos(x * 0.4);
+    const rim = Math.sin(smoothstep(0.3, 2.0, sd) * Math.PI) * 0.42;
+    const cliff = smoothstep(1.5, 4.4, sd) * 6.5 + smoothstep(3.8, 8.2, sd) * 4.5;
+    h += rim - cliff;
+    // gentle rise at Zephyr Shrine
+    const dz = Math.hypot(x + 78, z - 29.5);
+    h += 0.65 * Math.exp(-(dz * dz) / 14);
+    // Sky spring basin
+    const dp = Math.hypot(x - CLOUD_POOL.x, z - CLOUD_POOL.z);
+    h -= 0.72 * (1 - smoothstep(CLOUD_POOL.r - 0.7, CLOUD_POOL.r + 1.0, dp));
+    return h;
+  }
+  if (isl === 'shadow') {
+    let h = 8.5 + 0.2 * Math.sin(x * 0.21 - 0.7) * Math.cos(z * 0.19 + 0.5) + 0.09 * Math.sin((x - z) * 0.3);
+    const rim = Math.sin(smoothstep(0.3, 2.0, sd) * Math.PI) * 0.48;
+    const cliff = smoothstep(1.5, 4.4, sd) * 6.8 + smoothstep(3.8, 8.2, sd) * 4.6;
+    h += rim - cliff;
+    // Eclipse Altar rise
+    const de = Math.hypot(x - 78, z - 22.5);
+    h += 0.75 * Math.exp(-(de * de) / 14);
+    // Lunar reflection pool basin
+    const dp = Math.hypot(x - SHADOW_POOL.x, z - SHADOW_POOL.z);
+    h -= 0.72 * (1 - smoothstep(SHADOW_POOL.r - 0.7, SHADOW_POOL.r + 1.0, dp));
+    return h;
+  }
+
+  let h = 0.26 * Math.sin(x * 0.17 + 1.3) * Math.cos(z * 0.15 - 0.4) + 0.18 * Math.sin((x + z) * 0.09) + 0.1 * Math.cos(x * 0.34 - z * 0.3);
+  // Subtle mossy rim rise around the edge, followed by a crisp floating island cliff drop-off
+  const rim = Math.sin(smoothstep(0.3, 2.2, sd) * Math.PI) * 0.52;
+  const cliff = smoothstep(1.6, 4.8, sd) * 7.5 + smoothstep(4.2, 9.0, sd) * 5.0;
+  h += rim - cliff;
   // Cloudtop knoll
-  const dk = Math.hypot(x + 36, z - 42);
-  h += 1.7 * Math.exp(-(dk * dk) / 14);
+  const dk = Math.hypot(x + 22.4, z - 25.4);
+  h += 1.45 * Math.exp(-(dk * dk) / 9.5);
   // Pond basin
   const dp = Math.hypot(x - POND.x, z - POND.z);
-  h -= 1.05 * (1 - smoothstep(POND.r - 1.2, POND.r + 1.6, dp));
+  h -= 0.9 * (1 - smoothstep(POND.r - 0.9, POND.r + 1.2, dp));
   // First nest dell
   const dn = Math.hypot(x, z);
-  h -= 0.25 * Math.exp(-(dn * dn) / 6);
-  // Stream bed
+  h -= 0.22 * Math.exp(-(dn * dn) / 4.5);
+  // Stream bed flowing south off the floating island waterfall edge
   const ds = Math.abs(x - streamX(z));
-  if (z < 12 && z > -24) h -= 0.3 * (1 - smoothstep(0.5, 1.5, ds));
+  if (z < 7.2 && z > -14) h -= 0.26 * (1 - smoothstep(0.42, 1.25, ds));
   return h;
 }
 
-/** The little stream flows from the pond south past the first nest. */
+/** The little stream flows from the pond south past the first nest and off the southern cliff waterfall. */
 export function streamX(z: number): number {
-  return -4.2 + 1.8 * Math.sin(z * 0.22 + 0.5) - (z - 12) * 0.05;
+  return -2.6 + 1.0 * Math.sin(z * 0.32 + 0.5) - (z - 7.2) * 0.05;
 }
-export const STREAM_RANGE: [number, number] = [-22, 11.5];
+export const STREAM_RANGE: [number, number] = [-13.5, 7.2];
 
 export function isGateOpen(g: GateDef, chapter: ChapterId, mode: SaveMode = 'story'): boolean {
   if (g.opensAt === null) return false;
@@ -119,7 +166,7 @@ export function areaAt(x: number, z: number): string | null {
   return best;
 }
 
-export const WORLD_BOUNDS = { minX: -62, maxX: 68, minZ: -26, maxZ: 84 };
+export const WORLD_BOUNDS = { minX: -30, maxX: 32, minZ: -14, maxZ: 48 };
 
 /** Height a creature stands at: the terrain, or a bridge deck when on one. */
 export function surfaceAt(x: number, z: number): number {

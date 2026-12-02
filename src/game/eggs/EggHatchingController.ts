@@ -12,7 +12,7 @@ let trembleTimer = 0;
 let revealedEgg: string | null = null;
 
 export function canSkipHatch(): boolean {
-  return saveService.hasSeen('hatch');
+  return saveService.hasSeen('hatch') || runtime.hatchTime > 2;
 }
 
 export function requestSkipHatch(): void {

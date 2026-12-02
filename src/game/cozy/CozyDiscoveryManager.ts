@@ -4,7 +4,7 @@ import { EGG_DEFINITIONS } from '../../data/eggDefinitions';
 import { AREAS } from '../../data/worldAreas';
 import { MATERIALS, MATERIAL_IDS } from '../../data/materials';
 
-export const COZY_WILD_EGG_IDS = ['first_egg', 'hollow_egg', 'moss_egg', 'crystal_egg', 'starlight_egg'] as const;
+export const COZY_WILD_EGG_IDS = ['first_egg', 'hollow_egg', 'moss_egg', 'crystal_egg', 'starlight_egg', 'cloud_egg', 'shadow_egg'] as const;
 
 export interface WildEggClue {
   definitionId: string;

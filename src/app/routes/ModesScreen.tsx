@@ -54,7 +54,7 @@ export function ModesScreen() {
     const chIdx = Math.max(0, CHAPTERS.findIndex((c) => c.id === existingStory.story.chapterId));
     const ch = getChapter(existingStory.story.chapterId);
     const pct = Math.min(99, Math.max(8, Math.round(((chIdx + 0.45) / CHAPTERS.length) * 100)));
-    const firstObj = ch.objectives[0]?.label ?? 'Explore Whispering Meadow';
+    const firstObj = ch.objectives[0]?.text ?? 'Explore Whispering Meadow';
     return {
       badge: ch.subtitle,
       pct,

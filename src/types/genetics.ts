@@ -1,8 +1,8 @@
 export type BodyType = 'bean' | 'puff' | 'drop' | 'pear' | 'long';
 export type EarType = 'none' | 'round' | 'pointed' | 'leaf' | 'floppy' | 'feather';
-export type HornType = 'none' | 'nub' | 'curved' | 'crystal' | 'antler';
+export type HornType = 'none' | 'nub' | 'curved' | 'crystal' | 'antler' | 'crescent';
 export type TailType = 'none' | 'nub' | 'curly' | 'fluffy' | 'leaf' | 'wisp';
-export type WingType = 'none' | 'tiny' | 'feather' | 'petal';
+export type WingType = 'none' | 'tiny' | 'feather' | 'petal' | 'bat' | 'cloud';
 export type PatternType =
   | 'plain'
   | 'belly'
@@ -13,7 +13,9 @@ export type PatternType =
   | 'botanical'
   | 'crystalline'
   | 'sunburst'
-  | 'starfreckles';
+  | 'starfreckles'
+  | 'dusk_runes'
+  | 'cloud_swirl';
 export type SpecialTrait =
   | 'glow'
   | 'nocturnal'
@@ -23,7 +25,9 @@ export type SpecialTrait =
   | 'floaty'
   | 'heterochromia'
   | 'shimmer'
-  | 'twin_tail';
+  | 'twin_tail'
+  | 'shadow_veil'
+  | 'sky_aura';
 
 /** The complete, persistent genetic record of an Oddling. Appearance is derived ONLY from this. */
 export interface Genome {

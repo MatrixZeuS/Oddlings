@@ -29,6 +29,23 @@ describe('authored eggs', () => {
   it('are deterministic for a seed', () => {
     expect(rollFromDefinition(EGG_DEFINITIONS.first_egg, 42)).toEqual(rollFromDefinition(EGG_DEFINITIONS.first_egg, 42));
   });
+  it('cloud_egg and shadow_egg roll valid Cloud-type and Dark-type traits and breed cleanly', () => {
+    for (let seed = 1; seed < 80; seed++) {
+      const cloud = rollFromDefinition(EGG_DEFINITIONS.cloud_egg, seed);
+      expect(EGG_DEFINITIONS.cloud_egg.pool.wing).toContain(cloud.genome.wing);
+      expect(EGG_DEFINITIONS.cloud_egg.pool.pattern).toContain(cloud.genome.pattern);
+      const shadow = rollFromDefinition(EGG_DEFINITIONS.shadow_egg, seed);
+      expect(EGG_DEFINITIONS.shadow_egg.pool.horn).toContain(shadow.genome.horn);
+      expect(EGG_DEFINITIONS.shadow_egg.pool.wing).toContain(shadow.genome.wing);
+      expect(EGG_DEFINITIONS.shadow_egg.pool.pattern).toContain(shadow.genome.pattern);
+    }
+    const cloudParent = mk('CloudP', 'cloud_egg', 11);
+    const shadowParent = mk('ShadowP', 'shadow_egg', 22);
+    for (let seed = 0; seed < 60; seed++) {
+      const { genome } = inherit(cloudParent, shadowParent, { cloud_bloom: 1, moonpetal: 1 }, seed);
+      expect(normalizeGenome(genome).notes).toHaveLength(0);
+    }
+  });
 });
 
 describe('inheritance engine', () => {

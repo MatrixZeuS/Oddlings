@@ -130,12 +130,17 @@ function ScenicDiorama() {
     [],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, size }) => {
     const t = clock.elapsedTime;
+    const aspect = size.width / Math.max(1, size.height);
+    const portraitBoost = Math.max(0, 1 - aspect);
+    const dist = 14.5 + portraitBoost * 14.5;
+    const camY = 5.1 + portraitBoost * 2.4 + Math.sin(t * 0.22) * 0.3;
+    const lookY = aspect < 1 ? -1.15 : -0.45;
     // Gentle scenic camera drift around the floating sanctuary island
     const angle = Math.sin(t * 0.14) * 0.28 + 0.25;
-    camera.position.set(Math.sin(angle) * 14.5, 5.1 + Math.sin(t * 0.22) * 0.3, Math.cos(angle) * 14.5);
-    camera.lookAt(0, -0.45, 0);
+    camera.position.set(Math.sin(angle) * dist, camY, Math.cos(angle) * dist);
+    camera.lookAt(0, lookY, 0);
 
     cloudsRef.current?.children.forEach((ch, idx) => {
       const d = cloudData[idx];

@@ -37,7 +37,7 @@ function Turntable({ genome, growth }: { genome: Genome; growth: number }) {
     rig.root.scale.setScalar(growthScale(growth) / growthScale(100));
     animateCreature(rig, { t, dt, moving: false, speed: 0, walkPhase: 0, state: 'idle', jump: Math.max(0, Math.sin(t * 0.8) - 0.93) * 8, lookYaw: Math.sin(t * 0.9) * 0.3, emote: null });
   });
-  return <primitive object={rig.root} position={[0, -0.32, 0]} />;
+  return <primitive object={rig.root} position={[0, -0.34, 0]} />;
 }
 
 /** Small turntable preview of a creature, built from its genome. */
@@ -48,7 +48,7 @@ export function CreaturePreview({ genome, growth = 100, height = 200 }: { genome
       <Canvas
         frameloop={sw ? 'demand' : 'always'}
         dpr={sw ? [1, 1] : [1, 1.5]}
-        camera={{ fov: 32, position: [0, 0.25, 2.1] }}
+        camera={{ fov: 32, position: [0, 0.22, 2.25] }}
         gl={{ antialias: !sw, alpha: true }}
         onCreated={({ gl, camera }) => {
           gl.outputColorSpace = THREE.SRGBColorSpace;
