@@ -1,101 +1,31 @@
-import {
-  EarHornStyle,
-  EyeStyle,
-  PatternStyle,
-  TailStyle,
-  WingFinStyle,
-} from '../types/creature';
+import type { BodyType, EarType, HornType, PatternType, SpecialTrait, TailType, WingType } from '../types/genetics';
 
-export interface TraitOption<T extends string> {
-  id: T;
-  name: string;
-  description: string;
-}
+export const BODY_LABEL: Record<BodyType, string> = { bean: 'Bean body', puff: 'Puff body', drop: 'Drop body', pear: 'Pebble body', long: 'Noodle body' };
+export const EAR_LABEL: Record<EarType, string> = { none: 'No ears', round: 'Round ears', pointed: 'Pointed ears', leaf: 'Leaf ears', floppy: 'Floppy ears', feather: 'Feather tufts' };
+export const HORN_LABEL: Record<HornType, string> = { none: 'No horns', nub: 'Nubby horns', curved: 'Curled horns', crystal: 'Crystal horns', antler: 'Twig antlers' };
+export const TAIL_LABEL: Record<TailType, string> = { none: 'No tail', nub: 'Nub tail', curly: 'Curly tail', fluffy: 'Fluffy tail', leaf: 'Leaf tail', wisp: 'Wisp tail' };
+export const WING_LABEL: Record<WingType, string> = { none: 'No wings', tiny: 'Tiny wings', feather: 'Feather wings', petal: 'Petal wings' };
+export const PATTERN_LABEL: Record<PatternType, string> = {
+  plain: 'Plain coat', belly: 'Soft belly', spots: 'Spotted', stripes: 'Striped', freckles: 'Freckled', glowmarks: 'Glow markings',
+  botanical: 'Vine markings', crystalline: 'Crystalline facets', sunburst: 'Sunburst markings', starfreckles: 'Starlight freckles',
+};
+export const SPECIAL_LABEL: Record<SpecialTrait, { label: string; description: string; rare?: boolean }> = {
+  glow: { label: 'Soft Glow', description: 'Markings shimmer gently in shade and at dusk.' },
+  nocturnal: { label: 'Night Eyes', description: 'Lavender-tinted eyes that catch the moonlight.' },
+  sprout: { label: 'Head Sprout', description: 'A tiny living sprout grows on its head.' },
+  crystal_sheen: { label: 'Crystal Sheen', description: 'A faint mineral sparkle across the coat.' },
+  sunkissed: { label: 'Sunkissed', description: 'Always feels warm; brightens sunny spots.' },
+  floaty: { label: 'Cloud Puffs', description: 'Little cloud puffs drift around it.' },
+  heterochromia: { label: 'Odd Eyes', description: 'Rare mutation: each eye has a different colour.', rare: true },
+  shimmer: { label: 'Pearl Shimmer', description: 'Rare mutation: an iridescent pearly coat.', rare: true },
+  twin_tail: { label: 'Twin Tail', description: 'Rare mutation: two tails instead of one.', rare: true },
+};
 
-export const EYE_STYLES: TraitOption<EyeStyle>[] = [
-  { id: 'round', name: 'Round', description: 'Bright curious button eyes' },
-  { id: 'expressive', name: 'Expressive', description: 'Large starry eyes with brow arcs' },
-  { id: 'sleepy', name: 'Sleepy', description: 'Cozy half-lidded daydreamer gaze' },
-  { id: 'tiny', name: 'Tiny', description: 'Sweet pinpoint bead eyes' },
-  { id: 'asymmetrical', name: 'Quirky', description: 'Playfully mismatched duo eyes' },
-];
+export const EAR_POOL: EarType[] = ['none', 'round', 'pointed', 'leaf', 'floppy', 'feather'];
+export const HORN_POOL: HornType[] = ['none', 'nub', 'curved', 'crystal', 'antler'];
+export const TAIL_POOL: TailType[] = ['none', 'nub', 'curly', 'fluffy', 'leaf', 'wisp'];
+export const WING_POOL: WingType[] = ['none', 'tiny', 'feather', 'petal'];
 
-export const EAR_HORN_STYLES: TraitOption<EarHornStyle>[] = [
-  { id: 'round_ears', name: 'Round Ears', description: 'Soft bear-like tufts' },
-  { id: 'pointed_ears', name: 'Pointed Ears', description: 'Alert fox-like tips' },
-  { id: 'leaf_ears', name: 'Leaf Ears', description: 'Botanical fluttering fronds' },
-  { id: 'small_horns', name: 'Tiny Horns', description: 'Smooth pebble nubs' },
-  { id: 'curved_horns', name: 'Curved Horns', description: 'Crescent moon spirals' },
-];
-
-export const TAIL_STYLES: TraitOption<TailStyle>[] = [
-  { id: 'short', name: 'Bob Tail', description: 'Tidy little wagging nub' },
-  { id: 'curly', name: 'Curly Tail', description: 'Bouncy spiral ribbon' },
-  { id: 'fluffy', name: 'Fluffy Plume', description: 'Cloud-soft oversized puff' },
-  { id: 'leaf', name: 'Leaf Tail', description: 'Fresh meadow sprout tail' },
-  { id: 'long', name: 'Long Tail', description: 'Graceful swaying balancer' },
-];
-
-export const WING_FIN_STYLES: TraitOption<WingFinStyle>[] = [
-  { id: 'none', name: 'None', description: 'Clean cozy silhouette' },
-  { id: 'small_wings', name: 'Little Wings', description: 'Fluttering rounded pinions' },
-  { id: 'leaf_wings', name: 'Leaf Wings', description: 'Translucent petal wings' },
-  { id: 'rounded_fins', name: 'Dew Fins', description: 'Smooth gliding side fins' },
-  { id: 'floating_orbs', name: 'Halo Motes', description: 'Orbiting glowing pebbles' },
-];
-
-export const PATTERN_STYLES: TraitOption<PatternStyle>[] = [
-  { id: 'none', name: 'Solid', description: 'Clean velvety coat' },
-  { id: 'spots', name: 'Spots', description: 'Playful polka dots' },
-  { id: 'stripes', name: 'Stripes', description: 'Gentle wraparound bands' },
-  { id: 'freckles', name: 'Freckles', description: 'Dusted cheek & back specks' },
-  { id: 'patches', name: 'Patches', description: 'Cozy calico blotches' },
-  { id: 'gradient', name: 'Ombre', description: 'Soft blended two-tone fade' },
-];
-
-export interface ColorSwatch {
-  name: string;
-  hex: string;
-}
-
-export const MAIN_COLOR_PALETTE: ColorSwatch[] = [
-  { name: 'Meadow Mint', hex: '#8ED1B2' },
-  { name: 'Apricot Cream', hex: '#F3B391' },
-  { name: 'Periwinkle Mist', hex: '#A7B8EB' },
-  { name: 'Buttercup', hex: '#F2D675' },
-  { name: 'Blossom Rose', hex: '#ECA5B6' },
-  { name: 'Sky Aqua', hex: '#8ECAE6' },
-  { name: 'Lilac Cloud', hex: '#C7B5E8' },
-  { name: 'Sage Moss', hex: '#9DC48B' },
-  { name: 'Warm Oat', hex: '#E6D6B8' },
-  { name: 'Coral Berry', hex: '#E78A7D' },
-];
-
-export const SECONDARY_COLOR_PALETTE: ColorSwatch[] = [
-  { name: 'Warm Cream', hex: '#FFF7E8' },
-  { name: 'Soft Mint', hex: '#D8F1E2' },
-  { name: 'Pale Peach', hex: '#FCE0CE' },
-  { name: 'Moon Lavender', hex: '#EAE2FA' },
-  { name: 'Butter Milk', hex: '#FAF0BE' },
-  { name: 'Cloud Blue', hex: '#DCEEF8' },
-  { name: 'Dusty Rose', hex: '#F7D4DC' },
-  { name: 'Honey Gold', hex: '#F2C879' },
-];
-
-export const EYE_COLOR_PALETTE: ColorSwatch[] = [
-  { name: 'Espresso', hex: '#2D2A32' },
-  { name: 'Deep Plum', hex: '#4D3B63' },
-  { name: 'Forest Pine', hex: '#2E5A44' },
-  { name: 'Ocean Slate', hex: '#2F5D7C' },
-  { name: 'Amber Berry', hex: '#8F4D37' },
-  { name: 'Starlight Violet', hex: '#6F58A8' },
-];
-
-export const MARKING_COLOR_PALETTE: ColorSwatch[] = [
-  { name: 'Milk Foam', hex: '#FFFDF7' },
-  { name: 'Caramel', hex: '#C98A63' },
-  { name: 'Sage Leaf', hex: '#639C7B' },
-  { name: 'Berry Jam', hex: '#C66B85' },
-  { name: 'Dusk Indigo', hex: '#6B77B3' },
-  { name: 'Sunbeam', hex: '#E6B94D' },
-];
+/** The base palette that natural Oddlings are drawn from. */
+export const COAT_COLORS = ['#B8DEC7', '#A7C4A0', '#C9B6F2', '#D9CEF1', '#F2CDBA', '#F3B98F', '#E9A9A2', '#F0B9C8', '#BFD9EA', '#9DB8E8', '#F3E39D', '#F6F1E8', '#8FD3CC'];
+export const EYE_COLORS = ['#30323A', '#3D2F4F', '#2E4A3D', '#4A3426', '#24405A'];

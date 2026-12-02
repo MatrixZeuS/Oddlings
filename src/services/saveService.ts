@@ -1,140 +1,117 @@
-import { createInitialGameState } from '../data/seedData';
-import { applyOfflineProgress } from '../game/needs/needsEngine';
-import { GameState } from '../types/gameState';
-import { validateImportedGameState } from '../utils/validation';
+import type { SaveData } from '../types/save';
+import { createNewSave, DEFAULT_SETTINGS, SAVE_VERSION } from '../game/core/GameState';
+import { validateSave } from '../utils/validation';
 
-const DB_NAME = 'oddlings_save_db';
-const STORE_NAME = 'saves';
-const SAVE_KEY = 'primary_save_v1';
-const LOCAL_MIRROR_KEY = 'oddlings_save_mirror_v1';
+const SAVE_KEY = 'oddlings.save';
+const META_KEY = 'oddlings.meta';
 
-function openDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB unavailable'));
-      return;
-    }
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+export interface MetaData {
+  /** Cinematics the player has seen at least once on this device (enables skipping). */
+  seen: string[];
 }
 
-export async function saveGameState(state: GameState): Promise<void> {
-  const stamped: GameState = {
-    ...state,
-    lastSavedAt: Date.now(),
-  };
+function safeGet(key: string): string | null {
   try {
-    localStorage.setItem(LOCAL_MIRROR_KEY, JSON.stringify(stamped));
+    return localStorage.getItem(key);
   } catch {
-    // Ignore storage quota issues on fallback mirror
-  }
-
-  try {
-    const db = await openDatabase();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.put(stamped, SAVE_KEY);
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
-    db.close();
-  } catch {
-    // localStorage mirror already saved
-  }
-}
-
-export async function loadSavedGameState(): Promise<GameState | null> {
-  let raw: unknown = null;
-
-  try {
-    const db = await openDatabase();
-    raw = await new Promise<unknown>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.get(SAVE_KEY);
-      req.onsuccess = () => resolve(req.result ?? null);
-      req.onerror = () => reject(req.error);
-    });
-    db.close();
-  } catch {
-    // Fall back to localStorage mirror
-  }
-
-  if (!raw) {
-    try {
-      const str = localStorage.getItem(LOCAL_MIRROR_KEY);
-      if (str) raw = JSON.parse(str);
-    } catch {
-      raw = null;
-    }
-  }
-
-  if (!validateImportedGameState(raw)) {
     return null;
   }
-
-  const now = Date.now();
-  const elapsedSeconds = Math.max(0, (now - (raw.lastSavedAt || now)) / 1000);
-  const adjustedCreatures = applyOfflineProgress(raw.creatures, elapsedSeconds);
-
-  return {
-    ...raw,
-    creatures: adjustedCreatures,
-  };
 }
 
-export function hasSavedGameSync(): boolean {
+function safeSet(key: string, value: string): boolean {
   try {
-    const str = localStorage.getItem(LOCAL_MIRROR_KEY);
-    if (!str) return false;
-    const parsed = JSON.parse(str);
-    return validateImportedGameState(parsed);
+    localStorage.setItem(key, value);
+    return true;
   } catch {
     return false;
   }
 }
 
-export async function clearSavedGame(): Promise<GameState> {
-  try {
-    localStorage.removeItem(LOCAL_MIRROR_KEY);
-  } catch {
-    // ignore
-  }
-  try {
-    const db = await openDatabase();
-    await new Promise<void>((resolve) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(SAVE_KEY);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-    db.close();
-  } catch {
-    // ignore
-  }
-  const fresh = createInitialGameState();
-  return fresh;
+/** Bring older save versions up to date. Each step only adds/renames fields. */
+export function migrateSave(raw: SaveData): SaveData {
+  const fresh = createNewSave();
+  const s: SaveData = { ...fresh, ...raw };
+  s.settings = { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) };
+  s.inventory = { ...fresh.inventory, ...(raw.inventory ?? {}) };
+  s.story = { ...fresh.story, ...(raw.story ?? {}) };
+  s.world = { ...fresh.world, ...(raw.world ?? {}) };
+  s.habitat = { ...fresh.habitat, ...(raw.habitat ?? {}) };
+  // repair creature order against the creature map
+  s.creatureOrder = (s.creatureOrder ?? []).filter((id, i, arr) => s.creatures[id] && arr.indexOf(id) === i);
+  for (const id of Object.keys(s.creatures)) if (!s.creatureOrder.includes(id)) s.creatureOrder.push(id);
+  s.version = SAVE_VERSION;
+  return s;
 }
 
-export function exportGameStateJson(state: GameState): string {
-  return JSON.stringify(state, null, 2);
-}
+export const saveService = {
+  hasSave(): boolean {
+    return !!safeGet(SAVE_KEY);
+  },
 
-export function parseAndValidateSaveImport(jsonText: string): GameState | null {
-  try {
-    const parsed = JSON.parse(jsonText);
-    if (!validateImportedGameState(parsed)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
+  load(): SaveData | null {
+    const raw = safeGet(SAVE_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      const migrated = migrateSave(parsed);
+      const v = validateSave(migrated);
+      if (!v.ok) {
+        console.warn('[oddlings] save failed validation', v.errors);
+        return null;
+      }
+      return migrated;
+    } catch (e) {
+      console.warn('[oddlings] could not parse save', e);
+      return null;
+    }
+  },
+
+  write(save: SaveData): boolean {
+    return safeSet(SAVE_KEY, JSON.stringify({ ...save, version: SAVE_VERSION, updatedAt: Date.now() }));
+  },
+
+  clear(): void {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch {
+      /* ignore */
+    }
+  },
+
+  exportString(save: SaveData): string {
+    return JSON.stringify({ format: 'oddlings-save', exportedAt: new Date().toISOString(), data: save }, null, 2);
+  },
+
+  importString(text: string): { ok: true; save: SaveData } | { ok: false; errors: string[] } {
+    try {
+      const parsed = JSON.parse(text);
+      const data = parsed?.format === 'oddlings-save' ? parsed.data : parsed;
+      if (typeof data?.version !== 'number') return { ok: false, errors: ['This file has no Oddlings save version.'] };
+      if (data.version > SAVE_VERSION) return { ok: false, errors: [`Save version ${data.version} is newer than this game (v${SAVE_VERSION}).`] };
+      const migrated = migrateSave(data);
+      const v = validateSave(migrated);
+      if (!v.ok) return { ok: false, errors: v.errors.slice(0, 6) };
+      return { ok: true, save: migrated };
+    } catch {
+      return { ok: false, errors: ['The file is not valid JSON.'] };
+    }
+  },
+
+  getMeta(): MetaData {
+    try {
+      const m = JSON.parse(safeGet(META_KEY) ?? '{}');
+      return { seen: Array.isArray(m.seen) ? m.seen : [] };
+    } catch {
+      return { seen: [] };
+    }
+  },
+
+  markSeen(id: string): void {
+    const m = this.getMeta();
+    if (!m.seen.includes(id)) safeSet(META_KEY, JSON.stringify({ ...m, seen: [...m.seen, id] }));
+  },
+
+  hasSeen(id: string): boolean {
+    return this.getMeta().seen.includes(id);
+  },
+};
