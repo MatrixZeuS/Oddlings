@@ -1,0 +1,895 @@
+{
+  "schema": "daycrew.static-pack.v1",
+  "title": "Enchanted Wilds Free Forest",
+  "version": "1.0.0",
+  "price": 0,
+  "uniqueForestModels": 12,
+  "forestTriangles": 75092,
+  "sourceBytes": 878400508,
+  "runtimeModelBytes": 19310076,
+  "reductionPercent": 97.80167750085135,
+  "textureTexelReductionPercent": 97.94921875,
+  "engineVerified": "Godot 4.6.3",
+  "blenderVerified": "Blender 4.5.13 LTS",
+  "aiAssisted": true,
+  "license": "Enchanted Wilds Asset License",
+  "assets": [
+    {
+      "id": "F01",
+      "slug": "elder-canopy-tree",
+      "name": "Elder Canopy Tree",
+      "sizeAxis": "height",
+      "sizeMeters": 5,
+      "colorSize": 2048,
+      "normalSize": 1024,
+      "materialSize": 512,
+      "file": "elder-canopy-tree.glb",
+      "sourceSha256": "71af48346219cd84d925223747b54192abeca7baeea8d889aa90519a4708c59b",
+      "sha256": "7252f9c64728e68302156d3b8acb1ae2d1a403b4b93fdcdfc49d88ad53ad6af2",
+      "sourceBytes": 86274088,
+      "bytes": 4117500,
+      "triangles": 7867,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -2.5383197777674718,
+          0.0,
+          -2.1035546371583127
+        ],
+        "max": [
+          2.5383197777674718,
+          5.0,
+          2.1035546371583123
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 21264727,
+          "bytes": 2227467,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 56652120,
+          "bytes": 1162994,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 7760726,
+          "bytes": 130166,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "slug": "young-canopy-tree",
+      "name": "Young Canopy Tree",
+      "sizeAxis": "height",
+      "sizeMeters": 2.8,
+      "colorSize": 2048,
+      "normalSize": 1024,
+      "materialSize": 512,
+      "file": "young-canopy-tree.glb",
+      "sourceSha256": "e86476966674979f701680cc32adbd7c210f398952bd799b5047c32c5130b3eb",
+      "sha256": "e860ff5ec951305f4be874411e1fd00820470803a12d0d5c206f7c55686fc452",
+      "sourceBytes": 87741416,
+      "bytes": 3874612,
+      "triangles": 5360,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -1.110111387572091,
+          0.0,
+          -0.9668528730635306
+        ],
+        "max": [
+          1.1101113875720912,
+          2.8,
+          0.9668528730635306
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 19772811,
+          "bytes": 2053859,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            2048,
+            2048
+          ],
+          "sourceBytes": 60540715,
+          "bytes": 1260804,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 6998389,
+          "bytes": 130095,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "slug": "mossy-stump",
+      "name": "Mossy Stump",
+      "sizeAxis": "height",
+      "sizeMeters": 0.75,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "mossy-stump.glb",
+      "sourceSha256": "cb33be3ea9110fcd0216261879edcc1f9eab4e2cc881aec7e9e5a0393253a4a5",
+      "sha256": "fffccc2f9b77078f1a13d650537b9a0c1ccbd8075f814b90af39ed545a4bf5ea",
+      "sourceBytes": 79104884,
+      "bytes": 1277064,
+      "triangles": 6268,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.8368514878534083,
+          0.0,
+          -0.8336777047148265
+        ],
+        "max": [
+          0.8368514878534082,
+          0.75,
+          0.8336777047148265
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 14972216,
+          "bytes": 445052,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 57105706,
+          "bytes": 375029,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 6628649,
+          "bytes": 58325,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "slug": "fallen-log",
+      "name": "Fallen Log",
+      "sizeAxis": "length",
+      "sizeMeters": 2.4,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "fallen-log.glb",
+      "sourceSha256": "26bd2c3a0d8c96dac4c9b7e7876c52e61082b8ca80ada9ede384b9a2dc825a89",
+      "sha256": "215a541453bc1618109263a6f6b9eba69b7b78f701d6e00d8274628ca51c2c4e",
+      "sourceBytes": 83525780,
+      "bytes": 1415952,
+      "triangles": 6572,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -1.2000000000000002,
+          0.0,
+          -0.34300869722710503
+        ],
+        "max": [
+          1.2,
+          0.7656969270102875,
+          0.3430086972271051
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 16791048,
+          "bytes": 491921,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 59754905,
+          "bytes": 414888,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 6533797,
+          "bytes": 62775,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "slug": "moss-crowned-boulder",
+      "name": "Moss Crowned Boulder",
+      "sizeAxis": "height",
+      "sizeMeters": 1.3,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "moss-crowned-boulder.glb",
+      "sourceSha256": "efad97395e0f97e7f813ec3670aaefd9067b7a207794d8d497ce74b4a5a1bd57",
+      "sha256": "22ca4171a718f14eb6be6b070b36cdd442ff4abfba4140e0c32343e4aa57adfb",
+      "sourceBytes": 80295208,
+      "bytes": 1125916,
+      "triangles": 6758,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.8897470192854003,
+          0.0,
+          -0.8700542135222924
+        ],
+        "max": [
+          0.8897470192854005,
+          1.3,
+          0.8700542135222924
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 14165606,
+          "bytes": 410706,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 58199193,
+          "bytes": 315182,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 7588679,
+          "bytes": 57949,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "slug": "mossy-stone-cluster",
+      "name": "Mossy Stone Cluster",
+      "sizeAxis": "height",
+      "sizeMeters": 0.8,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "mossy-stone-cluster.glb",
+      "sourceSha256": "e2f90d5380a5790d952b4fea00a2d4eaf5ee77986da50a2542de129dbcc96f3f",
+      "sha256": "7aa9fd2b9ae5254bff813c2e8dc4ac6dbd4715e321b074c84100cf3e11bafcd1",
+      "sourceBytes": 74669768,
+      "bytes": 1237980,
+      "triangles": 8145,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.6731765729460715,
+          0.0,
+          -0.6036118589486563
+        ],
+        "max": [
+          0.6731765729460716,
+          0.8,
+          0.6036118589486563
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 13691765,
+          "bytes": 387920,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 53975465,
+          "bytes": 334751,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 6547261,
+          "bytes": 59687,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "slug": "woodland-shrub",
+      "name": "Woodland Shrub",
+      "sizeAxis": "height",
+      "sizeMeters": 1,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "woodland-shrub.glb",
+      "sourceSha256": "2530c93acb6eb032080c527ca9798287e163329877d491793d0bcaabc05386ba",
+      "sha256": "58cd3f4f75737ccb8a71c0ffd28c238953b218b059b0790ed7dd8a20aa863768",
+      "sourceBytes": 67519544,
+      "bytes": 1371388,
+      "triangles": 6002,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.6595027440103478,
+          0.0,
+          -0.5806331778895514
+        ],
+        "max": [
+          0.6595027440103477,
+          1.0,
+          0.5806331778895515
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 17055092,
+          "bytes": 589138,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 43733104,
+          "bytes": 249303,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 6243695,
+          "bytes": 44948,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "slug": "emerald-fern-cluster",
+      "name": "Emerald Fern Cluster",
+      "sizeAxis": "height",
+      "sizeMeters": 0.55,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "emerald-fern-cluster.glb",
+      "sourceSha256": "8a3295e38dca96e2004937c5439a71e81ec9fd1c32eaddd5f69d096fc952d59e",
+      "sha256": "e9079b6ace7dc1492fbb52218653208f0a822feb010731cddd68d3105d883c4a",
+      "sourceBytes": 72938920,
+      "bytes": 1270968,
+      "triangles": 5930,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.5488082759814282,
+          0.0,
+          -0.4418772050260132
+        ],
+        "max": [
+          0.5488082759814282,
+          0.55,
+          0.4418772050260132
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 14236289,
+          "bytes": 466839,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 52760988,
+          "bytes": 361696,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 5547348,
+          "bytes": 47781,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "slug": "verdant-grass-crown",
+      "name": "Verdant Grass Crown",
+      "sizeAxis": "height",
+      "sizeMeters": 0.3,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "verdant-grass-crown.glb",
+      "sourceSha256": "dde1b88f711f21dfcaa2b8b39bec2c5a0b866c767fcd1c83346c5cfca46a9119",
+      "sha256": "2a6918ee2c7d89a8ff21356006ebcd902a0490b6bf7e6f527cd57ca1dd1db0d8",
+      "sourceBytes": 60547312,
+      "bytes": 1034428,
+      "triangles": 6149,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.28537702594015135,
+          0.0,
+          -0.2943513040594834
+        ],
+        "max": [
+          0.2853770259401513,
+          0.29999999999999993,
+          0.29435130405948345
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 10641594,
+          "bytes": 380539,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 44721533,
+          "bytes": 287788,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 4862939,
+          "bytes": 44502,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "slug": "scarlet-toadstools",
+      "name": "Scarlet Toadstools",
+      "sizeAxis": "height",
+      "sizeMeters": 0.5,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "scarlet-toadstools.glb",
+      "sourceSha256": "cd79a98cdd7000f2ced03c85f7ae7bd0aa94b33601100a30046b92678fc00622",
+      "sha256": "c5d438adff6fe442b7810e5173a0faf03e4a2366a0e97ac3bd8bd57c589e2c3b",
+      "sourceBytes": 58884556,
+      "bytes": 906072,
+      "triangles": 4329,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.2706263023612192,
+          0.0,
+          -0.27132781553531665
+        ],
+        "max": [
+          0.2706263023612192,
+          0.5,
+          0.27132781553531665
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 9001219,
+          "bytes": 319366,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 42844010,
+          "bytes": 345412,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 6858959,
+          "bytes": 60571,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "slug": "amethyst-toadstool",
+      "name": "Amethyst Toadstool",
+      "sizeAxis": "height",
+      "sizeMeters": 0.4,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "amethyst-toadstool.glb",
+      "sourceSha256": "5a7151a0e387213ec81298cbef242031a10bca093a71a8e6558ca2c286c343eb",
+      "sha256": "0c8aced9944a11200639a52b8085fce2b049c7dcdf559e7a4070ef9b39b8ba9b",
+      "sourceBytes": 63194512,
+      "bytes": 885384,
+      "triangles": 5796,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.21418258605634863,
+          0.0,
+          -0.18929854607815755
+        ],
+        "max": [
+          0.21418258605634863,
+          0.4,
+          0.18929854607815755
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 9019593,
+          "bytes": 278287,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 47428409,
+          "bytes": 340340,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 6535996,
+          "bytes": 55895,
+          "mimeType": "image/png"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "slug": "mossy-stepping-stone",
+      "name": "Mossy Stepping Stone",
+      "sizeAxis": "width",
+      "sizeMeters": 0.65,
+      "colorSize": 1024,
+      "normalSize": 512,
+      "materialSize": 256,
+      "file": "mossy-stepping-stone.glb",
+      "sourceSha256": "cabb5d9431e59a2ce3b5487f217e9b814bf0ed54534912987b8571683159ee37",
+      "sha256": "930a05cb76987bf2e7755c4aa83602cda7fa5c752f8a4c7e76e25501b6a004b7",
+      "sourceBytes": 63704520,
+      "bytes": 792812,
+      "triangles": 5916,
+      "geometryUvNormalsPreserved": true,
+      "boundsMeters": {
+        "min": [
+          -0.325,
+          0.0,
+          -0.3266946645363573
+        ],
+        "max": [
+          0.325,
+          0.119951490301372,
+          0.3266946645363573
+        ]
+      },
+      "textures": [
+        {
+          "role": "normal",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            512,
+            512
+          ],
+          "sourceBytes": 10178034,
+          "bytes": 262534,
+          "mimeType": "image/png"
+        },
+        {
+          "role": "color",
+          "sourceSize": [
+            8192,
+            8192
+          ],
+          "size": [
+            1024,
+            1024
+          ],
+          "sourceBytes": 47266551,
+          "bytes": 242706,
+          "mimeType": "image/jpeg"
+        },
+        {
+          "role": "material",
+          "sourceSize": [
+            4096,
+            4096
+          ],
+          "size": [
+            256,
+            256
+          ],
+          "sourceBytes": 6030649,
+          "bytes": 57926,
+          "mimeType": "image/png"
+        }
+      ]
+    }
+  ],
+  "download": "12 optimized GLB models"
+}
