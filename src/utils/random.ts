@@ -1,32 +1,48 @@
-export function createId(prefix = 'id'): string {
-  const rand = Math.random().toString(36).slice(2, 8);
-  const time = Date.now().toString(36).slice(-5);
-  return `${prefix}-${time}-${rand}`;
+/** Deterministic, seedable PRNG (mulberry32). All genetic rolls use this so results are reproducible from a seed. */
+export type Rng = () => number;
+
+export function createRng(seed: number): Rng {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-export function pickRandom<T>(arr: readonly T[], rng: () => number = Math.random): T {
-  return arr[Math.floor(rng() * arr.length)];
+export function hashString(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
 }
 
-export function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
+export function pick<T>(rng: Rng, list: readonly T[]): T {
+  return list[Math.floor(rng() * list.length) % list.length];
 }
 
-export function randomRange(min: number, max: number, rng: () => number = Math.random): number {
-  return min + rng() * (max - min);
+export function chance(rng: Rng, p: number): boolean {
+  return rng() < p;
 }
 
-const NAME_PREFIXES = [
-  'Pip', 'Bumble', 'Mochi', 'Clover', 'Pebble', 'Sprout', 'Wisp', 'Tofu',
-  'Luma', 'Nori', 'Dandelion', 'Fig', 'Acorn', 'Puddle', 'Biscuit', 'Fern',
-  'Mallow', 'Sunny', 'Dewdrop', 'Mossy', 'Nimbus', 'Maple', 'Kip', 'Tilly',
-];
+export function range(rng: Rng, min: number, max: number): number {
+  return min + (max - min) * rng();
+}
 
-const NAME_SUFFIXES = ['', 'kin', 'ling', 'puff', 'bean', 'berry', 'dot', 'bloom'];
+export function weightedPick<T>(rng: Rng, entries: readonly [T, number][]): T {
+  const total = entries.reduce((s, [, w]) => s + Math.max(0, w), 0);
+  let r = rng() * total;
+  for (const [v, w] of entries) {
+    r -= Math.max(0, w);
+    if (r <= 0) return v;
+  }
+  return entries[entries.length - 1][0];
+}
 
-export function generateOddlingName(rng: () => number = Math.random): string {
-  const base = pickRandom(NAME_PREFIXES, rng);
-  if (rng() < 0.65) return base;
-  const suffix = pickRandom(NAME_SUFFIXES, rng);
-  return `${base}${suffix}`;
+export function randomSeed(): number {
+  return Math.floor(Math.random() * 0xffffffff) >>> 0;
 }

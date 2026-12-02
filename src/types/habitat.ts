@@ -1,77 +1,18 @@
-export type HabitatObjectCategory =
-  | 'terrain'
-  | 'nature'
-  | 'decorations'
-  | 'creature_objects';
-
-export type HabitatObjectType =
-  // Terrain
-  | 'grass_patch'
-  | 'small_hill'
-  | 'soil_patch'
-  | 'sand_patch'
-  // Nature
-  | 'oak_tree'
-  | 'pine_tree'
-  | 'bush'
-  | 'flower_cluster'
-  | 'mushroom_cluster'
-  | 'rock_cluster'
-  | 'pond'
-  | 'fern'
-  // Decorations
-  | 'fence'
-  | 'lantern'
-  | 'mini_house'
-  | 'bridge'
-  | 'stone_path'
-  | 'play_ball'
-  // Creature objects
-  | 'food_bowl'
-  | 'water_station'
-  | 'resting_cushion'
-  | 'shelter_tent'
-  | 'wind_chime';
-
-export type HabitatObjectRole =
-  | 'decor'
-  | 'food'
-  | 'water'
-  | 'rest'
-  | 'play'
-  | 'shelter'
-  | 'curiosity';
-
-export interface HabitatAssetDef {
-  type: HabitatObjectType;
-  name: string;
-  category: HabitatObjectCategory;
-  role: HabitatObjectRole;
-  footprintRadius: number;
-  description: string;
-  accentColor: string;
-  unlockByDefault: boolean;
-}
+export type HabitatItemId = 'moss_bed' | 'berry_bowl' | 'pebble_lantern' | 'mushroom_stool' | 'leaf_shelter' | 'flower_pot' | 'pebble_ball' | 'heart_nest';
+export type HabitatFunction = 'rest' | 'food' | 'light' | 'shelter' | 'decor' | 'toy' | 'nest';
 
 export interface HabitatObject {
-  id: string;
-  type: HabitatObjectType;
+  uid: string;
+  itemId: HabitatItemId;
   x: number;
   z: number;
-  rotationY: number;
-  scale: number;
-  placedAt: number;
+  rotation: number;
+  /** For food stations: berries currently placed */
+  food?: number;
 }
 
-export type WeatherType = 'sunny' | 'breezy' | 'golden' | 'misty';
-
-export type BiomeType = 'meadow';
-
 export interface HabitatState {
-  id: string;
-  name: string;
-  biome: BiomeType;
-  weather: WeatherType;
+  established: boolean;
+  unlockedItems: HabitatItemId[];
   objects: HabitatObject[];
-  foodSupply: number; // 0 to 100
 }

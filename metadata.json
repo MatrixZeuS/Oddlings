@@ -1,6 +1,5 @@
 {
   "name": "Oddlings",
-  "description": "Create little wonders. Watch them grow. A cozy 3D creature creation, collection, and ecosystem simulation game.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "description": "A tiny beginning. An extraordinary world. A story-driven 3D creature adventure: hatch, explore, discover materials and raise a new generation.",
+  "requestFramePermissions": []
 }

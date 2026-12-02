@@ -1,109 +1,30 @@
-import { PersonalityType } from '../types/creature';
+import type { Personality } from '../types/creature';
 
 export interface PersonalityDef {
-  id: PersonalityType;
-  name: string;
-  tagline: string;
+  id: Personality;
+  label: string;
   description: string;
-  badgeColor: string;
-  moveSpeedMult: number;
-  animSpeedMult: number;
-  exploreWeight: number;
-  playWeight: number;
-  socialWeight: number;
-  restWeight: number;
-  preferredSocialDistance: number;
+  /** how far from the leader it is comfortable wandering */
+  roamRadius: number;
+  /** preferred distance when following */
+  followDistance: number;
+  /** relative weights for choosing autonomous activities */
+  weights: { explore: number; investigate: number; play: number; rest: number; socialize: number; idle: number };
+  /** energy drain multiplier */
+  energyUse: number;
+  /** pitch multiplier for vocalisations */
+  voice: number;
+  emoji: string;
 }
 
-export const PERSONALITIES: PersonalityDef[] = [
-  {
-    id: 'curious',
-    name: 'Curious',
-    tagline: 'Loves inspecting flora & paths',
-    description: 'Frequently wanders to inspect mushrooms, flowers, and unfamiliar objects.',
-    badgeColor: '#BFD9EA',
-    moveSpeedMult: 1.05,
-    animSpeedMult: 1.1,
-    exploreWeight: 2.2,
-    playWeight: 1.1,
-    socialWeight: 1.0,
-    restWeight: 0.8,
-    preferredSocialDistance: 1.5,
-  },
-  {
-    id: 'playful',
-    name: 'Playful',
-    tagline: 'Always ready to bounce',
-    description: 'Initiates playful hops, chases rolling balls, and energizes nearby Oddlings.',
-    badgeColor: '#F3E39D',
-    moveSpeedMult: 1.2,
-    animSpeedMult: 1.3,
-    exploreWeight: 1.1,
-    playWeight: 2.4,
-    socialWeight: 1.4,
-    restWeight: 0.7,
-    preferredSocialDistance: 1.3,
-  },
-  {
-    id: 'shy',
-    name: 'Shy',
-    tagline: 'Gentle & watchful soul',
-    description: 'Prefers quiet corners near bushes and keeps a polite distance from crowds.',
-    badgeColor: '#D9CEF1',
-    moveSpeedMult: 0.9,
-    animSpeedMult: 0.85,
-    exploreWeight: 1.0,
-    playWeight: 0.7,
-    socialWeight: 0.5,
-    restWeight: 1.3,
-    preferredSocialDistance: 2.8,
-  },
-  {
-    id: 'brave',
-    name: 'Brave',
-    tagline: 'Bold island adventurer',
-    description: 'Strides confidently to the outer island cliffs and greets every newcomer.',
-    badgeColor: '#F2CDBA',
-    moveSpeedMult: 1.15,
-    animSpeedMult: 1.05,
-    exploreWeight: 2.0,
-    playWeight: 1.3,
-    socialWeight: 1.3,
-    restWeight: 0.75,
-    preferredSocialDistance: 1.2,
-  },
-  {
-    id: 'sleepy',
-    name: 'Sleepy',
-    tagline: 'Expert meadow napper',
-    description: 'Finds cozy cushions and sunny grass patches for long, peaceful naps.',
-    badgeColor: '#EAE2FA',
-    moveSpeedMult: 0.8,
-    animSpeedMult: 0.75,
-    exploreWeight: 0.6,
-    playWeight: 0.6,
-    socialWeight: 0.9,
-    restWeight: 2.5,
-    preferredSocialDistance: 1.7,
-  },
-  {
-    id: 'friendly',
-    name: 'Friendly',
-    tagline: 'Heart of the meadow',
-    description: 'Happily trots over to say hello to fellow Oddlings and shares cozy moments.',
-    badgeColor: '#B8DEC7',
-    moveSpeedMult: 1.0,
-    animSpeedMult: 1.05,
-    exploreWeight: 1.0,
-    playWeight: 1.4,
-    socialWeight: 2.5,
-    restWeight: 0.9,
-    preferredSocialDistance: 1.1,
-  },
-];
+export const PERSONALITIES: Record<Personality, PersonalityDef> = {
+  curious: { id: 'curious', label: 'Curious', description: 'Investigates every odd stone, flower and sound.', roamRadius: 7, followDistance: 2.4, weights: { explore: 3, investigate: 5, play: 1, rest: 1, socialize: 1.5, idle: 1 }, energyUse: 1, voice: 1.1, emoji: '🔍' },
+  playful: { id: 'playful', label: 'Playful', description: 'Bounces around and starts games with anyone nearby.', roamRadius: 6, followDistance: 2, weights: { explore: 2, investigate: 1, play: 5, rest: 0.8, socialize: 2.5, idle: 0.6 }, energyUse: 1.3, voice: 1.25, emoji: '🎈' },
+  shy: { id: 'shy', label: 'Shy', description: 'Keeps a little distance and approaches new things slowly.', roamRadius: 3.5, followDistance: 3.4, weights: { explore: 0.6, investigate: 1.2, play: 0.8, rest: 2, socialize: 0.6, idle: 3 }, energyUse: 0.9, voice: 1.35, emoji: '🌸' },
+  brave: { id: 'brave', label: 'Brave', description: 'Charges ahead to see what lies beyond the next hill.', roamRadius: 10, followDistance: 2.6, weights: { explore: 5, investigate: 2, play: 1.5, rest: 0.8, socialize: 1, idle: 0.6 }, energyUse: 1.15, voice: 0.85, emoji: '⛰️' },
+  sleepy: { id: 'sleepy', label: 'Sleepy', description: 'Never misses a nap, especially somewhere sheltered.', roamRadius: 3, followDistance: 2.8, weights: { explore: 0.6, investigate: 0.8, play: 0.6, rest: 5, socialize: 1, idle: 2 }, energyUse: 1.2, voice: 0.9, emoji: '💤' },
+  friendly: { id: 'friendly', label: 'Friendly', description: 'Always drifts toward other Oddlings for company.', roamRadius: 5, followDistance: 1.8, weights: { explore: 1.2, investigate: 1, play: 2, rest: 1, socialize: 5, idle: 1 }, energyUse: 1, voice: 1.05, emoji: '💛' },
+  mischievous: { id: 'mischievous', label: 'Mischievous', description: 'Hides behind things and pops out when you least expect.', roamRadius: 7, followDistance: 2.6, weights: { explore: 2.5, investigate: 3, play: 3, rest: 0.8, socialize: 1.5, idle: 0.8 }, energyUse: 1.1, voice: 1.2, emoji: '😼' },
+};
 
-export const PERSONALITY_MAP: Record<PersonalityType, PersonalityDef> =
-  PERSONALITIES.reduce((acc, p) => {
-    acc[p.id] = p;
-    return acc;
-  }, {} as Record<PersonalityType, PersonalityDef>);
+export const ALL_PERSONALITIES = Object.keys(PERSONALITIES) as Personality[];
