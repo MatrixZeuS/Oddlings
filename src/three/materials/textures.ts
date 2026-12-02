@@ -227,93 +227,85 @@ export function eggShellTexture(a: EggAppearance): THREE.Texture {
   const W = 512;
   const H = 512;
   const [c, ctx] = canvas(W, H);
+  // watercolour base (art direction: the egg studies on the Oddlings character sheet)
   const grad = ctx.createLinearGradient(0, H, 0, 0);
-  grad.addColorStop(0, mixHex(a.baseColor, '#30323A', 0.08));
-  grad.addColorStop(0.5, a.baseColor);
-  grad.addColorStop(1, mixHex(a.baseColor, '#FFFFFF', 0.25));
+  grad.addColorStop(0, mixHex(a.baseColor, a.accentColor, 0.8));
+  grad.addColorStop(0.5, mixHex(a.baseColor, a.accentColor, 0.3));
+  grad.addColorStop(1, mixHex(a.baseColor, '#FFFFFF', 0.15));
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
   const rng = createRng(a.crackSeed);
+  const blob = (x: number, y: number, r: number, col: string, alpha: number) => {
+    for (const dx of [0, W, -W]) {
+      const g = ctx.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      g.addColorStop(0, col);
+      g.addColorStop(1, col + '00');
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = g;
+      ctx.fillRect(x + dx - r, y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+  };
+  for (let i = 0; i < 30; i++) blob(rng() * W, rng() * H, 40 + rng() * 90, rng() < 0.6 ? mixHex(a.accentColor, '#30323A', 0.1) : mixHex(a.baseColor, '#FFFFFF', 0.5), 0.3 + rng() * 0.3);
   ctx.fillStyle = a.accentColor;
   ctx.strokeStyle = a.accentColor;
   switch (a.pattern) {
     case 'speckles':
-      for (let i = 0; i < 140; i++) {
-        ctx.globalAlpha = 0.45 + rng() * 0.5;
-        ctx.beginPath();
-        ctx.ellipse(rng() * W, rng() * H, 2 + rng() * 7, 2 + rng() * 5, rng() * 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      for (let i = 0; i < 90; i++) blob(rng() * W, rng() * H, 4 + rng() * 9, mixHex(a.accentColor, '#30323A', 0.15), 0.7);
       break;
     case 'bands':
-      for (let i = 0; i < 4; i++) {
-        ctx.globalAlpha = 0.65;
-        const y = H * (0.25 + i * 0.16);
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        for (let x = 0; x <= W; x += 16) ctx.lineTo(x, y + Math.sin((x / W) * Math.PI * 6 + i) * 10);
-        ctx.lineTo(W, y + 20);
-        for (let x = W; x >= 0; x -= 16) ctx.lineTo(x, y + 20 + Math.sin((x / W) * Math.PI * 6 + i) * 10);
-        ctx.fill();
-      }
+      for (let i = 0; i < 3; i++) blob(W / 2, H * (0.3 + i * 0.2), W * 0.7, a.accentColor, 0.25);
+      for (let i = 0; i < 40; i++) blob(rng() * W, H * (0.25 + rng() * 0.5), 6 + rng() * 10, mixHex(a.accentColor, '#FFFFFF', 0.3), 0.6);
       break;
     case 'swirl':
-      ctx.lineWidth = 12;
-      for (let i = 0; i < 5; i++) {
-        ctx.globalAlpha = 0.5;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.globalAlpha = 0.35;
         ctx.beginPath();
         const cx = rng() * W;
-        const cy = H * (0.25 + rng() * 0.5);
-        for (let k = 0; k < 40; k++) {
-          const ang = k * 0.35;
-          const r = k * 2.4;
-          ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
-        }
+        const cy = H * (0.2 + rng() * 0.6);
+        for (let k = 0; k < 40; k++) ctx.lineTo(cx + Math.cos(k * 0.35) * k * 2.4, cy + Math.sin(k * 0.35) * k * 2.4);
         ctx.stroke();
       }
+      ctx.globalAlpha = 1;
       break;
     case 'leafy':
-      for (let i = 0; i < 26; i++) {
-        ctx.globalAlpha = 0.55 + rng() * 0.3;
+      for (let i = 0; i < 22; i++) {
+        ctx.globalAlpha = 0.45 + rng() * 0.3;
         ctx.save();
         ctx.translate(rng() * W, H * (0.15 + rng() * 0.75));
         ctx.rotate(rng() * Math.PI);
         ctx.beginPath();
-        ctx.ellipse(0, 0, 22, 9, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 24, 9, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
+      ctx.globalAlpha = 1;
       break;
     case 'crystal':
-      for (let i = 0; i < 40; i++) {
-        ctx.globalAlpha = 0.35 + rng() * 0.45;
-        const x = rng() * W;
-        const y = rng() * H;
-        const s = 10 + rng() * 26;
+    case 'stars': {
+      // glowing vein network, like the violet egg on the sheet
+      ctx.strokeStyle = a.pattern === 'stars' ? mixHex(a.accentColor, '#30323A', 0.35) : mixHex(a.accentColor, '#24405A', 0.25);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 18; i++) {
+        let x = rng() * W;
+        let y = rng() * H;
+        ctx.lineWidth = 2 + rng() * 4;
+        ctx.globalAlpha = 0.55 + rng() * 0.35;
         ctx.beginPath();
-        ctx.moveTo(x, y - s);
-        ctx.lineTo(x + s * 0.6, y);
-        ctx.lineTo(x, y + s);
-        ctx.lineTo(x - s * 0.6, y);
-        ctx.closePath();
-        ctx.fill();
-      }
-      break;
-    case 'stars':
-      for (let i = 0; i < 40; i++) {
-        ctx.globalAlpha = 0.6 + rng() * 0.4;
-        const x = rng() * W;
-        const y = rng() * H;
-        const s = 5 + rng() * 9;
-        ctx.beginPath();
-        for (let k = 0; k < 10; k++) {
-          const rr = k % 2 ? s * 0.4 : s;
-          const ang = (k / 10) * Math.PI * 2;
-          ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+        ctx.moveTo(x, y);
+        for (let k = 0; k < 7; k++) {
+          x += (rng() - 0.5) * 70;
+          y += (rng() - 0.5) * 70;
+          ctx.lineTo(x, y);
         }
-        ctx.fill();
+        ctx.stroke();
       }
+      ctx.globalAlpha = 1;
+      if (a.pattern === 'stars') for (let i = 0; i < 30; i++) blob(rng() * W, rng() * H, 3 + rng() * 5, '#FFF6D8', 0.9);
       break;
+    }
   }
   ctx.globalAlpha = 0.12;
   ctx.fillStyle = '#30323A';

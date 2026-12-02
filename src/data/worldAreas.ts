@@ -75,6 +75,10 @@ export const OBSTACLES: Obstacle[] = [
   { x: -22, z: 62.3, r: 0.9 }, // heartstone
   { x: -21, z: 67.4, r: 0.8 }, // inscription stone
   { x: 12.5, z: -1.5, r: 1.3 }, // sunlit rocks
+  { x: -2.4, z: 2.6, r: 0.4 }, // stump by the first nest
+  { x: -10.8, z: 35.8, r: 0.35 }, // stump at home
+  // ruined columns around the Forgotten Nest (the arch at index 7 is walkable through)
+  ...[0, 1, 3, 4, 5, 6, 8].map((i) => ({ x: -22 + Math.cos((i / 9) * Math.PI * 2) * 6, z: 62 + Math.sin((i / 9) * Math.PI * 2) * 6, r: 0.45 })),
   { x: 2.4, z: 2.6, r: 0.95 }, // the first nest's sheltering tree
 ];
 
@@ -139,3 +143,17 @@ export const GLOW_TRAIL: [number, number][] = [
 export const HOME_CENTER: [number, number] = [-7, 33];
 export const HOME_RADIUS = 6.2;
 export const HEART_NEST_POS: [number, number] = [-4.2, 35.4];
+
+/** Walkable bridges: creatures walk on the deck (height follows a gentle arch). */
+export interface BridgeDef {
+  id: string;
+  x: number;
+  z: number;
+  /** direction of travel, radians around Y (0 = along +x) */
+  angle: number;
+  length: number;
+  width: number;
+  /** arch height at the middle */
+  rise: number;
+}
+export const BRIDGES: BridgeDef[] = [{ id: 'meadow_bridge', x: -2.15, z: 6, angle: 0, length: 2.6, width: 1.3, rise: 0.38 }];

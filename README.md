@@ -103,3 +103,22 @@ materials, objectives, crafting, habitat changes, every 30 s and when the tab is
 `npm test` covers: authored egg trait pools, deterministic inheritance, both-parent mixing, guaranteed material
 influences, family rules, growth stages, save validation/migration, unique objective ids, and that every egg,
 collectible and interactable is reachable once its chapter opens.
+
+## Assets & credits
+
+Creatures, eggs and most of the world are procedural (built in code from each Oddling's genome). The
+`Game Assets/` source pack is kept out of git; only the pieces the game uses are copied into `public/models/`:
+
+| Used for | Source | License |
+|---|---|---|
+| Ruined columns, obelisk and stone ring at the Forgotten Nest, wooden bridge, stumps, logs, hanging moss, tall rocks, pines, lily pads (`public/models/nature/`, recoloured in code) | Kenney Nature Kit | CC0 |
+| Floating islands on the horizon (`public/models/sky/`, meshopt-compressed) | Shuriken Studio sky-island kits | Free to use inside games; don't redistribute the model files on their own |
+| Art direction for the v2 creature model (big head, cream face mask, glossy dark eyes, stubby dark-pawed legs, feathery tails) and the watercolour egg shells | `Oddlings … Character Sheet.glb` concept sheets | Project's own concept art (not shipped) |
+
+Still unused and reserved for later chapters: candy / fire / frost / jungle-village island kits (new biomes for Ch6+) and the
+rest of the Nature Kit.
+
+## Graphics settings
+
+*High* adds image-based lighting, ambient occlusion (N8AO), bloom on glowing things, a gentle colour grade + vignette,
+SMAA and a shallow depth of field during hatching. *Battery saver* drops post-processing, shadows and foliage density.

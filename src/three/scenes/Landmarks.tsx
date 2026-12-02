@@ -8,6 +8,10 @@ import { runtime } from '../../game/core/Runtime';
 import { Crystal, Mushroom, Nest, Reeds, Rock, RootTree } from '../models/props';
 import { createRng } from '../../utils/random';
 import { softDotTexture } from '../materials/textures';
+import { KitProp, preloadKit } from '../models/kitProps';
+import { BRIDGES } from '../../data/worldAreas';
+
+preloadKit(['statue_obelisk', 'statue_column', 'statue_columnDamaged', 'statue_ring', 'bridge_woodRound', 'path_stoneCircle', 'stump_old', 'stump_roundDetailed', 'log_large', 'hanging_moss', 'rock_tallB', 'rock_tallE', 'mushroom_redGroup', 'lily_large']);
 
 const at = (x: number, z: number, dy = 0): [number, number, number] => [x, heightAt(x, z) + dy, z];
 
@@ -41,6 +45,9 @@ function FirstNestArea() {
       <Mushroom position={at(-3.1, 3)} scale={0.3} cap="#D9CEF1" />
       <Rock position={at(1.4, -1.4, 0.05)} scale={[0.35, 0.22, 0.3]} />
       <Rock position={at(-1.6, 1.2, 0.05)} scale={[0.28, 0.2, 0.25]} color="#C9C2B4" />
+      <KitProp name="stump_old" position={at(-2.4, 2.6, -0.02)} scale={1.7} rotation={0.6} />
+      <KitProp name="log_large" position={at(4.2, -2.8, -0.05)} scale={1.5} rotation={-0.4} />
+      <KitProp name="mushroom_redGroup" position={at(-1.8, -2.2)} scale={1.3} rotation={1.2} tint="#F2CDBA" />
     </group>
   );
 }
@@ -59,6 +66,13 @@ function MeadowDetails() {
       <Rock position={at(-13, 11, 0.05)} scale={[0.6, 0.35, 0.5]} />
       <Mushroom position={at(9.5, 14.5)} scale={0.25} cap="#F3E39D" />
       <Mushroom position={at(-8, 4)} scale={0.32} cap="#E9A9A2" />
+      {BRIDGES.map((b) => (
+        <KitProp key={b.id} name="bridge_woodRound" position={at(b.x, b.z, -0.12)} rotation={-b.angle + Math.PI / 2} scale={[b.width / 1.04, 1.05, b.length / 1.04]} />
+      ))}
+      <KitProp name="stump_roundDetailed" position={at(-12.6, 9.4, -0.02)} scale={1.8} />
+      <KitProp name="lily_large" position={[-10.4, -0.29, 14.2]} scale={1.6} rotation={0.4} castShadow={false} />
+      <KitProp name="lily_large" position={[-7.6, -0.29, 11.6]} scale={1.3} rotation={2.1} castShadow={false} />
+      <KitProp name="log_large" position={at(13.2, 13.8, -0.05)} scale={1.4} rotation={1.1} />
     </group>
   );
 }
@@ -131,6 +145,8 @@ function HomeClearing() {
       <RootTree position={at(-12.2, 38.6, -0.3)} scale={0.8} seed={33} canopy="#93C17F" />
       <Mushroom position={at(-2.6, 37.2)} scale={0.3} cap="#F3E39D" />
       <Rock position={at(-11.4, 30.2, 0.05)} scale={[0.6, 0.4, 0.5]} />
+      <KitProp name="path_stoneCircle" position={at(-6.4, 36.9, 0)} scale={1.7} castShadow={false} />
+      <KitProp name="stump_old" position={at(-10.8, 35.8, -0.02)} scale={1.5} rotation={2.2} />
     </group>
   );
 }
@@ -153,6 +169,17 @@ function MushroomGrove() {
       {mushrooms.map((m, i) => (
         <Mushroom key={i} position={at(m.x, m.z)} scale={m.s} cap={m.cap} glow={m.glow} />
       ))}
+      {[[-33, 35, 3.6], [-22, 41, 2.8], [-28, 43, 2.2]].flatMap(([mx, mz, sc], j) =>
+        [0, 1, 2, 3, 4].map((k) => {
+          const a = k * 1.26 + j;
+          const r = 0.5 * sc;
+          const x = mx + Math.cos(a) * r;
+          const z = mz + Math.sin(a) * r;
+          return <KitProp key={`${j}-${k}`} name="hanging_moss" position={[x, heightAt(mx, mz) + 0.62 * sc - 0.95, z]} rotation={-a + Math.PI / 2} scale={2.1} castShadow={false} />;
+        }),
+      )}
+      <KitProp name="mushroom_redGroup" position={at(-25, 34.5)} scale={2} tint="#C9B6F2" />
+      <KitProp name="mushroom_redGroup" position={at(-31, 41.5)} scale={1.6} rotation={2} tint="#9DB8E8" />
       {/* Cloudtop knoll marker */}
       <Rock position={at(-38.6, 40.6, 0.1)} scale={[0.5, 0.35, 0.4]} color="#D6D9DF" />
     </group>
@@ -185,6 +212,8 @@ function CrystalHollow() {
       <Crystal position={at(36.5, 53.8, 0.8)} scale={1.2} color="#9FE7EA" rotation={[0.2, 0, -0.2]} />
       <Crystal position={at(38.6, 52.4, 0.5)} scale={0.8} color="#B9C8F5" rotation={[-0.3, 0, 0.3]} />
       <pointLight position={at(36, 53, 1.5)} color="#9FF5FF" intensity={2.2} distance={9} />
+      <KitProp name="rock_tallB" position={at(41.5, 47.5, -0.2)} scale={3} rotation={0.7} tint="#9EA7AE" />
+      <KitProp name="rock_tallE" position={at(29.2, 52.6, -0.2)} scale={2.6} rotation={2.3} tint="#9EA7AE" />
     </group>
   );
 }
@@ -204,12 +233,12 @@ function ForgottenNest() {
   });
   return (
     <group>
-      {stones.map((s, i) => (
-        <mesh key={i} position={at(s.x, s.z, s.h / 2 - 0.1)} rotation={[0.05, -s.a, (i % 2 ? 0.06 : -0.05)]} castShadow receiveShadow>
-          <boxGeometry args={[0.7, s.h, 0.45]} />
-          <meshStandardMaterial color="#A8AA9C" roughness={0.95} />
-        </mesh>
-      ))}
+      {stones.map((st, i) => {
+        if (i === 2) return null;
+        if (i === 7) return <KitProp key={i} name="statue_ring" position={at(st.x, st.z, -0.05)} rotation={-st.a + Math.PI / 2} scale={2.4} />;
+        const kind = (['statue_column', 'statue_columnDamaged', 'statue_obelisk'] as const)[i % 3];
+        return <KitProp key={i} name={kind} position={at(st.x, st.z, -0.05)} rotation={-st.a + i} scale={kind === 'statue_obelisk' ? 2.1 : 2.3} />;
+      })}
       <Nest position={at(-22, 62.6, -0.05)} radius={1.7} seed={13} moss="#8E9C7E" />
       <mesh ref={heart} position={at(-22, 62.3, 0.75)} castShadow>
         <icosahedronGeometry args={[0.55, 1]} />
@@ -242,10 +271,12 @@ function ForgottenNest() {
           <meshBasicMaterial color={flags.clue_carvings ? '#FFD58A' : '#7D7F73'} />
         </mesh>
       </group>
-      <mesh position={at(-21, 67.4, 1)} castShadow>
-        <boxGeometry args={[0.9, 2.1, 0.5]} />
-        <meshStandardMaterial color="#9FA394" roughness={0.95} emissive="#FFD58A" emissiveIntensity={flags.clue_inscription ? 0.12 : 0} />
-      </mesh>
+      <KitProp name="statue_obelisk" position={at(-21, 67.4, -0.05)} scale={2.8} rotation={0.3} />
+      {flags.clue_inscription && (
+        <sprite position={at(-21, 67.4, 1.3)} scale={2.2}>
+          <spriteMaterial map={softDotTexture()} color="#FFD58A" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </sprite>
+      )}
       <RootTree position={at(-29, 67, -0.3)} scale={0.9} seed={41} canopy="#7E9F7A" />
     </group>
   );

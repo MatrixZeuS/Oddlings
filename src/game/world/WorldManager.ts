@@ -1,4 +1,4 @@
-import { ZONES, GATES, OBSTACLES, AREAS, type Zone, type GateDef } from '../../data/worldAreas';
+import { ZONES, GATES, OBSTACLES, AREAS, BRIDGES, type Zone, type GateDef } from '../../data/worldAreas';
 import type { ChapterId } from '../../types/story';
 import { chapterAtLeast } from '../../data/chapters';
 
@@ -117,3 +117,19 @@ export function areaAt(x: number, z: number): string | null {
 }
 
 export const WORLD_BOUNDS = { minX: -62, maxX: 68, minZ: -26, maxZ: 84 };
+
+/** Height a creature stands at: the terrain, or a bridge deck when on one. */
+export function surfaceAt(x: number, z: number): number {
+  let h = heightAt(x, z);
+  for (const b of BRIDGES) {
+    const dx = x - b.x;
+    const dz = z - b.z;
+    const along = dx * Math.cos(b.angle) + dz * Math.sin(b.angle);
+    const across = -dx * Math.sin(b.angle) + dz * Math.cos(b.angle);
+    if (Math.abs(along) > b.length / 2 || Math.abs(across) > b.width / 2) continue;
+    const t = along / (b.length / 2);
+    const ends = Math.max(heightAt(b.x - Math.cos(b.angle) * b.length / 2, b.z - Math.sin(b.angle) * b.length / 2), heightAt(b.x + Math.cos(b.angle) * b.length / 2, b.z + Math.sin(b.angle) * b.length / 2));
+    h = Math.max(h, ends + b.rise * (1 - t * t));
+  }
+  return h;
+}

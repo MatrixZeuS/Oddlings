@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { getSave } from '../../game/core/GameState';
 import { runtime } from '../../game/core/Runtime';
 
@@ -10,11 +11,16 @@ const SUN_DIR = new THREE.Vector3(-0.55, 0.78, -0.3).normalize();
 export function Lighting({ shadows, mapSize }: { shadows: boolean; mapSize: number }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const target = useMemo(() => new THREE.Object3D(), []);
-  const { scene } = useThree();
+  const { scene, gl } = useThree();
   useMemo(() => {
-    scene.fog = new THREE.Fog('#E3ECDF', 34, 110);
+    scene.fog = new THREE.Fog('#E3ECDF', 34, 120);
     scene.background = new THREE.Color('#CFE4EE');
-  }, [scene]);
+    // soft image-based light so fur sheen, glossy eyes and crystals pick up reflections
+    const pmrem = new THREE.PMREMGenerator(gl);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.18;
+    pmrem.dispose();
+  }, [scene, gl]);
   useFrame(() => {
     const s = getSave();
     const leader = s.leaderId ? runtime.agents.get(s.leaderId) : null;

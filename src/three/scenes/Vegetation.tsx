@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -6,6 +6,7 @@ import { heightAt, walkSd, POND, WORLD_BOUNDS } from '../../game/world/WorldMana
 import { OBSTACLES, GATES, COLLECTIBLE_SPAWNS } from '../../data/worldAreas';
 import { createRng } from '../../utils/random';
 import { openingLanePoints } from '../../game/world/CameraController';
+import { KitInstances } from '../models/kitProps';
 
 const windUniforms = { uTime: { value: 0 } };
 
@@ -93,6 +94,8 @@ export function Vegetation({ density }: { density: number }) {
     const flowerColors: THREE.Color[] = [];
     const stems: THREE.Matrix4[] = [];
     const trunks: THREE.Matrix4[] = [];
+    const pines: THREE.Matrix4[] = [];
+    const pines2: THREE.Matrix4[] = [];
     const canopy: THREE.Matrix4[] = [];
     const canopyColors: THREE.Color[] = [];
     const bushes: THREE.Matrix4[] = [];
@@ -147,6 +150,11 @@ export function Vegetation({ density }: { density: number }) {
       const y = heightAt(x, z);
       const s = 0.9 + rng() * 0.9 + Math.min(1.2, sd * 0.04);
       const lean = (rng() - 0.5) * 0.12;
+      // the deeper forest gets taller pines for a layered silhouette
+      if (sd > 6 && rng() < 0.38) {
+        (rng() < 0.5 ? pines : pines2).push(mat4(x, y - 0.1, z, rng() * 6.28, s * 3.1, s * (3.3 + rng() * 0.8), s * 3.1));
+        continue;
+      }
       trunks.push(mat4(x, y - 0.1, z, rng() * 6.28, s, s, s, lean, lean));
       const blobs = 3 + Math.floor(rng() * 3);
       const base = canopyPalette[Math.floor(rng() * canopyPalette.length)];
@@ -189,7 +197,7 @@ export function Vegetation({ density }: { density: number }) {
       const s = 0.05 + rng() * 0.08;
       pebbles.push(mat4(x, heightAt(x, z) + s * 0.2, z, rng() * 6, s * 1.3, s * 0.6, s));
     }
-    return { grass, grassColors, flowers, flowerColors, stems, trunks, canopy, canopyColors, bushes, bushColors, rocks, pebbles };
+    return { grass, grassColors, flowers, flowerColors, stems, trunks, pines, pines2, canopy, canopyColors, bushes, bushColors, rocks, pebbles };
   }, [density]);
 
   const grassGeo = useMemo(grassTuftGeometry, []);
@@ -244,6 +252,10 @@ export function Vegetation({ density }: { density: number }) {
       <instancedMesh ref={gRef} args={[grassGeo, grassMat, data.grass.length]} receiveShadow frustumCulled={false} />
       <instancedMesh ref={sRef} args={[stemGeo, stemMat, data.stems.length]} frustumCulled={false} />
       <instancedMesh ref={fRef} args={[flowerGeo, flowerMat, data.flowers.length]} frustumCulled={false} />
+      <Suspense fallback={null}>
+        <KitInstances name="tree_pineRoundA" matrices={data.pines} />
+        <KitInstances name="tree_pineDefaultA" matrices={data.pines2} tint="#7FB27A" />
+      </Suspense>
       <instancedMesh ref={tRef} args={[trunkGeo, trunkMat, data.trunks.length]} castShadow frustumCulled={false} />
       <instancedMesh ref={cRef} args={[blobGeo, blobMat, data.canopy.length]} castShadow receiveShadow frustumCulled={false} />
       <instancedMesh ref={bRef} args={[blobGeo, bushMat, data.bushes.length]} castShadow receiveShadow frustumCulled={false} />

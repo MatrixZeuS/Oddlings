@@ -40,7 +40,7 @@ export interface EggModel {
   inner: THREE.Mesh;
   halo: THREE.Sprite;
   light: THREE.PointLight;
-  outerMat: THREE.MeshStandardMaterial;
+  outerMat: THREE.MeshPhysicalMaterial;
   innerMat: THREE.MeshStandardMaterial;
   crackMat: THREE.MeshBasicMaterial;
   height: number;
@@ -73,6 +73,8 @@ export function buildEgg(a: EggAppearance): EggModel {
   const lathe = new THREE.LatheGeometry(pts, 44);
   const pos = lathe.getAttribute('position') as THREE.BufferAttribute;
   const uv = lathe.getAttribute('uv') as THREE.BufferAttribute;
+  lathe.computeVertexNormals();
+  const nrm = lathe.getAttribute('normal') as THREE.BufferAttribute;
   const index = lathe.getIndex()!;
   const rng = createRng(a.crackSeed);
 
@@ -117,7 +119,7 @@ export function buildEgg(a: EggAppearance): EggModel {
   }
 
   const tex = eggShellTexture(a);
-  const outerMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0, emissive: new THREE.Color(a.glowColor), emissiveIntensity: 0 });
+  const outerMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.38, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 0.4, sheenColor: new THREE.Color('#ffffff'), emissive: new THREE.Color(a.glowColor), emissiveIntensity: 0 });
   const innerMat = new THREE.MeshStandardMaterial({ color: mixHex(a.baseColor, '#FFF8EC', 0.6), roughness: 0.8, side: THREE.BackSide, emissive: new THREE.Color(a.glowColor), emissiveIntensity: 0 });
 
   const root = new THREE.Group();
@@ -127,6 +129,7 @@ export function buildEgg(a: EggAppearance): EggModel {
   for (let s = 0; s < seeds.length; s++) {
     const positions: number[] = [];
     const uvs: number[] = [];
+    const normals: number[] = [];
     const c = new THREE.Vector3();
     let n = 0;
     for (let t = 0; t < triCount; t++) {
@@ -135,6 +138,7 @@ export function buildEgg(a: EggAppearance): EggModel {
         const i = index.getX(t * 3 + k);
         positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
         uvs.push(uv.getX(i), uv.getY(i));
+        normals.push(nrm.getX(i), nrm.getY(i), nrm.getZ(i));
         c.x += pos.getX(i);
         c.y += pos.getY(i);
         c.z += pos.getZ(i);
@@ -151,7 +155,8 @@ export function buildEgg(a: EggAppearance): EggModel {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    g.computeVertexNormals();
+    // keep the smooth normals of the whole egg so the closed shell reads as one glossy surface
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     const group = new THREE.Group();
     const outer = new THREE.Mesh(g, outerMat);
     outer.castShadow = true;
