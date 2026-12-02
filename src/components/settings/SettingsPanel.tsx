@@ -122,6 +122,7 @@ export function SettingsPanel() {
             )}
           </div>
           {msg && <p className="notice">{msg}</p>}
+          <p className="muted credits">Nature props: Kenney Nature Kit (CC0). Distant islands: Shuriken Studio sky-island kits.</p>
         </section>
       </div>
     </Panel>

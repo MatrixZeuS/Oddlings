@@ -17,6 +17,8 @@ import { runtime } from '../../game/core/Runtime';
 import { confirmPlacement } from '../../game/habitat/HabitatBuilder';
 import { heightAt, isWalkable } from '../../game/world/WorldManager';
 import { softDotTexture } from '../materials/textures';
+import { PostFX } from './PostFX';
+import { SkyIslands } from './SkyIslands';
 
 export function detectLowEnd(): boolean {
   if (typeof window === 'undefined') return false;
@@ -35,7 +37,7 @@ export function GameCanvas() {
       className="game-canvas"
       shadows={!low ? { type: THREE.PCFSoftShadowMap } : false}
       dpr={dpr}
-      gl={{ antialias: !low, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+      gl={{ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false }}
       camera={{ fov: 50, near: 0.05, far: 400, position: [-5.6, 0.55, -9.4] }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -46,8 +48,15 @@ export function GameCanvas() {
       <Suspense fallback={null}>
         <Lighting shadows={!low} mapSize={low ? 1024 : 2048} />
         <Terrain segments={low ? 140 : 230} onGroundClick={onGroundClick} onGroundMove={onGroundMove} />
-        <Vegetation density={low ? 0.4 : 1} />
-        <Landmarks />
+        <Suspense fallback={null}>
+          <Vegetation density={low ? 0.4 : 1} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Landmarks />
+        </Suspense>
+        <Suspense fallback={null}>
+          <SkyIslands />
+        </Suspense>
         <Collectibles />
         <HabitatLayer />
         <EggsLayer />
@@ -60,6 +69,7 @@ export function GameCanvas() {
         <Fireflies center={[-22, 62]} radius={7} count={low ? 12 : 24} color="#FFD58A" />
         <ClickMarker />
         <GameLoopAndCamera />
+        {!low && <PostFX />}
       </Suspense>
     </Canvas>
   );

@@ -11,7 +11,7 @@ import { updateInteractions, buildPois } from '../world/InteractionSystem';
 import { updateHatching } from '../eggs/EggHatchingController';
 import { updateLeader, updateCompanion, type BehaviorContext, type PointOfInterest } from '../creatures/CreatureBehavior';
 import { consumeBowlFood } from '../habitat/HabitatManager';
-import { areaAt, heightAt, POND, streamX } from '../world/WorldManager';
+import { areaAt, surfaceAt, POND, streamX } from '../world/WorldManager';
 import { AREAS } from '../../data/worldAreas';
 import { events } from '../../services/eventService';
 import { pushToast } from './GameState';
@@ -188,7 +188,7 @@ export function gameUpdate(dt: number, moveX: number, moveZ: number): void {
     if (!a) continue;
     if (c.id === s.leaderId) updateLeader(a, c, dt, ctx);
     else updateCompanion(a, c, dt, ctx, list);
-    a.y = heightAt(a.x, a.z);
+    a.y = surfaceAt(a.x, a.z);
     if (a.jump > 0) a.jump = Math.max(0, a.jump - dt * 1.6);
   }
   updateInteractions(dt);

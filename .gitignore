@@ -5,3 +5,4 @@ coverage/
 *.log
 .env*
 _legacy_prototype/
+Game Assets/
