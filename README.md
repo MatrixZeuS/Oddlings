@@ -1,122 +1,24 @@
-# ODDLINGS — The First Awakening
+# Enchanted Wilds Free Forest v1.0.0
 
-*A tiny beginning. An extraordinary world.*
+All twelve forest props are free. Use them in commercial or non-commercial games under LICENSE.txt; credit is optional. Standalone asset resale/redistribution is prohibited. This is not a CC0 pack.
 
-A story-driven, browser-based 3D creature adventure. One mysterious egg hatches, your first Oddling explores the
-Whispering Meadow, finds a second egg, builds a home, gathers wild materials, uncovers the secret of inheritance and
-finally raises a brand-new generation — every important discovery revealed through the same signature hatching sequence.
+## Choose a download
 
-Runs fully locally: no backend, no accounts, no paid APIs.
-
-## Run it
-
-```bash
-npm install
-npm run dev        # http://localhost:3000
-npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build
-npm test           # genetics, save-data and world-layout tests (vitest)
-```
+- Models: twelve self-contained textured GLBs. Import into your engine or Blender. GLB uses meters and Y-up; each prop is centered horizontally with its base at ground level.
+- Godot Quickstart: the twelve props plus an editable clearing and the already-free Leafy Sprout Blob with nine animations. Tested in Godot 4.6.3. Open project.godot, wait for import, then press F5. Open forest-layout.tscn to edit the environment placements in the scene editor. forest.gd contains demo controls and lighting/layout generation; the saved environment is reused at runtime.
+- Blender Sources: twelve editable .blend files with their optimized textures packed, plus individual previews. Verified in Blender 4.5.13 LTS. The original 8K downloads are not included in these lightweight source files.
 
 ## Controls
 
-| | Desktop | Touch |
-|---|---|---|
-| Move | `W A S D` / arrow keys (`Shift` to scamper), or click the ground | Virtual joystick, or tap the ground |
-| Camera | Drag to orbit, scroll to zoom, `Q` to turn | Drag to orbit, pinch to zoom |
-| Interact | `E` / `Space` / click the prompt | Tap the prompt button |
-| Close / pause | `Esc` | ✕ buttons |
-| Rotate habitat item | `R` | Rotate button |
+WASD moves Leafy within the central clearing. Space casts the three-stalk special, R resets, right-drag orbits, the mouse wheel zooms and Tab toggles controls. Buttons select actions, camera views and reset. The movement is a bounded presentation controller, not a complete game or combat/navigation system. Simple collision is provided for the ground and larger props; small foliage is decorative.
 
-## The story (all playable)
+## Textures and geometry
 
-| Chapter | What happens |
-|---|---|
-| Prologue — The First Awakening | Cinematic glide to the first nest, full 3D hatch, name your first Oddling |
-| 1 — A Second Spark | Explore the meadow → pond → fallen tree → glowing trail → hidden nest → second hatch, companion follows |
-| 2 — A Place to Belong | Claim the abandoned nest, gather sweetberries, feed at the Berry Bowl, play, decorate, rest together |
-| 3 — The Wild Discoveries | Brambles wither; collect Moonpetal, Wildseed, Crystal Shards (+ optional Sunstone, Cloud Bloom); hatch the Crystal Egg |
-| 4 — The Old Nest | Vines part; examine three ancient clues, touch the Heartstone → Breeding Lab unlocks |
-| 5 — A New Generation | Pick two mature parents + materials, craft an offspring egg, hatch it at the Heart Nest, family card |
-| 6 — Beyond the Meadow | **Sealed** (shown as "coming soon"); free play continues: care, collect, breed new generations |
+The complete twelve-model set contains 75,092 triangles. Individual props range from 4,329 to 8,145 triangles. Both trees have up to 2K color, 1K normal and 512px metallic/roughness maps. Other props have up to 1K color, 512px normal and 256px metallic/roughness maps. Color maps use JPEG; normal and material data use PNG. Geometry, UVs and vertex-normal bytes were preserved. File-size reduction is distinct from measured GPU memory and performance.
 
-Features stay hidden until the story unlocks them (Habitat after Ch2, Lab after Ch4).
+Keep models/leafy-sprout-blob/model.glb.import in the Godot project. Its tested settings disable automatic geometry compression and LOD/shadow-mesh generation for the animated effect mesh and retain authored 24fps animation import. Removing those overrides can deform the beanstalk effects on a fresh import. Static props use the normal Godot import pipeline. Other engines and Godot versions have not been verified.
 
-## Architecture
-
-```
-src/
-  app/            App router (HashRouter) + Title / Game screens
-  components/     React UI: hud, navigation, panels, dialogs, eggs (reveal card), collection (grid, detail,
-                  family tree), story (objective, journal, banners), lab, habitat, settings
-  game/
-    core/         GameState (store + save shape), Runtime (per-frame mutable state), GameManager (main update,
-                  new/continue/import), autosave
-    world/        WorldManager (walkable zones, gates, terrain height), CameraController, MovementController
-                  (keyboard / pointer / joystick), InteractionSystem (prompts + handlers)
-    creatures/    CreatureFactory, CreatureBehavior (needs+personality state machine), CreatureNeeds,
-                  CreatureRelationships, CreatureManager (naming, care, growth)
-    eggs/         EggFactory, EggManager, HatchingEvents (timeline), EggHatchingController (audio/captions)
-    story/        StoryManager (event-driven objectives), ObjectiveManager, StoryEvents (chapter effects),
-                  StoryPresenter (dialog/banner queue), JournalManager
-    genetics/     GeneticTraits, InheritanceEngine, MutationEngine, BreedingManager
-    inventory/    MaterialManager (collectibles + respawn)
-    habitat/      HabitatManager, HabitatBuilder (placement)
-  three/
-    models/       CreatureModel (procedural creature built only from its genome), EggModel (Voronoi-fractured
-                  shell, crack ribbons, burst physics), props
-    scenes/       GameCanvas, Terrain, Vegetation (instanced + wind shader), Landmarks, layers, CameraRig
-    materials/    Canvas-generated coat / shell / emote textures
-    lighting/     Sun, hemisphere light, sky dome
-    particles/    Pollen, fireflies, glowing trail, guide beacon
-  services/       saveService (versioned localStorage, import/export, validation), audioService (Web Audio
-                  synth: ambience, music, SFX), eventService (typed event bus)
-  data/           chapters, eggDefinitions, materials, creatureTypes/Traits, personalities, worldAreas, habitatItems
-  types/  utils/  tests/
-```
-
-Design rules that the code follows:
-
-* **Story ≠ rendering.** Story progress is driven by typed events (`reach`, `interact`, `hatched`, `named`,
-  `collected`, `care`, …). Adding a chapter = adding data to `data/chapters`.
-* **Appearance = genome.** Every creature mesh is built from its saved `Genome`; offspring genomes are rolled
-  once with a seed when the egg is crafted, so a reload never changes the result.
-* **One hatching system.** First egg, story eggs, wild eggs and offspring eggs all use `HatchingEvents` +
-  `EggModel`; only the egg appearance, glow and creature differ. Previously-seen sequences can be skipped,
-  the reveal never is.
-* **Reload-safe hatching.** The creature id is reserved when the egg is created and the creature record is written
-  when hatching starts. Reloading mid-animation resumes at the naming card — no loss, no duplicates.
-* **Per-frame data never touches React.** Positions/animation live in `Runtime`; the store updates in batches.
-
-Physics: shell fragments and creature collisions use small custom integrators (gravity/bounce, circle obstacles,
-walkable zones). `@react-three/rapier` wasn't needed for this scope; it can be added later for heavier physical
-interactions.
-
-## Save data
-
-Versioned (`SAVE_VERSION`) in `localStorage` (`oddlings.save`). Autosaves after hatching, naming, collecting
-materials, objectives, crafting, habitat changes, every 30 s and when the tab is hidden. Settings → Export / Import
-(validated) and Reset progress (with confirmation).
-
-## Tests
-
-`npm test` covers: authored egg trait pools, deterministic inheritance, both-parent mixing, guaranteed material
-influences, family rules, growth stages, save validation/migration, unique objective ids, and that every egg,
-collectible and interactable is reachable once its chapter opens.
-
-## Assets & credits
-
-Creatures, eggs and most of the world are procedural (built in code from each Oddling's genome). The
-`Game Assets/` source pack is kept out of git; only the pieces the game uses are copied into `public/models/`:
-
-| Used for | Source | License |
-|---|---|---|
-| Ruined columns, obelisk and stone ring at the Forgotten Nest, wooden bridge, stumps, logs, hanging moss, tall rocks, pines, lily pads (`public/models/nature/`, recoloured in code) | Kenney Nature Kit | CC0 |
-| Floating islands on the horizon (`public/models/sky/`, meshopt-compressed) | Shuriken Studio sky-island kits | Free to use inside games; don't redistribute the model files on their own |
-| Art direction for the v2 creature model (big head, cream face mask, glossy dark eyes, stubby dark-pawed legs, feathery tails) and the watercolour egg shells | `Oddlings … Character Sheet.glb` concept sheets | Project's own concept art (not shipped) |
-
-Still unused and reserved for later chapters: candy / fire / frost / jungle-village island kits (new biomes for Ch6+) and the
-rest of the Nature Kit.
+## Matching creatures
 
 ## Painterly world (graphics settings)
 
@@ -140,3 +42,9 @@ Vegetation uses rounded crown normals, tip-gradient grass and flower drifts; wat
 **Note on Painted Valley:** its source (patch.gg/blendi/painted-valley) could not be downloaded from the build environment
 (HTTP 403), so no code from it is included. The techniques it describes — Kuwahara paint filter, line-ID ink, cel bands,
 layered painted backdrops, stylised water — were reimplemented here from scratch for three.js 0.187 / R3F 9.
+
+Leafy is free: https://ritzman99.itch.io/enchanted-wilds-fantasy-monsters#demo
+Optional paid monster pack: https://ritzman99.itch.io/enchanted-wilds-fantasy-monsters#purchase
+The paid pack costs $4.99 and contains eight creatures including Leafy, 99 animation clips and editable Blender sources. It is a separate purchase. No paid purchase is needed to use any of these twelve forest props or the included Leafy demo.
+
+Original models were created with the owner's paid Meshy account. AI-assisted tools helped with image/model creation, optimization, code, documentation and packaging, followed by human review. See LICENSE.txt for full usage terms. Support: comments on the itch.io pack page.

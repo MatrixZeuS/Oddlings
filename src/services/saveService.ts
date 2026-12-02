@@ -1,9 +1,20 @@
-import type { SaveData } from '../types/save';
+import type { SaveData, SaveMode } from '../types/save';
 import { createNewSave, DEFAULT_SETTINGS, SAVE_VERSION } from '../game/core/GameState';
+import { createInitialCozyWishes } from '../game/cozy/CozyManager';
 import { validateSave } from '../utils/validation';
+import { cozyLifeSaveService } from './cozyLifeSaveService';
 
-const SAVE_KEY = 'oddlings.save';
+const LEGACY_SAVE_KEY = 'oddlings.save';
+const STORY_SAVE_KEY = 'oddlings.save.story';
+const COZY_SAVE_KEY = 'oddlings.save.cozy';
+const ACTIVE_MODE_KEY = 'oddlings.activeMode';
 const META_KEY = 'oddlings.meta';
+const IDB_NAME = 'oddlings_db';
+const IDB_STORE = 'saves';
+
+export function slotKey(mode: SaveMode): string {
+  return mode === 'cozy' ? COZY_SAVE_KEY : STORY_SAVE_KEY;
+}
 
 export interface MetaData {
   /** Cinematics the player has seen at least once on this device (enables skipping). */
@@ -27,15 +38,76 @@ function safeSet(key: string, value: string): boolean {
   }
 }
 
+function safeRemove(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+function mirrorToIndexedDb(mode: SaveMode, payload: string): void {
+  if (typeof indexedDB === 'undefined') return;
+  try {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(payload, mode);
+        tx.oncomplete = () => db.close();
+      } catch {
+        db.close();
+      }
+    };
+  } catch {
+    /* ignore */
+  }
+}
+
+function removeFromIndexedDb(mode: SaveMode): void {
+  if (typeof indexedDB === 'undefined') return;
+  try {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onsuccess = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.close();
+        return;
+      }
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(mode);
+        tx.oncomplete = () => db.close();
+      } catch {
+        db.close();
+      }
+    };
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Bring older save versions up to date. Each step only adds/renames fields. */
 export function migrateSave(raw: SaveData): SaveData {
-  const fresh = createNewSave();
-  const s: SaveData = { ...fresh, ...raw };
+  const mode: SaveMode = raw.mode === 'cozy' ? 'cozy' : 'story';
+  const fresh = createNewSave(mode);
+  const s: SaveData = { ...fresh, ...raw, mode };
+  s.autoDayCycle = typeof raw.autoDayCycle === 'boolean' ? raw.autoDayCycle : mode === 'cozy';
   s.settings = { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) };
   s.inventory = { ...fresh.inventory, ...(raw.inventory ?? {}) };
   s.story = { ...fresh.story, ...(raw.story ?? {}) };
   s.world = { ...fresh.world, ...(raw.world ?? {}) };
   s.habitat = { ...fresh.habitat, ...(raw.habitat ?? {}) };
+  if (mode === 'cozy') {
+    if (!Array.isArray(raw.cozyWishes)) s.cozyWishes = createInitialCozyWishes();
+    s.sanctuary = { ...fresh.sanctuary!, ...(raw.sanctuary ?? {}) };
+  } else {
+    delete s.sanctuary;
+  }
   // repair creature order against the creature map
   s.creatureOrder = (s.creatureOrder ?? []).filter((id, i, arr) => s.creatures[id] && arr.indexOf(id) === i);
   for (const id of Object.keys(s.creatures)) if (!s.creatureOrder.includes(id)) s.creatureOrder.push(id);
@@ -43,13 +115,43 @@ export function migrateSave(raw: SaveData): SaveData {
   return s;
 }
 
+function readRawSlot(mode: SaveMode): string | null {
+  const key = slotKey(mode);
+  const direct = safeGet(key);
+  if (direct) return direct;
+  if (mode === 'story') {
+    const legacy = safeGet(LEGACY_SAVE_KEY);
+    if (legacy) {
+      safeSet(STORY_SAVE_KEY, legacy);
+      safeRemove(LEGACY_SAVE_KEY);
+      return legacy;
+    }
+  }
+  return null;
+}
+
 export const saveService = {
-  hasSave(): boolean {
-    return !!safeGet(SAVE_KEY);
+  getActiveMode(): SaveMode {
+    return safeGet(ACTIVE_MODE_KEY) === 'cozy' ? 'cozy' : 'story';
   },
 
-  load(): SaveData | null {
-    const raw = safeGet(SAVE_KEY);
+  setActiveMode(mode: SaveMode): void {
+    safeSet(ACTIVE_MODE_KEY, mode);
+  },
+
+  hasSave(mode?: SaveMode): boolean {
+    const m = mode ?? this.getActiveMode();
+    if (m === 'cozy') return cozyLifeSaveService.hasAnySanctuary() || !!readRawSlot('cozy');
+    return !!readRawSlot(m);
+  },
+
+  load(mode?: SaveMode): SaveData | null {
+    const m = mode ?? this.getActiveMode();
+    if (m === 'cozy') {
+      const fromMulti = cozyLifeSaveService.loadSanctuary();
+      if (fromMulti) return fromMulti;
+    }
+    const raw = readRawSlot(m);
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw);
@@ -67,15 +169,30 @@ export const saveService = {
   },
 
   write(save: SaveData): boolean {
-    return safeSet(SAVE_KEY, JSON.stringify({ ...save, version: SAVE_VERSION, updatedAt: Date.now() }));
+    const mode: SaveMode = save.mode === 'cozy' ? 'cozy' : 'story';
+    if (mode === 'cozy') {
+      this.setActiveMode('cozy');
+      return cozyLifeSaveService.saveSanctuary(save);
+    }
+    const payload = JSON.stringify({ ...save, mode, version: SAVE_VERSION, updatedAt: Date.now() });
+    this.setActiveMode(mode);
+    const ok = safeSet(slotKey(mode), payload);
+    mirrorToIndexedDb(mode, payload);
+    return ok;
   },
 
-  clear(): void {
-    try {
-      localStorage.removeItem(SAVE_KEY);
-    } catch {
-      /* ignore */
+  clear(mode?: SaveMode): void {
+    const m = mode ?? this.getActiveMode();
+    if (m === 'cozy') {
+      const activeId = cozyLifeSaveService.getActiveSanctuaryId();
+      if (activeId) cozyLifeSaveService.deleteSanctuary(activeId);
+      else cozyLifeSaveService.clearAllSanctuaries();
+      removeFromIndexedDb('cozy');
+      return;
     }
+    safeRemove(slotKey(m));
+    if (m === 'story') safeRemove(LEGACY_SAVE_KEY);
+    removeFromIndexedDb(m);
   },
 
   exportString(save: SaveData): string {

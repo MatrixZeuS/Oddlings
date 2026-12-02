@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ODDLINGS — Official Homepage (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'soft-cloud': '#F7F8F5',
+        'warm-white': '#FFFFFF',
+        'pale-cream': '#F6F1E8',
+        'deep-charcoal': '#30323A',
+        'secondary-grey': '#777B85',
+        'mint': '#B8DEC7',
+        'on-mint': '#143727',
+        'lavender': '#D9CEF1',
+        'on-lavender': '#1E1731',
+        'peach': '#F2CDBA',
+        'on-peach': '#2A170B',
+        'sky-blue': '#BFD9EA',
+        'on-sky-blue': '#031E2B',
+        'butter-yellow': '#F3E39D',
+        'on-butter-yellow': '#211B00',
+        'soft-coral': '#E9A9A2',
+        'on-soft-coral': '#34100D',
+        'primary': '#436653',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#B8DEC7',
+        'on-primary-container': '#143727',
+        'secondary': '#625A78',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9CEF1',
+        'on-secondary-container': '#1E1731',
+        'tertiary': '#745849',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#F2CDBA',
+        'on-tertiary-container': '#2A170B',
+        'surface': '#F7F8F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F6F1E8',
+        'surface-container': '#EFF1EC',
+        'surface-container-high': '#E6E8E2',
+        'on-surface': '#30323A',
+        'on-surface-variant': '#5A5E68',
+        'outline': '#737781',
+        'outline-variant': '#DFE2EE',
+        'success': '#2C4D3C',
+        'on-success': '#FFFFFF',
+        'success-container': '#C5EBD4',
+        'on-success-container': '#002113',
+        'warning': '#6A5E26',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F3E39D',
+        'on-warning-container': '#211B00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-mint selection:text-on-mint">
+  <div class="min-h-[884px] w-full flex flex-col bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Sticky Navbar -->
+    <header class="sticky top-0 z-40 px-gutter-md pt-gutter-sm pb-gutter-xs bg-surface">
+      <div class="flex items-center justify-between gap-2 rounded-full bg-surface-container-lowest border border-outline-variant px-3.5 py-2 shadow-sm">
+        <a href="#home" class="flex items-center gap-2 shrink-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mint text-on-mint">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">eco</span>
+          </span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">ODDLINGS</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <button type="button" class="inline-flex items-center gap-1 rounded-full bg-primary text-on-primary px-4 py-1.5 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-md">Play Now</span>
+          </button>
+          <button type="button" aria-label="Open menu" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stacked Hero -->
+    <section id="home" class="px-gutter-md pt-gutter-sm pb-gutter-lg flex flex-col gap-gutter-md">
+      <div class="rounded-2xl overflow-hidden border border-outline-variant shadow-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAIS-Y6AAc2v8zbdK3zwzz8FeNux0Q5ooFnwh37C7cCz0Kaz7U8GV-fEpZQGN6ohnU46R7kN_ljqQNo1_zm16qctZZw3tceWXP_r11UjL07DeuWq5zvX-JD2xm9xX7yAY2QRojT8gL3rRCF2t98kOlWZOJeEwXfbmECgFRwlR0G5AoAeOI6QgwQ-2AjiItKNaJyqsmlkaasH38UaM06ihXlPGklvaLhC1NsjtBNyfsn5hh5suPjwrq9-Q" alt="The Whispering Meadow" class="w-full h-56 object-cover">
+      </div>
+      <div class="flex flex-col gap-3">
+        <span data-design-text-token="label-sm" class="self-start rounded-full bg-mint text-on-mint px-3 py-1 font-label text-label-sm">AN ORIGINAL CREATURE ADVENTURE</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface">Every egg holds a new beginning.</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Explore magical places, uncover mysterious eggs, and create a family of Oddlings unlike any other.
+        </p>
+        <div class="flex flex-col gap-2 pt-1">
+          <button type="button" class="w-full rounded-full bg-primary text-on-primary py-3 font-label text-label-lg shadow-sm">Begin Your Adventure</button>
+          <a href="#oddlings" class="w-full text-center rounded-full bg-lavender text-on-lavender py-3 font-label text-label-lg">Meet the Oddlings</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- How the Adventure Begins -->
+    <section class="px-gutter-md py-gutter-lg bg-surface-container-low border-y border-outline-variant flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">It all begins with one little egg.</h2>
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAKVjovPdHV1FbBkrAUWIYF-3hpRsMt7exqaOIl4AYZJiD85h-Cz36GqD_uw3_zSf24nNH2UwFeULGSQAWx5hNQ9_P84zYBcef33vm5Nze6TfDgOfImoEUE03_R6oqQovzhQArzwo3ujLsWbySAWt6mFnSYBvRwZb2yrhjdEadkXlQqXQc1MIhL9gKKpN5uqjrmFLbK70ZANDvQ-uF0QbjxJhF1Vovu_2fhcNMXtMDKvSErCYDa" alt="Mysterious egg in nest" class="w-full h-48 rounded-2xl object-cover border border-outline-variant">
+      <div class="flex flex-col gap-2.5">
+        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant p-4">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. The First Awakening</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">An unexpected little life is about to begin.</p>
+        </div>
+        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant p-4">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. A New Friend</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Every discovery brings another story.</p>
+        </div>
+        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant p-4">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. A Growing Family</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Create, raise and discover creatures of your own.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Swipeable Creature Carousel -->
+    <section id="oddlings" class="py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="px-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Small creatures. Big personalities.</h2>
+      </div>
+      <div class="px-gutter-md flex items-stretch gap-3 overflow-x-auto pb-2">
+        <article class="w-44 shrink-0 rounded-2xl bg-surface-container-lowest border border-outline-variant p-3 shadow-sm flex flex-col gap-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA9G2T0Jn8wRmcalXeX5FmORglS9cEB1X6x9Do_gHKS1QCs1lT4ZPXl7lVqw-YvrdWmih9Ufr5bCBcFbYZI1kcTT9XyzacGs4DXKcnQ5nNzyyVC1rMHrskdIJL3w9Bgtfo3CxylUxPvPaf6bIBMn2xLt5CA7AOQ_njJlZVn2iWMmYqqp1vRe_urzYbdVogi_t-CxCVclSgWRd8FwOQfl0xrOLhQJUlFvZh8Gxh23PGriqYU6p1wyA" alt="Bloom" class="w-full aspect-square rounded-xl object-cover">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bloom</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Playful &amp; curious</span>
+        </article>
+        <article class="w-44 shrink-0 rounded-2xl bg-surface-container-lowest border border-outline-variant p-3 shadow-sm flex flex-col gap-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDh5JgzVNBJRjH7NXYzhBiOvvw_1im0Z7f0xrEe9W_mb-S_frwpAwz2n0Xrqqf6ZnQQuPoA9fnkAvbwszPiqQOVOJyvpQKXXmSXUMl6rX76VprJqs1wbE-VEZTEdYJa_blXtHcWJZHOgij-M-agwRrBb_8nYOzQpd5adt2t5JgsVvyYFnq9JLBYfI2hKkEKaU06fQQxhCoICvPT3r3cuXG3v1KGZvEYXspbXO_zryhutEw3Pm_s" alt="Pebble" class="w-full aspect-square rounded-xl object-cover">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pebble</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Leafy &amp; gentle</span>
+        </article>
+        <article class="w-44 shrink-0 rounded-2xl bg-surface-container-lowest border border-outline-variant p-3 shadow-sm flex flex-col gap-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA5PPz1qE-FsO0oJ2XviP_gXwSbTKcXfhSwy-iyg0cpD61Q9fOrT9pphFn8QlrMU4NDqjL5eZ6Wfj7AsWVWYBYM3sYUr7s0tA3zlreQZf01APoLsRIrj-hW8yuDq-NbLOzNXAjyKnnXScbVGKvI85SsVgA5tm8SOLWIiPWmqv5zU2V0GM1jM8hwQh43wzYp6zFcGShKSkPm30cgMkWcRsNGsAPv_wEAw0-2zug4Y9OsIhMy91RN48Xcfm1DYw" alt="Sunny" class="w-full aspect-square rounded-xl object-cover">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sunny</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Warm &amp; energetic</span>
+        </article>
+        <article class="w-44 shrink-0 rounded-2xl bg-surface-container-lowest border border-outline-variant p-3 shadow-sm flex flex-col gap-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_fk9d4O589wukBLLatVEtC_lF-KdffWvNjoMrEzOEKCN6WWGs3IYWSLG-2F3bzl4IGzkJKrQGWlMicnCLwE-2TrGc5CyqiUhPm-UYEQQxUB5gu96VPa7zvzHxMl0Ar0tMjPVeC2JhgWPdWxJcatx0CNYk41L9bAlKj-c91cwP0JAx45MAK63yfpxaWN_L9b9lkeUHiojd_IzlA7Q9eBMqFc3oZv4_-NSAEbFlVnDrm2qSE5mD" alt="Frosty" class="w-full aspect-square rounded-xl object-cover">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Frosty</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Icy &amp; adventurous</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Biomes & Final CTA -->
+    <section class="px-gutter-md py-gutter-lg bg-surface-container-low border-t border-outline-variant flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">One little world. Endless discoveries.</h2>
+      <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvpTnCVf2F-8KXeqZYBTtpJA7rVJYx1u3Vkb3ILeh3lUBLBcqekyPXUlQtYnRmjXbMcUL2jmJkI0-r04LDjcGcGehpjCP582UACMQzK1B6NHkEtWcBsgZCR5qi1yq65Vl3nynuDowDtGLqJKEXo1_Hu4opbrM1_qXRYY-SDx4xgD-Wvp9gbOTZppbExeU5tXfvygAOFykgkUXlihZmiDCoKmf8DVCuAA5ORDQssUh15BJ53go5jsDxcFSY" alt="The Mushroom Grove" class="w-full h-40 object-cover">
+        <div class="p-4">
+          <span data-design-text-token="label-sm" class="rounded-full bg-peach text-on-peach px-2.5 py-0.5 font-label text-label-sm">Available Now</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mt-1.5">The Mushroom Grove</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Glowing Moonpetal flowers and rare eggs.</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-mint text-on-mint p-5 text-center flex flex-col gap-3 mt-2">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm">Your first little adventure awaits.</h2>
+        <button type="button" class="w-full rounded-full bg-primary text-on-primary py-3 font-label text-label-lg">Begin Your Adventure</button>
+      </div>
+    </section>
+
+    <footer class="px-gutter-md py-gutter-lg bg-surface-container-lowest border-t border-outline-variant text-center">
+      <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">ODDLINGS</span>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">A tiny beginning. An extraordinary world.</p>
+    </footer>
+
+  </div>
+
+
+</body></html>

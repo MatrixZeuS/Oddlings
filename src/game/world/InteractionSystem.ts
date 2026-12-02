@@ -1,6 +1,6 @@
-import { getSave, getUI, updateSave, updateUI } from '../core/GameState';
+import { getSave, getUI, pushToast, updateSave, updateUI } from '../core/GameState';
 import { runtime, setEmote } from '../core/Runtime';
-import { INTERACTABLES, GATES, COLLECTIBLE_SPAWNS, HOME_CENTER } from '../../data/worldAreas';
+import { INTERACTABLES, GATES, COLLECTIBLE_SPAWNS } from '../../data/worldAreas';
 import { chapterAtLeast } from '../../data/chapters';
 import { isGateOpen } from './WorldManager';
 import { availableSpawns, collect, itemName } from '../inventory/MaterialManager';
@@ -18,10 +18,17 @@ import { addJournal } from '../story/JournalManager';
 import { requestSave } from '../core/autosave';
 import type { PointOfInterest } from '../creatures/CreatureBehavior';
 import { LANDMARK_POIS } from '../../data/landmarks';
+import { canDiscoverCozyEgg, markCozyEggDiscovered } from '../cozy/CozyDiscoveryManager';
+import { sanctuaryAnchor } from '../cozy/CozySimulation';
 
 type Candidate = { id: string; label: string; verb: string; x: number; z: number; dist: number; priority: number; run: () => void };
 
-const EGG_CHAPTER: Record<string, Parameters<typeof chapterAtLeast>[1]> = { hollow_egg: 'ch1', crystal_egg: 'ch3', first_egg: 'prologue', crafted: 'ch5' };
+const EGG_CHAPTER: Record<string, Parameters<typeof chapterAtLeast>[1]> = {
+  hollow_egg: 'ch1',
+  crystal_egg: 'ch3',
+  first_egg: 'prologue',
+  crafted: 'ch5',
+};
 
 function leaderAgent() {
   const s = getSave();
@@ -150,22 +157,25 @@ export function updateInteractions(dt: number): void {
   // Eggs
   for (const egg of Object.values(s.eggs)) {
     if (egg.state === 'hatched' || egg.state === 'hatching') continue;
-    if (!chapterAtLeast(ch, EGG_CHAPTER[egg.definitionId] ?? 'prologue')) continue;
+    if (s.mode !== 'cozy' && !chapterAtLeast(ch, EGG_CHAPTER[egg.definitionId] ?? 'prologue')) continue;
     const d = Math.hypot(egg.position[0] - leader.x, egg.position[1] - leader.z);
     if (egg.state === 'hidden') {
-      if (d < 3.4 && egg.definitionId !== 'first_egg') {
-        // The leader notices the egg on its own.
-        if (egg.definitionId !== 'hollow_egg' || s.story.completedObjectives.includes('c1_trail') || d < 2.2) {
-          discoverEgg(egg.id);
-          leader.lookAt = [egg.position[0], egg.position[1]];
-          leader.jump = 0.7;
-          leader.state = 'reacting';
-          leader.stateTime = 0;
-          setEmote(leader, 'exclaim', 2.4);
-          const c = s.creatures[s.leaderId!];
-          if (c) audio.chirp(PERSONALITIES[c.personality].voice, 'surprised');
-          companionsInvestigate(egg.position[0], egg.position[1]);
+      const canNotice = s.mode === 'cozy'
+        ? canDiscoverCozyEgg(s, egg) && d < 3.4
+        : d < 3.4 && egg.definitionId !== 'first_egg' && (egg.definitionId !== 'hollow_egg' || s.story.completedObjectives.includes('c1_trail') || d < 2.2);
+      if (canNotice) {
+        discoverEgg(egg.id);
+        if (s.mode === 'cozy') {
+          updateSave((dSave) => markCozyEggDiscovered(dSave, egg.definitionId));
         }
+        leader.lookAt = [egg.position[0], egg.position[1]];
+        leader.jump = 0.7;
+        leader.state = 'reacting';
+        leader.stateTime = 0;
+        setEmote(leader, 'exclaim', 2.4);
+        const c = s.creatures[s.leaderId!];
+        if (c) audio.chirp(PERSONALITIES[c.personality].voice, 'surprised');
+        companionsInvestigate(egg.position[0], egg.position[1]);
       }
       continue;
     }
@@ -173,13 +183,13 @@ export function updateInteractions(dt: number): void {
   }
 
   for (const it of INTERACTABLES) {
-    if (!chapterAtLeast(ch, it.activeFrom)) continue;
+    if (s.mode !== 'cozy' && !chapterAtLeast(ch, it.activeFrom)) continue;
     if (it.hideFlag && s.story.flags[it.hideFlag]) continue;
     add({ id: it.id, label: it.label, verb: it.verb, x: it.x, z: it.z, priority: 2, run: () => interactAuthored(it.id) }, it.radius);
   }
 
   for (const g of GATES) {
-    if (isGateOpen(g, ch)) continue;
+    if (isGateOpen(g, ch, s.mode)) continue;
     add({ id: `gate:${g.id}`, label: g.name, verb: 'Inspect', x: g.x, z: g.z, priority: 0, run: () => showDialog({ title: g.name, lines: [g.lockedText] }) }, g.radius + 1.6);
   }
 
@@ -199,6 +209,18 @@ export function updateInteractions(dt: number): void {
           for (const [id, a] of runtime.agents) if (id !== s.leaderId && Math.hypot(a.x - o.x, a.z - o.z) < 7) { a.state = 'playing'; a.focus = null; a.nextDecision = 4; }
           events.emit({ type: 'care', action: 'play' });
         } }, 1.6);
+      if (o.itemId === 'garden_pond')
+        add({ id: `hab:${o.uid}`, label: def.name, verb: 'Splash softly', x: o.x, z: o.z, priority: 1.1, run: () => {
+          audio.discovery();
+          reactNear(o.x, o.z, 6, 'sparkle');
+          updateSave((d) => {
+            if (s.leaderId && d.creatures[s.leaderId]) {
+              d.creatures[s.leaderId].needs.comfort = Math.min(100, d.creatures[s.leaderId].needs.comfort + 8);
+              d.creatures[s.leaderId].needs.happiness = Math.min(100, d.creatures[s.leaderId].needs.happiness + 6);
+            }
+          });
+          pushToast({ title: 'Cool water ripples', text: 'Your Oddlings love listening to the water.', tone: 'info', icon: 'sparkles' }, 2000);
+        } }, 1.9);
     }
   }
 
@@ -259,7 +281,11 @@ export function buildPois(): PointOfInterest[] {
   const s = getSave();
   const pois: PointOfInterest[] = [];
   for (const sp of availableSpawns(s)) pois.push({ id: sp.id, x: sp.x, z: sp.z, kind: 'collectible' });
-  for (const it of INTERACTABLES) if (chapterAtLeast(s.story.chapterId, it.activeFrom) && !(it.hideFlag && s.story.flags[it.hideFlag])) pois.push({ id: it.id, x: it.x, z: it.z, kind: 'interactable' });
+  for (const it of INTERACTABLES) {
+    if ((s.mode === 'cozy' || chapterAtLeast(s.story.chapterId, it.activeFrom)) && !(it.hideFlag && s.story.flags[it.hideFlag])) {
+      pois.push({ id: it.id, x: it.x, z: it.z, kind: 'interactable' });
+    }
+  }
   for (const e of Object.values(s.eggs)) if (e.state === 'discovered') pois.push({ id: e.id, x: e.position[0], z: e.position[1], kind: 'egg' });
   for (const o of s.habitat.objects) pois.push({ id: o.uid, x: o.x, z: o.z, kind: 'habitat', fn: HABITAT_ITEMS[o.itemId].fn, food: o.food });
   for (const l of LANDMARK_POIS) pois.push({ id: l.id, x: l.x, z: l.z, kind: 'landmark' });
@@ -267,5 +293,6 @@ export function buildPois(): PointOfInterest[] {
 }
 
 export function homeDistance(x: number, z: number): number {
-  return Math.hypot(x - HOME_CENTER[0], z - HOME_CENTER[1]);
+  const anchor = sanctuaryAnchor(getSave());
+  return Math.hypot(x - anchor.center[0], z - anchor.center[1]);
 }

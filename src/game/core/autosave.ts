@@ -1,6 +1,7 @@
 import { getSave, getUI } from './GameState';
 import { saveService } from '../../services/saveService';
 import { runtime } from './Runtime';
+import { computeHabitatHappiness } from '../cozy/CozySimulation';
 
 let timer: number | null = null;
 let lastSavedAt = 0;
@@ -17,6 +18,10 @@ function snapshotRuntime(): void {
   if (leader) {
     save.world.player = [leader.x, leader.z];
     save.world.heading = leader.heading;
+  }
+  if (save.mode === 'cozy' && save.sanctuary) {
+    save.sanctuary.lastSimulatedAt = Date.now();
+    save.sanctuary.habitatHappiness = computeHabitatHappiness(save.habitat.objects, save.sanctuary.environment);
   }
 }
 

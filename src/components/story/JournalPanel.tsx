@@ -14,27 +14,38 @@ type EventFilter = 'all' | JournalEntry['kind'];
 
 export function JournalPanel() {
   const nav = useNavigate();
-  const [tab, setTab] = useState<Tab>('story');
+  const mode = useGame((s) => s.save.mode ?? 'story');
+  const sanctuaryName = useGame((s) => s.save.sanctuary?.name);
+  const [tab, setTab] = useState<Tab>(mode === 'cozy' ? 'events' : 'story');
   const [filter, setFilter] = useState<EventFilter>('all');
   const story = useGame((s) => s.save.story);
   const journal = useGame((s) => s.save.journal);
   const inv = useGame((s) => s.save.inventory);
-  const labUnlocked = useGame((s) => !!s.save.story.flags.lab_unlocked);
+  const labUnlocked = useGame((s) => s.save.mode === 'cozy' || !!s.save.story.flags.lab_unlocked);
   const cur = chapterIndex(story.chapterId);
   const entries = [...journal].reverse().filter((j) => filter === 'all' || j.kind === filter || (filter === 'hatch' && j.kind === 'family'));
   const discoveredMaterials = new Set(journal.filter((j) => j.kind === 'collect').map((j) => j.title.replace('Discovered ', '')));
-  return (
-    <Panel title="Journal" subtitle="Your story so far" icon={<BookOpen size={22} />} onClose={() => nav('/play')} wide>
-      <Segmented<Tab>
-        value={tab}
-        onChange={setTab}
-        options={[
+  const tabs: { value: Tab; label: string; count?: number }[] =
+    mode === 'cozy'
+      ? [
+          { value: 'events', label: 'Moments', count: journal.length },
+          { value: 'materials', label: 'Materials' },
+        ]
+      : [
           { value: 'story', label: 'Chapters' },
           { value: 'events', label: 'Moments', count: journal.length },
           { value: 'materials', label: 'Materials' },
-        ]}
-      />
-      {tab === 'story' && (
+        ];
+  return (
+    <Panel
+      title={mode === 'cozy' ? 'Sanctuary Journal' : 'Journal'}
+      subtitle={mode === 'cozy' ? `${sanctuaryName ?? 'Cozy Sanctuary'} · Memories & materials` : 'Your story so far'}
+      icon={<BookOpen size={22} />}
+      onClose={() => nav('/play')}
+      wide
+    >
+      <Segmented<Tab> value={tab} onChange={setTab} options={tabs} />
+      {tab === 'story' && mode !== 'cozy' && (
         <ol className="chapters">
           {CHAPTERS.map((ch) => {
             const i = chapterIndex(ch.id);

@@ -9,9 +9,11 @@ import { Crystal, Mushroom, Nest, Reeds, Rock, RootTree } from '../models/props'
 import { createRng } from '../../utils/random';
 import { softDotTexture } from '../materials/textures';
 import { KitProp, preloadKit } from '../models/kitProps';
+import { ForestProp, preloadForest } from '../models/forestProps';
 import { BRIDGES } from '../../data/worldAreas';
 
 preloadKit(['statue_obelisk', 'statue_column', 'statue_columnDamaged', 'statue_ring', 'bridge_woodRound', 'path_stoneCircle', 'stump_old', 'stump_roundDetailed', 'log_large', 'hanging_moss', 'rock_tallB', 'rock_tallE', 'mushroom_redGroup', 'lily_large']);
+preloadForest();
 
 const at = (x: number, z: number, dy = 0): [number, number, number] => [x, heightAt(x, z) + dy, z];
 
@@ -48,6 +50,11 @@ function FirstNestArea() {
       <KitProp name="stump_old" position={at(-2.4, 2.6, -0.02)} scale={1.7} rotation={0.6} />
       <KitProp name="log_large" position={at(4.2, -2.8, -0.05)} scale={1.5} rotation={-0.4} />
       <KitProp name="mushroom_redGroup" position={at(-1.8, -2.2)} scale={1.3} rotation={1.2} tint="#F2CDBA" />
+      <ForestProp name="elder-canopy-tree" position={at(6.6, -5.2, -0.08)} scale={1.05} rotation={0.8} tint="#A9D08A" />
+      <ForestProp name="mossy-stump" position={at(-3.8, -1.6, -0.02)} scale={0.95} rotation={-0.6} />
+      <ForestProp name="emerald-fern-cluster" position={at(-2.8, 1.4, -0.02)} scale={1.2} rotation={0.5} />
+      <ForestProp name="woodland-shrub" position={at(3.7, 5.1, -0.03)} scale={1.15} rotation={1.1} />
+      <ForestProp name="mossy-stepping-stone" position={at(-3.9, 5.9, -0.01)} scale={1.1} rotation={0.2} castShadow={false} />
     </group>
   );
 }
@@ -73,6 +80,11 @@ function MeadowDetails() {
       <KitProp name="lily_large" position={[-10.4, -0.29, 14.2]} scale={1.6} rotation={0.4} castShadow={false} />
       <KitProp name="lily_large" position={[-7.6, -0.29, 11.6]} scale={1.3} rotation={2.1} castShadow={false} />
       <KitProp name="log_large" position={at(13.2, 13.8, -0.05)} scale={1.4} rotation={1.1} />
+      <ForestProp name="young-canopy-tree" position={at(13.2, 20.4, -0.08)} scale={1.1} rotation={-0.7} tint="#A9D08A" />
+      <ForestProp name="moss-crowned-boulder" position={at(15.6, 10.6, -0.05)} scale={1.0} rotation={0.4} />
+      <ForestProp name="fallen-log" position={at(-14.6, 17.6, -0.04)} scale={0.95} rotation={0.9} />
+      <ForestProp name="verdant-grass-crown" position={at(6.1, 8.9, -0.01)} scale={1.25} rotation={0.3} castShadow={false} />
+      <ForestProp name="verdant-grass-crown" position={at(8.6, 13.2, -0.01)} scale={1.1} rotation={2.1} castShadow={false} />
     </group>
   );
 }
@@ -133,6 +145,8 @@ function HollowRoots() {
       <Mushroom position={at(10.5, 41.5)} scale={0.35} cap="#C9B6F2" />
       <Mushroom position={at(17.8, 36.2)} scale={0.28} cap="#F2CDBA" />
       <Rock position={at(9.4, 37.4, 0.05)} scale={[0.5, 0.3, 0.4]} />
+      <ForestProp name="mossy-stone-cluster" position={at(18.5, 34.4, -0.03)} scale={1.1} rotation={1.3} />
+      <ForestProp name="emerald-fern-cluster" position={at(13.9, 43.3, -0.02)} scale={1.25} rotation={2.4} />
     </group>
   );
 }
@@ -147,6 +161,8 @@ function HomeClearing() {
       <Rock position={at(-11.4, 30.2, 0.05)} scale={[0.6, 0.4, 0.5]} />
       <KitProp name="path_stoneCircle" position={at(-6.4, 36.9, 0)} scale={1.7} castShadow={false} />
       <KitProp name="stump_old" position={at(-10.8, 35.8, -0.02)} scale={1.5} rotation={2.2} />
+      <ForestProp name="young-canopy-tree" position={at(-14.6, 30.2, -0.08)} scale={1.0} rotation={0.4} tint="#B8DEC7" />
+      <ForestProp name="mossy-stepping-stone" position={at(-5.1, 31.8, -0.01)} scale={1.1} rotation={-0.5} castShadow={false} />
     </group>
   );
 }
@@ -180,6 +196,8 @@ function MushroomGrove() {
       )}
       <KitProp name="mushroom_redGroup" position={at(-25, 34.5)} scale={2} tint="#C9B6F2" />
       <KitProp name="mushroom_redGroup" position={at(-31, 41.5)} scale={1.6} rotation={2} tint="#9DB8E8" />
+      <ForestProp name="scarlet-toadstools" position={at(-23.2, 36.2, -0.01)} scale={1.45} rotation={0.5} tint="#E9A9A2" />
+      <ForestProp name="amethyst-toadstool" position={at(-29.2, 39.4, -0.01)} scale={1.55} rotation={-0.8} />
       {/* Cloudtop knoll marker */}
       <Rock position={at(-38.6, 40.6, 0.1)} scale={[0.5, 0.35, 0.4]} color="#D6D9DF" />
     </group>
@@ -241,8 +259,8 @@ function ForgottenNest() {
       })}
       <Nest position={at(-22, 62.6, -0.05)} radius={1.7} seed={13} moss="#8E9C7E" />
       <mesh ref={heart} position={at(-22, 62.3, 0.75)} castShadow>
-        <icosahedronGeometry args={[0.55, 1]} />
-        <meshStandardMaterial color="#F2CDBA" roughness={0.4} emissive="#FFB27A" emissiveIntensity={0.3} flatShading />
+        <icosahedronGeometry args={[0.55, 2]} />
+        <meshStandardMaterial color="#F2CDBA" roughness={0.35} emissive="#FFB27A" emissiveIntensity={0.3} />
       </mesh>
       {/* clues */}
       <group position={at(-26.4, 60.6, 0.04)}>
@@ -284,7 +302,8 @@ function ForgottenNest() {
 
 function Gate({ gate }: { gate: GateDef }) {
   const chapter = useGame((s) => s.save.story.chapterId);
-  const open = isGateOpen(gate, chapter);
+  const mode = useGame((s) => s.save.mode);
+  const open = isGateOpen(gate, chapter, mode);
   const ref = useRef<THREE.Group>(null);
   const parts = useMemo(() => {
     const rng = createRng(gate.id.length * 97 + Math.round(gate.x));

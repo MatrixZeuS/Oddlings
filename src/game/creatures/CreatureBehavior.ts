@@ -5,7 +5,7 @@ import { PERSONALITIES } from '../../data/personalities';
 import { BODY_TYPES } from '../../data/creatureTypes';
 import { heightAt, isWalkable, resolveMove } from '../world/WorldManager';
 import { growthScale } from '../genetics/GeneticTraits';
-import { HOME_CENTER, HOME_RADIUS } from '../../data/worldAreas';
+import { sanctuaryAnchor } from '../cozy/CozySimulation';
 import { weightedPick } from '../../utils/random';
 import { audio } from '../../services/audioService';
 import { getRelationship } from './CreatureRelationships';
@@ -59,7 +59,7 @@ function steerTo(a: Agent, c: Creature, tx: number, tz: number, speed: number, d
   a.heading = angleLerp(a.heading, desired, Math.min(1, dt * 7));
   const sp = Math.min(speed, dist * 3);
   const r = BODY_TYPES[c.genome.body].radius * growthScale(c.growth);
-  const [nx, nz, blocked] = resolveMove(a.x, a.z, Math.sin(a.heading) * sp * dt, Math.cos(a.heading) * sp * dt, r, ctx.chapter);
+  const [nx, nz, blocked] = resolveMove(a.x, a.z, Math.sin(a.heading) * sp * dt, Math.cos(a.heading) * sp * dt, r, ctx.chapter, [], ctx.save.mode);
   const moved = Math.hypot(nx - a.x, nz - a.z);
   a.x = nx;
   a.z = nz;
@@ -70,13 +70,13 @@ function steerTo(a: Agent, c: Creature, tx: number, tz: number, speed: number, d
   return false;
 }
 
-function randomPointNear(cx: number, cz: number, radius: number, r: number, chapter: ChapterId): [number, number] | null {
+function randomPointNear(cx: number, cz: number, radius: number, r: number, ctx: BehaviorContext): [number, number] | null {
   for (let i = 0; i < 12; i++) {
     const ang = Math.random() * TAU;
     const rad = radius * Math.sqrt(Math.random());
     const x = cx + Math.cos(ang) * rad;
     const z = cz + Math.sin(ang) * rad;
-    if (isWalkable(x, z, r, chapter)) return [x, z];
+    if (isWalkable(x, z, r, ctx.chapter, [], ctx.save.mode)) return [x, z];
   }
   return null;
 }
@@ -96,7 +96,7 @@ export function updateLeader(a: Agent, c: Creature, dt: number, ctx: BehaviorCon
     a.heading = angleLerp(a.heading, desired, Math.min(1, dt * 10));
     const r = BODY_TYPES[c.genome.body].radius * growthScale(c.growth);
     const step = speed * m * dt;
-    const [nx, nz] = resolveMove(a.x, a.z, Math.sin(desired) * step, Math.cos(desired) * step, r, ctx.chapter);
+    const [nx, nz] = resolveMove(a.x, a.z, Math.sin(desired) * step, Math.cos(desired) * step, r, ctx.chapter, [], ctx.save.mode);
     const moved = Math.hypot(nx - a.x, nz - a.z);
     a.x = nx;
     a.z = nz;
@@ -159,9 +159,20 @@ type Intent = 'explore' | 'investigate' | 'play' | 'socialize' | 'rest' | 'idle'
 export function updateCompanion(a: Agent, c: Creature, dt: number, ctx: BehaviorContext, others: Agent[]): void {
   const p = PERSONALITIES[c.personality];
   const leader = ctx.leader;
-  const atHome = !!c.staysHome && ctx.save.habitat.established;
-  const anchor: [number, number] = atHome ? HOME_CENTER : leader ? [leader.x, leader.z] : [a.x, a.z];
-  const roam = atHome ? HOME_RADIUS - 1 : p.roamRadius;
+  const followTarget =
+    c.followTargetId === 'leader'
+      ? leader
+      : c.followTargetId
+        ? runtime.agents.get(c.followTargetId) ?? leader
+        : leader;
+  const home = sanctuaryAnchor(ctx.save);
+  const atHome = !c.followTargetId && !!c.staysHome && ctx.save.habitat.established;
+  const anchor: [number, number] = atHome
+    ? home.center
+    : followTarget
+      ? [followTarget.x, followTarget.z]
+      : [a.x, a.z];
+  const roam = atHome ? home.radius - 1 : c.followTargetId ? Math.max(2.2, p.followDistance + 0.8) : p.roamRadius;
   const speed = baseSpeed(c);
   const r = BODY_TYPES[c.genome.body].radius * growthScale(c.growth);
   a.stateTime += dt;
@@ -169,32 +180,32 @@ export function updateCompanion(a: Agent, c: Creature, dt: number, ctx: Behavior
 
   const distAnchor = Math.hypot(a.x - anchor[0], a.z - anchor[1]);
 
-  // Strong rule: never fall too far behind the leader.
+  // Strong rule: never fall too far behind the leader/followTarget.
   const purposeful = !!a.focus && (a.focus.startsWith('eat:') || a.focus.startsWith('rest:')) && (a.state === 'walking' || a.state === 'eating' || a.state === 'resting');
-  if (!atHome && leader && distAnchor > roam + (purposeful ? 14 : 3.5) && a.state !== 'following') {
+  if (!atHome && followTarget && distAnchor > roam + (purposeful ? 14 : c.followTargetId ? 1.5 : 3.5) && a.state !== 'following' && a.state !== 'celebrating') {
     if (a.state === 'sleeping') setEmote(a, 'exclaim', 1.2);
     a.state = 'following';
     a.stateTime = 0;
     a.focus = null;
   }
-  if (atHome && distAnchor > HOME_RADIUS + 2 && a.state !== 'walking') {
+  if (atHome && distAnchor > home.radius + 2 && a.state !== 'walking' && a.state !== 'celebrating') {
     a.state = 'walking';
-    a.target = [HOME_CENTER[0], HOME_CENTER[1]];
+    a.target = [home.center[0], home.center[1]];
     a.focus = null;
   }
 
   switch (a.state) {
     case 'following': {
-      if (!leader) break;
+      if (!followTarget) break;
       const side = Math.sin(a.wobble) > 0 ? 1 : -1;
-      const behind = leader.heading + Math.PI + side * 0.6;
+      const behind = followTarget.heading + Math.PI + side * 0.6;
       const fd = p.followDistance + (Math.sin(runtime.time * 0.3 + a.wobble) * 0.4);
-      const tx = leader.x + Math.sin(behind) * fd;
-      const tz = leader.z + Math.cos(behind) * fd;
-      const dl = Math.hypot(a.x - leader.x, a.z - leader.z);
+      const tx = followTarget.x + Math.sin(behind) * fd;
+      const tz = followTarget.z + Math.cos(behind) * fd;
+      const dl = Math.hypot(a.x - followTarget.x, a.z - followTarget.z);
       const sp = speed * (dl > 6 ? 1.6 : dl > 3.5 ? 1.2 : 0.95);
       const arrived = steerTo(a, c, tx, tz, sp, dt, ctx);
-      if ((arrived || dl < fd + 0.4) && !leader.moving) {
+      if ((arrived || dl < fd + 0.4) && !followTarget.moving) {
         a.state = 'idle';
         a.stateTime = 0;
         a.nextDecision = 0.8 + Math.random() * 2;
@@ -202,7 +213,7 @@ export function updateCompanion(a: Agent, c: Creature, dt: number, ctx: Behavior
       }
       // stuck far away: quietly catch up
       if (a.stuckTime > 2.5 && dl > 9) {
-        const spot = randomPointNear(leader.x, leader.z, 2.5, r, ctx.chapter);
+        const spot = randomPointNear(followTarget.x, followTarget.z, 2.5, r, ctx);
         if (spot) {
           a.x = spot[0];
           a.z = spot[1];
@@ -284,12 +295,22 @@ export function updateCompanion(a: Agent, c: Creature, dt: number, ctx: Behavior
       const ang = runtime.time * 1.8 + a.wobble;
       const tx = cx + Math.cos(ang) * 1.3;
       const tz = cz + Math.sin(ang) * 1.3;
-      if (isWalkable(tx, tz, r, ctx.chapter)) steerTo(a, c, tx, tz, speed * 1.2, dt, ctx);
+      if (isWalkable(tx, tz, r, ctx.chapter, [], ctx.save.mode)) steerTo(a, c, tx, tz, speed * 1.2, dt, ctx);
       if (Math.sin(runtime.time * 6 + a.wobble) > 0.97 && a.jump <= 0) a.jump = 0.5;
       if (a.nextDecision <= 0) {
         a.state = 'idle';
         a.focus = null;
         a.nextDecision = 1.5;
+      }
+      break;
+    }
+    case 'celebrating': {
+      a.moving = false;
+      if (Math.sin(runtime.time * 9 + a.wobble) > 0.72 && a.jump <= 0) a.jump = 0.55;
+      if (a.nextDecision <= 0) {
+        a.state = 'idle';
+        a.focus = null;
+        a.nextDecision = 1;
       }
       break;
     }
@@ -351,7 +372,7 @@ export function updateCompanion(a: Agent, c: Creature, dt: number, ctx: Behavior
       const push = ((min - d) / d) * 0.5 * Math.min(1, dt * 8);
       const nx = a.x + dx * push;
       const nz = a.z + dz * push;
-      if (isWalkable(nx, nz, r, ctx.chapter)) {
+      if (isWalkable(nx, nz, r, ctx.chapter, [], ctx.save.mode)) {
         a.x = nx;
         a.z = nz;
       }
@@ -405,7 +426,7 @@ function decide(a: Agent, c: Creature, ctx: BehaviorContext, others: Agent[], an
         cx += Math.sin(ctx.leader.heading) * 2.5;
         cz += Math.cos(ctx.leader.heading) * 2.5;
       }
-      const pt = randomPointNear(cx, cz, roam, r, ctx.chapter);
+      const pt = randomPointNear(cx, cz, roam, r, ctx);
       if (pt) {
         a.state = 'exploring';
         a.target = pt;

@@ -35,6 +35,7 @@ export function validateSave(data: unknown): ValidationResult {
   if (!isObj(data)) return { ok: false, errors: ['Save data is not an object.'] };
   const s = data as unknown as SaveData;
   if (typeof s.version !== 'number') errors.push('Missing save version.');
+  if (s.mode !== undefined && s.mode !== 'story' && s.mode !== 'cozy') errors.push('Invalid game mode.');
   if (!isObj(s.story) || !CHAPTER_ORDER.includes(s.story.chapterId)) errors.push('Invalid story state.');
   if (!isObj(s.creatures)) errors.push('Invalid creature list.');
   else {
@@ -52,5 +53,10 @@ export function validateSave(data: unknown): ValidationResult {
   if (!isObj(s.habitat) || !Array.isArray(s.habitat.objects)) errors.push('Invalid habitat.');
   if (!isObj(s.world)) errors.push('Invalid world state.');
   if (!Array.isArray(s.journal)) errors.push('Invalid journal.');
+  if (s.sanctuary !== undefined) {
+    if (!isObj(s.sanctuary) || typeof s.sanctuary.id !== 'string' || typeof s.sanctuary.name !== 'string') {
+      errors.push('Invalid cozy sanctuary metadata.');
+    }
+  }
   return { ok: errors.length === 0, errors };
 }

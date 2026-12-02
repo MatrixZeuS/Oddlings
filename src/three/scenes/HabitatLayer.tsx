@@ -1,14 +1,17 @@
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useGame, getUI } from '../../game/core/GameState';
+import { useGame, getSave, getUI } from '../../game/core/GameState';
 import { heightAt } from '../../game/world/WorldManager';
 import type { HabitatItemId, HabitatObject } from '../../types/habitat';
 import { Mushroom, Nest } from '../models/props';
+import { ForestProp } from '../models/forestProps';
+import { KitProp } from '../models/kitProps';
 import { runtime } from '../../game/core/Runtime';
 import { placementIssue } from '../../game/habitat/HabitatManager';
-import { HOME_CENTER, HOME_RADIUS } from '../../data/worldAreas';
-import { placementRotation } from '../../game/habitat/HabitatBuilder';
+import { placementRotation, placementScale } from '../../game/habitat/HabitatBuilder';
+import { sanctuaryAnchor } from '../../game/cozy/CozySimulation';
+import { HABITAT_ITEMS } from '../../data/habitatItems';
 
 export function HabitatLayer() {
   const objects = useGame((s) => s.save.habitat.objects);
@@ -23,8 +26,9 @@ export function HabitatLayer() {
 
 function HabitatThing({ obj }: { obj: HabitatObject }) {
   const y = heightAt(obj.x, obj.z);
+  const scale = obj.scale ?? 1;
   return (
-    <group position={[obj.x, y, obj.z]} rotation-y={obj.rotation}>
+    <group position={[obj.x, y, obj.z]} rotation-y={obj.rotation} scale={scale}>
       <HabitatModel itemId={obj.itemId} food={obj.food} />
     </group>
   );
@@ -36,8 +40,10 @@ export function HabitatModel({ itemId, food = 0 }: { itemId: HabitatItemId; food
     return new THREE.LatheGeometry(pts, 28);
   }, []);
   const lantern = useRef<THREE.Mesh>(null);
+  const waterRef = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     if (lantern.current) (lantern.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.2 + Math.sin(clock.elapsedTime * 2.2) * 0.25;
+    if (waterRef.current) (waterRef.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.14 + Math.sin(clock.elapsedTime * 1.4) * 0.05;
   });
   switch (itemId) {
     case 'moss_bed':
@@ -140,19 +146,76 @@ export function HabitatModel({ itemId, food = 0 }: { itemId: HabitatItemId; food
           <Nest position={[0, 0, 0]} radius={0.7} seed={17} moss="#F2CDBA" glow="#FFB2C0" />
         </group>
       );
+    case 'stepping_stones':
+      return <ForestProp name="mossy-stepping-stone" position={[0, 0, 0]} scale={0.72} />;
+    case 'stone_ring_path':
+      return (
+        <Suspense fallback={null}>
+          <KitProp name="path_stoneCircle" position={[0, 0.02, 0]} scale={0.85} />
+        </Suspense>
+      );
+    case 'mossy_boulder':
+      return <ForestProp name="moss-crowned-boulder" position={[0, 0, 0]} scale={0.7} />;
+    case 'fern_cluster':
+      return <ForestProp name="emerald-fern-cluster" position={[0, 0, 0]} scale={0.85} />;
+    case 'canopy_sapling':
+      return <ForestProp name="young-canopy-tree" position={[0, 0, 0]} scale={0.62} />;
+    case 'toadstool_patch':
+      return <ForestProp name="amethyst-toadstool" position={[0, 0, 0]} scale={0.85} />;
+    case 'garden_pond':
+      return (
+        <group>
+          <mesh position={[0, 0.04, 0]} rotation-x={Math.PI / 2} receiveShadow>
+            <torusGeometry args={[1.05, 0.14, 10, 28]} />
+            <meshStandardMaterial color="#B9B7AE" roughness={0.92} />
+          </mesh>
+          <mesh ref={waterRef} position={[0, 0.03, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+            <circleGeometry args={[1.0, 28]} />
+            <meshStandardMaterial color="#8AD2DE" emissive="#4DAAC0" emissiveIntensity={0.14} roughness={0.15} metalness={0.1} transparent opacity={0.88} />
+          </mesh>
+          {[[0.32, 0.18, 0.22], [-0.36, -0.22, 0.16]].map(([lx, lz, lr], i) => (
+            <group key={i} position={[lx, 0.05, lz]}>
+              <mesh rotation-x={-Math.PI / 2}>
+                <circleGeometry args={[lr, 14]} />
+                <meshStandardMaterial color="#7FAE70" roughness={0.75} />
+              </mesh>
+              {i === 0 && (
+                <mesh position={[0, 0.04, 0]} scale={[0.07, 0.04, 0.07]}>
+                  <sphereGeometry args={[1, 10, 8]} />
+                  <meshStandardMaterial color="#F4B6C6" roughness={0.5} />
+                </mesh>
+              )}
+            </group>
+          ))}
+        </group>
+      );
+    case 'wooden_bridge':
+      return (
+        <Suspense fallback={null}>
+          <KitProp name="bridge_woodRound" position={[0, 0, 0]} scale={0.78} />
+        </Suspense>
+      );
+    case 'fallen_log_bench':
+      return <ForestProp name="fallen-log" position={[0, 0, 0]} scale={0.72} />;
+    case 'stump_seat':
+      return <ForestProp name="mossy-stump" position={[0, 0, 0]} scale={0.78} />;
   }
 }
 
 function PlacementGhost({ itemId, moveUid }: { itemId: HabitatItemId; moveUid?: string }) {
   const ref = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
+  const save = getSave();
+  const anchor = sanctuaryAnchor(save);
+  const radius = HABITAT_ITEMS[itemId].radius;
   useFrame(() => {
     const g = ref.current;
     if (!g || getUI().mode !== 'placing') return;
-    const p = runtime.placementPoint ?? HOME_CENTER;
+    const p = runtime.placementPoint ?? anchor.center;
     g.position.set(p[0], heightAt(p[0], p[1]) + 0.02, p[1]);
     g.rotation.y = placementRotation.value;
-    const ok = !placementIssue(itemId, p[0], p[1], moveUid);
+    g.scale.setScalar(placementScale.value);
+    const ok = !placementIssue(itemId, p[0], p[1], moveUid, placementScale.value);
     if (ring.current) (ring.current.material as THREE.MeshBasicMaterial).color.set(ok ? '#B8DEC7' : '#E9A9A2');
   });
   return (
@@ -160,12 +223,12 @@ function PlacementGhost({ itemId, moveUid }: { itemId: HabitatItemId; moveUid?: 
       <group ref={ref}>
         <HabitatModel itemId={itemId} />
         <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.03, 0]}>
-          <ringGeometry args={[0.7, 0.85, 32]} />
+          <ringGeometry args={[Math.max(0.5, radius * 0.9), Math.max(0.65, radius * 1.1), 32]} />
           <meshBasicMaterial color="#B8DEC7" transparent opacity={0.8} depthWrite={false} />
         </mesh>
       </group>
-      <mesh rotation-x={-Math.PI / 2} position={[HOME_CENTER[0], heightAt(HOME_CENTER[0], HOME_CENTER[1]) + 0.06, HOME_CENTER[1]]}>
-        <ringGeometry args={[HOME_RADIUS - 0.08, HOME_RADIUS, 64]} />
+      <mesh rotation-x={-Math.PI / 2} position={[anchor.center[0], heightAt(anchor.center[0], anchor.center[1]) + 0.06, anchor.center[1]]}>
+        <ringGeometry args={[anchor.radius - 0.08, anchor.radius, 64]} />
         <meshBasicMaterial color="#FFFFFF" transparent opacity={0.5} depthWrite={false} />
       </mesh>
     </>

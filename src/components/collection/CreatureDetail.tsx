@@ -7,10 +7,11 @@ import { CreatureAvatar } from '../creatures/CreatureAvatar';
 import { PERSONALITIES } from '../../data/personalities';
 import { describeGenome, growthStage, GROWTH_THRESHOLDS, sourceLabel, specialInfo, STAGE_LABEL } from '../../game/genetics/GeneticTraits';
 import { relationshipLevel } from '../../game/creatures/CreatureRelationships';
-import { renameCreature, setLeader, toggleFavourite, toggleStayHome } from '../../game/creatures/CreatureManager';
+import { renameCreature, setFollowTarget, setLeader, toggleFavourite, toggleStayHome } from '../../game/creatures/CreatureManager';
+import { focusCreature } from '../../game/core/GameManager';
 import { pairKey } from '../../utils/ids';
 import { AREAS } from '../../data/worldAreas';
-import { Star, Crown, Home, Pencil, ArrowLeft, GitBranch } from 'lucide-react';
+import { Star, Crown, Home, Pencil, ArrowLeft, GitBranch, Eye, Footprints } from 'lucide-react';
 import { isNameTaken } from '../../game/eggs/EggManager';
 import type { GeneKey } from '../../types/genetics';
 
@@ -23,6 +24,7 @@ export function CreatureDetail() {
   const all = useGame((s) => s.save.creatures);
   const rels = useGame((s) => s.save.relationships);
   const leaderId = useGame((s) => s.save.leaderId);
+  const mode = useGame((s) => s.save.mode ?? 'story');
   const homeEstablished = useGame((s) => s.save.habitat.established);
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState('');
@@ -65,9 +67,19 @@ export function CreatureDetail() {
             <Button variant="soft" size="sm" icon={<Crown size={16} />} disabled={leaderId === c.id} onClick={() => { setLeader(c.id); nav('/play'); }}>
               {leaderId === c.id ? 'Exploring' : 'Explore as'}
             </Button>
+            {mode === 'cozy' && (
+              <Button variant="soft" size="sm" icon={<Eye size={16} />} onClick={() => { focusCreature(c.id); nav('/play'); }}>
+                Focus
+              </Button>
+            )}
             {homeEstablished && leaderId !== c.id && (
               <Button variant={c.staysHome ? 'primary' : 'soft'} size="sm" icon={<Home size={16} />} onClick={() => toggleStayHome(c.id)}>
                 {c.staysHome ? 'Stays home' : 'Follows you'}
+              </Button>
+            )}
+            {mode === 'cozy' && leaderId !== c.id && (
+              <Button variant={c.followTargetId ? 'primary' : 'soft'} size="sm" icon={<Footprints size={16} />} onClick={() => setFollowTarget(c.id, c.followTargetId ? null : 'leader')}>
+                {c.followTargetId ? 'Following' : 'Follow along'}
               </Button>
             )}
             <Button variant="ghost" size="sm" icon={<Pencil size={16} />} onClick={() => { setRenaming((r) => !r); setName(c.name); }}>

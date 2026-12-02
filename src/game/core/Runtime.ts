@@ -46,6 +46,8 @@ export interface CameraState {
   yaw: number;
   pitch: number;
   distance: number;
+  panX: number;
+  panZ: number;
   /** pointer is currently dragging the camera */
   dragging: boolean;
 }
@@ -53,7 +55,7 @@ export interface CameraState {
 export const runtime = {
   agents: new Map<string, Agent>(),
   input: { keyX: 0, keyZ: 0, joyX: 0, joyZ: 0, run: false, clickTarget: null } as InputState,
-  camera: { yaw: Math.PI, pitch: 0.42, distance: 6.5, dragging: false } as CameraState,
+  camera: { yaw: Math.PI, pitch: 0.42, distance: 6.5, panX: 0, panZ: 0, dragging: false } as CameraState,
   time: 0,
   /** true while the tab is hidden; simulation slows down */
   paused: false,
@@ -71,6 +73,8 @@ export const runtime = {
   hatchYaw: 0,
   /** current guide sparkle target */
   guide: null as [number, number] | null,
+  /** registered by CameraRig for crisp WebGL PNG photo capture */
+  photoCapture: null as ((opts?: { frame?: string; caption?: string; title?: string }) => Promise<Blob | null>) | null,
 };
 
 export function makeAgent(id: string, x: number, z: number): Agent {

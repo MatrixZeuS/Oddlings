@@ -1,0 +1,1385 @@
+# PROJECT ODDLINGS
+## A Story-Driven 3D Creature Adventure & Cozy Life Simulation
+
+Act as a senior 3D game developer, gameplay engineer, technical artist, character designer, narrative designer and software architect.
+
+Build a complete, polished, playable browser-based 3D game called **ODDLINGS**.
+
+Tagline:
+
+**A tiny beginning. An extraordinary world.**
+
+I am providing:
+1. Character concept sheets showing the original Oddlings.
+2. The Whispering Meadow environment concept.
+3. Additional world and creature illustrations.
+4. Google Stitch UI screenshots.
+5. Downloaded free 3D environment models, textures and props.
+
+You MUST inspect these supplied references and assets before implementation.
+
+Use the character illustrations as the source of truth for creature appearance. Use the environment images as the source of truth for the world art direction. Use the supplied 3D models and textures wherever suitable.
+
+Do not replace the supplied creative direction with generic game assets.
+
+This is a story-driven creature adventure with a second, open-ended pet simulation mode.
+
+It is NOT a generic creature sandbox.
+
+The game should feel like a complete indie game with an engaging story, beautiful 3D characters, expressive animations, memorable egg-hatching cinematics, meaningful exploration, creature relationships and custom offspring creation.
+
+---
+
+# 1. PRODUCT VISION — TWO GAME MODES
+
+Oddlings offers two distinct ways to play.
+
+## MODE A — STORY ADVENTURE
+
+A continuous narrative-driven adventure.
+
+The player begins with one mysterious egg.
+
+The egg cracks open, revealing the first Oddling.
+
+The player names the creature and begins exploring the Whispering Meadow.
+
+During the adventure, the first Oddling discovers another egg, which hatches into a companion.
+
+The two creatures explore the world together.
+
+As the player progresses, they discover new creatures, locations, eggs, materials and the forgotten origins of their species.
+
+Eventually, the player learns to combine the genetics of two parent Oddlings with wild materials to create unique offspring.
+
+Story progression is guided by authored encounters, chapters and objectives.
+
+Important creature discoveries must not spawn randomly.
+
+## MODE B — COZY LIFE
+
+An independent, open-ended pet simulation.
+
+Players create a peaceful sanctuary and raise their favourite Oddlings.
+
+They can:
+- Care for creatures.
+- Feed and play with them.
+- Decorate their habitat.
+- Watch creature friendships develop.
+- Discover additional eggs.
+- Hatch new creatures.
+- Collect resources.
+- Breed compatible Oddlings.
+- Influence offspring genetics with materials.
+- Build multiple habitats.
+
+There must be no mandatory story chapters in Cozy Life.
+
+Players should be free to enjoy the simulation at their own pace.
+
+## Shared systems
+
+Both modes should reuse:
+- Creature models.
+- Creature animation.
+- Egg-hatching system.
+- Genetics engine.
+- Inheritance rules.
+- Creature-care systems.
+- Materials and inventory.
+- Habitat assets.
+- Audio and visual effects.
+
+However, the two modes must have separate save slots and progression.
+
+Progress in one mode must not accidentally modify or overwrite the other.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Use:
+
+Frontend:
+- React.
+- TypeScript.
+- Vite.
+- React Router.
+- Lucide React.
+
+3D:
+- Three.js.
+- @react-three/fiber.
+- @react-three/drei.
+
+Physics:
+- @react-three/rapier for suitable physical interactions.
+- Custom movement and collision logic for creature navigation.
+
+Animation:
+- Three.js AnimationMixer.
+- Supplied GLB animations.
+- Custom procedural animation where necessary.
+
+Persistence:
+- IndexedDB for game saves and larger data.
+- localStorage for lightweight settings.
+
+Audio:
+- Web Audio API.
+- Original synthesized effects.
+- Supplied properly licensed audio if available.
+
+Do not require:
+- Paid APIs.
+- AI generation APIs.
+- Cloud accounts.
+- Remote authentication.
+- Subscription services.
+
+The initial release must work locally in the browser.
+
+Use compatible package versions and ensure the application builds successfully.
+
+---
+
+# 3. ASSET INTEGRATION — IMPORTANT
+
+The supplied asset packs are essential to the visual quality of this project.
+
+Inspect all supplied folders before creating the environment.
+
+Do not ignore downloaded assets and replace everything with procedural cubes, spheres or low-poly primitives.
+
+## Asset collections
+
+### A. Enchanted Wilds
+
+Use the supplied Enchanted Wilds models for:
+- Trees.
+- Foliage.
+- Ferns.
+- Grass.
+- Bushes.
+- Rocks.
+- Fallen logs.
+- Mushrooms.
+- Environmental decoration.
+
+Use the supplied ground kit and texture maps where appropriate.
+
+### B. Paprika3D terrain assets
+
+Inspect supplied Paprika3D GLB terrain models.
+
+Use suitable models for:
+- Floating island sections.
+- Terrain formations.
+- Supporting environmental geometry.
+- Rocky landscape details.
+
+Follow the actual model licence and provide attribution where required.
+
+### C. Watercolor Terrain Textures
+
+Use the supplied hand-painted texture collection for:
+- Meadow grass.
+- Dirt.
+- Stone.
+- Water.
+- Ground variation.
+
+Use the textures as materials and blend them into terrain surfaces.
+
+Do not stretch one texture across the entire island.
+
+Create natural transitions between terrain types.
+
+### D. 3DAssets.dev nature models
+
+Inspect and integrate suitable supplied models for:
+- Plants.
+- Mushrooms.
+- Trees.
+- Small environmental props.
+- Rocks.
+- Decorations.
+
+Reuse geometry and materials where possible.
+
+## Asset import requirements
+
+- Prefer GLB and glTF assets.
+- Load models using GLTFLoader or useGLTF.
+- Keep original materials where appropriate.
+- Preserve model textures.
+- Check model scale and orientation.
+- Normalize models when necessary.
+- Inspect and optimize polygon counts.
+- Avoid duplicate materials and geometries.
+- Use InstancedMesh for repeated vegetation where appropriate.
+- Dispose of unused resources.
+- Use the correct colour space for texture maps.
+
+If a model comes with external textures, maintain the original folder relationships.
+
+If a supplied asset is missing or cannot be loaded, report the missing asset and use a suitable fallback.
+
+Do not claim an asset has been integrated unless it actually loads in the application.
+
+## Asset licensing
+
+Inspect each supplied asset's licence.
+
+- Keep licence files.
+- Maintain a THIRD_PARTY_ASSETS.md file.
+- Record creator, source, licence and attribution requirements.
+- Include required creator credits in the game credits.
+- Do not redistribute restricted source assets.
+- Do not assume all assets are CC0 just because they are downloadable for free.
+
+---
+
+# 4. ART DIRECTION — STYLIZED HAND-PAINTED 3D
+
+This is one of the most important requirements.
+
+The current direction must NOT look like:
+- Faceted low-poly terrain.
+- Photorealistic scanned environments.
+- Flat primitive 3D objects.
+- A generic AI-generated landscape.
+
+Create a beautiful middle ground:
+
+**Premium stylized 3D fantasy environments with smooth organic geometry and hand-painted materials.**
+
+Visual references:
+- Hand-painted fantasy environments.
+- Stylized animated-film landscapes.
+- Cozy indie creature adventure games.
+- Beautiful miniature natural worlds.
+
+## Terrain geometry
+
+Create:
+- Smooth rolling hills.
+- Organic terrain transitions.
+- Natural slopes.
+- Sculpted landscape forms.
+- Rounded rocks.
+- Layered cliffs.
+- Softly irregular floating island edges.
+
+Avoid visibly triangulated hills or harsh faceted surfaces.
+
+## Surface materials
+
+Use:
+- Hand-painted grass.
+- Watercolor-style ground textures.
+- Blended dirt paths.
+- Mossy areas.
+- Soft soil variations.
+- Painted rock materials.
+- Subtle vegetation details.
+
+The textures should look illustrated and stylized, not like photographic scans.
+
+## Vegetation
+
+Use the supplied environment assets to create:
+- Rounded trees.
+- Soft layered foliage.
+- Oversized mushrooms.
+- Colorful flowers.
+- Grass clusters.
+- Ferns.
+- Bushes.
+- Mossy logs.
+- Stylized roots.
+
+Use variation in scale, rotation and placement to avoid a repetitive appearance.
+
+## Lighting
+
+Use:
+- Beautiful warm sunlight.
+- Soft directional shadows.
+- Ambient lighting.
+- Subtle atmospheric haze.
+- Gentle volumetric-looking light effects where performance allows.
+- Natural colour grading.
+- Soft water reflections.
+- Small environmental particles.
+
+Maintain beautiful results on both desktop and mobile.
+
+---
+
+# 5. MAIN MENU — TWO GAME MODES
+
+Create a polished cinematic game main menu.
+
+Use a beautiful animated 3D background of the Whispering Meadow.
+
+Show:
+- Several Oddlings wandering around.
+- A magical tree.
+- Flowers and mushrooms.
+- A pond.
+- Floating particles.
+- Soft animated environmental details.
+
+Display the Oddlings logo.
+
+Tagline:
+
+"A tiny beginning. An extraordinary world."
+
+Menu options:
+
+- Continue Playing.
+- Story Adventure.
+- Cozy Life.
+- Creature Collection.
+- Settings.
+- Credits.
+
+When a player has an existing save, show the appropriate continue option.
+
+## Mode selection
+
+Heading:
+
+"Choose Your Adventure"
+
+Create two large visual cards.
+
+### Story Adventure
+
+Description:
+
+"Follow the first little footsteps. Discover mysterious eggs, meet new creatures and uncover the secrets of their world."
+
+Features:
+- Guided exploration.
+- Chapter progression.
+- Scripted egg discoveries.
+- Materials and secrets.
+- Custom breeding.
+- New biomes.
+
+Button:
+"Begin Your Adventure"
+
+### Cozy Life
+
+Description:
+
+"Create your own sanctuary. Raise Oddlings, decorate your world and enjoy the little moments."
+
+Features:
+- Pet simulation.
+- Creature care.
+- Habitat building.
+- Friendships.
+- Egg discovery.
+- Breeding and genetics.
+
+Button:
+"Enter Cozy Life"
+
+The two modes must be functional, not decorative cards.
+
+Create independent save slots.
+
+---
+
+# 6. STORY ADVENTURE — OPENING CINEMATIC
+
+The game begins with the first mysterious egg.
+
+Do not begin with a creature collection screen or an empty sandbox.
+
+## Opening environment
+
+Show a peaceful area of the Whispering Meadow.
+
+The camera slowly moves through:
+- Flowers.
+- Grass.
+- Mushrooms.
+- Curved roots.
+- Sunlit vegetation.
+
+The camera discovers one decorated egg resting in a small nest.
+
+Ambient sounds become quieter.
+
+The egg begins to glow.
+
+It shakes.
+
+A small crack appears.
+
+More cracks spread across its surface.
+
+Light begins shining through the cracks.
+
+The shell gradually separates.
+
+A small Oddling emerges.
+
+It looks around, blinks and performs its first idle animation.
+
+Show:
+
+**"Something wonderful begins..."**
+
+Then:
+
+**"Welcome to the world of Oddlings."**
+
+Allow the player to name this creature.
+
+Call the default protagonist Bloom, but allow the player to change its name.
+
+Save the creature's identity and appearance.
+
+## Egg animation requirements
+
+Create a reusable 3D egg-hatching system.
+
+The egg must:
+- Be a real 3D object.
+- Have its own shell materials.
+- Shake and tremble.
+- Develop visible cracks.
+- Separate into pieces.
+- Emit light and particles.
+- Reveal the creature physically emerging from inside.
+
+Do not use a flat crack image or a static egg.
+
+The opening hatching should feel cinematic.
+
+---
+
+# 7. CHAPTER ONE — A SECOND SPARK
+
+After the first egg hatches, the player begins controlling the first Oddling.
+
+Create a small, explorable meadow with several connected landmarks.
+
+Include:
+- The First Nest.
+- The Great Old Tree.
+- Stillwater Pond.
+- Mushroom Grove entrance.
+- A fallen log.
+- A small flower field.
+
+Desktop controls:
+- WASD or arrow keys to move.
+- Mouse to rotate the camera.
+- Mouse wheel to zoom.
+- Interaction key near objects.
+
+Mobile:
+- Virtual joystick.
+- Touch camera controls.
+- Tap-to-interact.
+
+The first Oddling should:
+- Walk.
+- Explore.
+- Investigate objects.
+- React to the environment.
+- Follow a player-controlled direction.
+
+## Second egg encounter
+
+Create a fixed story location under the hollow roots of the Great Old Tree.
+
+Place a second egg there.
+
+The discovery must only happen at the correct story progression point.
+
+When the first Oddling approaches:
+- It notices the egg.
+- Moves closer.
+- Reacts curiously.
+- An interaction prompt appears.
+
+Start the central hatching animation.
+
+Reveal a second unique Oddling, default name Pebble.
+
+Allow the player to name it.
+
+Introduce:
+- Companion following.
+- Basic social interactions.
+- Playing together.
+- Different idle behaviours.
+
+Save the completed encounter.
+
+Do not randomly spawn this egg.
+
+---
+
+# 8. WORLD DESIGN — THE WHISPERING MEADOW
+
+Create one high-quality connected floating island for the first release.
+
+The environment must be a genuine 3D game world.
+
+It should not be a static background illustration.
+
+## Area 1 — The First Nest
+
+A beautiful small clearing with:
+- Circular nest.
+- Flowers.
+- Grass.
+- Mushrooms.
+- Stones.
+- Warm morning light.
+
+Opening location.
+
+## Area 2 — The Great Old Tree
+
+An enormous tree with:
+- Twisted roots.
+- Broad canopy.
+- Hollow trunk.
+- Moss.
+- Hanging vines.
+- A secret second egg location.
+
+## Area 3 — Stillwater Pond
+
+Include:
+- Detailed water.
+- Water lilies.
+- Small waterfall.
+- Rocks.
+- Pond plants.
+- Collectible resources.
+
+## Area 4 — Mushroom Grove
+
+Include:
+- Large stylized mushrooms.
+- Glowing plants.
+- Soft forest ground.
+- Fallen logs.
+- Hidden egg locations.
+- Moonpetal collectibles.
+
+## Area 5 — Crystal Hollow
+
+Include:
+- Rounded rock formations.
+- Crystal clusters.
+- Cave entrance.
+- Collectible minerals.
+- Special egg discovery location.
+
+## Area 6 — Forgotten Nest
+
+An ancient place featuring:
+- Curved stone structures.
+- Overgrown ruins.
+- Strange symbols.
+- Mossy rock.
+- Ancient egg remnants.
+- Story clues about previous generations.
+
+Make all locations visually distinct but part of one connected, naturally traversable landscape.
+
+Create visible pathways between locations.
+
+Do not put important locations outside walkable areas.
+
+---
+
+# 9. CREATURE SYSTEM
+
+Create a reusable original creature system.
+
+Use the supplied character images and asset references.
+
+Bloom and Pebble are the initial story protagonists.
+
+Other supplied character designs should be used as potential future creatures and discovery species.
+
+Do not use a complete character sheet as one model or texture.
+
+Each creature should be a separately generated or imported model.
+
+## Creature construction
+
+Use:
+- Smooth body geometry.
+- Expressive eyes.
+- Ears.
+- Horns.
+- Tails.
+- Wings.
+- Patterns.
+- Markings.
+- Distinctive body proportions.
+
+The system must support multiple appearances and inherited traits.
+
+Do not make every creature a differently coloured copy of the same sphere.
+
+## Creature behaviours
+
+Create a state machine with:
+- Idle.
+- Walking.
+- Exploring.
+- Investigating.
+- Eating.
+- Resting.
+- Sleeping.
+- Playing.
+- Socializing.
+- Following.
+- Reacting.
+
+Use original supplied rigged models and animations when suitable.
+
+If models are not rigged, implement simple procedural animation or a clean rigging pipeline rather than pretending the model has working animations.
+
+## Personality types
+
+- Curious.
+- Playful.
+- Shy.
+- Brave.
+- Sleepy.
+- Friendly.
+- Mischievous.
+
+Make personalities influence movement, interactions and behaviour.
+
+## Creature needs
+
+Each creature should have:
+- Hunger.
+- Energy.
+- Happiness.
+- Social comfort.
+
+Use gentle, non-punitive simulation.
+
+No unexpected creature death.
+
+---
+
+# 10. EGG DISCOVERY SYSTEM
+
+Create two types of eggs.
+
+## Wild discovery eggs
+
+These are authored story and exploration objects.
+
+Place them at specific locations.
+
+Each egg has:
+- Unique appearance.
+- Shell colour.
+- Patterns.
+- Discovery conditions.
+- Species or trait pool.
+- Rarity.
+- Story metadata.
+
+The player discovers them through exploration.
+
+## Custom offspring eggs
+
+These are created using two eligible parent creatures and collected wild materials.
+
+Their appearance should be influenced by the parents and chosen ingredients.
+
+Use the same central egg-hatching system for both types.
+
+Each egg should have a stored unique ID and hatching state.
+
+Prevent repeated collection of the same egg.
+
+---
+
+# 11. COLLECTIBLES AND WILD MATERIALS
+
+Create a resource gathering system.
+
+Initial materials:
+
+### Moonpetal
+Glowing flower found in shaded forest locations.
+
+Possible influence:
+- Glow patterns.
+- Nocturnal details.
+- Lavender markings.
+
+### Wildseed
+Found near large old trees.
+
+Possible influence:
+- Leaf ears.
+- Botanical markings.
+- Nature-inspired traits.
+
+### Crystal Shard
+Found in Crystal Hollow.
+
+Possible influence:
+- Crystal horns.
+- Special eye colours.
+- Crystalline patterns.
+
+### Sunstone
+Found in sunlit locations.
+
+Possible influence:
+- Warm colour variations.
+- Radiant markings.
+- Sun-inspired features.
+
+### Cloud Bloom
+Found in elevated areas.
+
+Possible influence:
+- Pale pastel tones.
+- Feather-like features.
+- Floating visual details.
+
+Materials must be collected through actual gameplay.
+
+Implement:
+- Inventory.
+- Collection animation.
+- Resource counts.
+- Inventory UI.
+- Discovery journal.
+
+---
+
+# 12. BREEDING AND CUSTOM OFFSPRING
+
+Create a dedicated Breeding Lab, unlocked through Story Adventure progression.
+
+The player chooses two eligible parent creatures.
+
+Show their:
+- Appearance.
+- Genetics.
+- Traits.
+- Personality.
+- Parent history.
+
+## Genetics
+
+Each creature should have a structured genetic record containing:
+- Body type.
+- Main colour.
+- Secondary colour.
+- Eye colour.
+- Pattern.
+- Ear type.
+- Tail type.
+- Horn type.
+- Wing type.
+- Special traits.
+
+The offspring should inherit meaningful traits from both parents.
+
+Do not select the entire appearance from a single parent.
+
+## Material influence
+
+Allow the player to add collected wild materials.
+
+The materials should influence specific traits and their probabilities.
+
+For example:
+- Moonpetal increases the possibility of glowing markings.
+- Wildseed influences botanical features.
+- Crystal Shard influences crystalline features.
+- Sunstone influences warm colour variations.
+- Cloud Bloom influences feather-like characteristics.
+
+Show possible trait influences before confirmation.
+
+Use controlled mutation probabilities.
+
+Avoid arbitrary results unrelated to parent genes or selected materials.
+
+## Offspring generation
+
+When confirmed:
+1. Validate parents.
+2. Validate materials.
+3. Consume resources.
+4. Run inheritance calculations.
+5. Generate offspring traits.
+6. Create a unique offspring ID.
+7. Generate egg appearance.
+8. Save parent relationships.
+9. Add the egg to the world.
+10. Make it available for hatching.
+
+The resulting creature must have a real 3D appearance corresponding to its saved genetic data.
+
+It must become a persistent character.
+
+---
+
+# 13. COZY LIFE MODE
+
+Create an independent pet simulation experience.
+
+It must not depend on finishing the storyline.
+
+When players enter Cozy Life, they should create a new sanctuary.
+
+Let them begin with one starter egg.
+
+The player experiences the hatching sequence, names the creature and begins caring for it.
+
+## Core activities
+
+- Feed creatures.
+- Pet creatures.
+- Play with creatures.
+- Watch them rest.
+- Decorate habitats.
+- Add plants.
+- Add shelters.
+- Collect resources.
+- Discover additional eggs.
+- Hatch new creatures.
+- Breed compatible creatures.
+- Raise offspring.
+
+## Habitat building
+
+Allow players to place:
+- Trees.
+- Plants.
+- Flowers.
+- Mushrooms.
+- Rocks.
+- Ponds.
+- Nests.
+- Food stations.
+- Water stations.
+- Shelters.
+- Toys.
+- Decorative objects.
+
+Use the supplied asset collection as the primary source.
+
+## Casual progression
+
+No mandatory chapters.
+
+No forced quests.
+
+No creature death.
+
+No harsh punishment for missed sessions.
+
+Allow:
+- Pausing.
+- Speed controls.
+- Gentle day/night cycles.
+- Optional daily activities.
+- Multiple saved sanctuaries.
+
+Wild egg discoveries should be influenced by habitat conditions and exploration.
+
+Avoid completely arbitrary egg spawning.
+
+---
+
+# 14. CHARACTER COLLECTION AND FAMILY TREE
+
+Build a visual creature collection.
+
+Each card displays:
+- Character preview.
+- Name.
+- Body type.
+- Personality.
+- Growth stage.
+- Favourite status.
+
+Filters:
+- All.
+- Story Discoveries.
+- Wild Discoveries.
+- Offspring.
+- Favourites.
+
+Build a family tree that displays:
+- Parent A.
+- Parent B.
+- Their offspring.
+- Previous generations.
+
+All family relationships must be read from actual genetic records.
+
+---
+
+# 15. STORY PROGRESSION
+
+Implement an event-driven StoryManager.
+
+Initial story:
+
+PROLOGUE — The First Awakening
+- Find the first egg.
+- Hatch Bloom.
+- Name the first Oddling.
+
+CHAPTER 1 — A Second Spark
+- Explore the meadow.
+- Find the second egg.
+- Hatch Pebble.
+- Learn companion behaviours.
+
+CHAPTER 2 — A Place to Belong
+- Find the abandoned nest.
+- Build a habitat.
+- Learn creature care.
+
+CHAPTER 3 — The Wild Discoveries
+- Explore Mushroom Grove.
+- Find Moonpetal.
+- Discover Wildseed.
+- Explore Crystal Hollow.
+- Find Crystal Shards.
+- Discover an additional wild egg.
+
+CHAPTER 4 — The Old Nest
+- Discover the origins of inherited traits.
+- Learn about genetics.
+- Unlock the Breeding Lab.
+
+CHAPTER 5 — A New Generation
+- Select two parent creatures.
+- Combine wild materials.
+- Create a custom egg.
+- Hatch a new generation.
+
+CHAPTER 6 — Beyond the Meadow
+- Unlock another biome.
+- Explore new areas.
+- Discover more creatures.
+- Find new materials.
+- Continue the adventure.
+
+Important:
+- Chapters must have clear prerequisites.
+- Story encounters must be authored.
+- Egg locations must be persistent.
+- The next chapter must only unlock when its conditions are satisfied.
+- Optional exploration must be possible.
+- Show clear but unobtrusive objectives.
+- Never pretend the player completed an objective they did not complete.
+
+---
+
+# 16. MAIN MENU AND USER INTERFACE
+
+Create the polished Oddlings game menu with:
+
+- Game logo.
+- Continue Playing.
+- Story Adventure.
+- Cozy Life.
+- Creature Collection.
+- Settings.
+- Credits.
+
+Use the supplied Google Stitch reference screenshots.
+
+The UI should feel like a modern premium casual game:
+- Warm pastel palette.
+- Soft rounded controls.
+- Clean typography.
+- Friendly icons.
+- Smooth animations.
+- Beautiful character previews.
+
+During gameplay, keep the HUD compact and unobtrusive.
+
+Show:
+- Current objective.
+- Current biome.
+- Creature interaction controls.
+- Inventory.
+- Material counts.
+- Creature roster.
+- Pause and settings.
+
+On mobile, use:
+- Full-screen game world.
+- Virtual joystick.
+- Compact top HUD.
+- Bottom navigation.
+- Slide-up detail panels.
+
+Do not turn the gameplay interface into a generic web dashboard.
+
+---
+
+# 17. AUDIO AND ANIMATION
+
+Add original or appropriately licensed audio.
+
+Include:
+- Meadow ambience.
+- Gentle wind.
+- Water sounds.
+- Creature vocalizations.
+- Footsteps.
+- Egg movement.
+- Egg cracking.
+- Hatching sounds.
+- Material pickup.
+- Discovery effects.
+- Creature interaction sounds.
+
+Create smooth creature animation:
+- Idle breathing.
+- Walking.
+- Turning.
+- Eating.
+- Sleeping.
+- Playing.
+- Hatching.
+- Happy reactions.
+
+Use delta-time-based updates.
+
+Allow separate volume control for ambience and effects.
+
+Never autoplay sound before user interaction.
+
+---
+
+# 18. SAVE SYSTEM
+
+Use separate save slots.
+
+Story Adventure saves:
+- Chapter.
+- Current objective.
+- Discovered eggs.
+- Hatching states.
+- Story creatures.
+- Collected materials.
+- Family tree.
+- Habitat state.
+- Story journal.
+- Exploration state.
+
+Cozy Life saves:
+- Sanctuary.
+- Creatures.
+- Needs.
+- Relationships.
+- Habitat decoration.
+- Material inventory.
+- Discovered eggs.
+- Breeding history.
+- Settings.
+
+Use versioned save data.
+
+Save after significant events.
+
+Implement:
+- Autosave.
+- Manual save.
+- Continue.
+- New Game.
+- Reset with confirmation.
+- Save export/import where practical.
+
+Never overwrite a valid save with incomplete data.
+
+A game reload must not duplicate eggs, creatures or offspring.
+
+---
+
+# 19. CODE ARCHITECTURE
+
+Create modular architecture.
+
+Suggested structure:
+
+src/
+  app/
+    routes/
+    layout/
+
+  components/
+    hud/
+    menus/
+    navigation/
+    creatures/
+    eggs/
+    inventory/
+    story/
+    breeding/
+    habitat/
+    dialogs/
+
+  game/
+    core/
+    world/
+    movement/
+    camera/
+    creatures/
+    behaviors/
+    eggs/
+    hatching/
+    story/
+    objectives/
+    genetics/
+    breeding/
+    inventory/
+    habitat/
+    events/
+    saving/
+
+  three/
+    scenes/
+    terrain/
+    models/
+    materials/
+    lighting/
+    animations/
+    particles/
+
+  services/
+    saveService.ts
+    audioService.ts
+    assetService.ts
+
+  data/
+    chapters/
+    creatures/
+    eggs/
+    traits/
+    materials/
+    habitats/
+
+  types/
+    creature.ts
+    genetics.ts
+    story.ts
+    egg.ts
+    habitat.ts
+    save.ts
+
+Keep:
+- Rendering separate from simulation.
+- Story logic separate from UI.
+- Genetics independent of visual meshes.
+- Hatching reusable across both game modes.
+- Save services independent of gameplay screens.
+- Asset loading centralized.
+
+Use typed data structures and reusable components.
+
+Do not build the whole game inside one giant React component.
+
+---
+
+# 20. PERFORMANCE AND QUALITY
+
+Target:
+- Desktop 1440px, 1280px and 1024px.
+- Tablet 768px–1023px.
+- Mobile 360px–430px.
+
+Implement:
+- Optimized model loading.
+- Texture reuse.
+- Instanced vegetation.
+- Level of detail where appropriate.
+- Efficient animation loops.
+- Limited particle counts.
+- Responsive camera.
+- Simplified mobile shadows.
+- Proper GPU resource disposal.
+- Simulation throttling when appropriate.
+
+Avoid excessive React state updates every animation frame.
+
+Make the 3D environment playable at typical desktop and mobile performance levels.
+
+The game should not require a high-end gaming PC simply to explore the first meadow.
+
+---
+
+# 21. DEVELOPMENT PHASES
+
+Build incrementally, preserving previous functionality at every stage.
+
+## Phase 1 — Asset and world foundation
+- Inspect all supplied files.
+- Build the asset manifest.
+- Integrate Enchanted Wilds.
+- Integrate available terrain GLBs.
+- Integrate terrain textures.
+- Build the smooth floating meadow.
+- Add camera and navigation.
+- Verify collision and walkable ground.
+
+## Phase 2 — First playable story
+- Main menu.
+- Story Adventure.
+- First egg.
+- Cinematic hatching.
+- First creature naming.
+- Movement.
+- Meadow exploration.
+- Second egg encounter.
+- Second hatching.
+- Companion behavior.
+- Story saving.
+
+## Phase 3 — Creature simulation
+- Creature personalities.
+- Movement and animations.
+- Feeding.
+- Needs.
+- Social interactions.
+- Creature collection.
+- Creature details.
+
+## Phase 4 — Exploration and progression
+- Connected meadow locations.
+- Scripted egg discoveries.
+- Wild materials.
+- Objectives.
+- Chapter progression.
+- Journal.
+
+## Phase 5 — Breeding and offspring
+- Genetics.
+- Parent selection.
+- Material influence.
+- Offspring creation.
+- Egg appearance.
+- Hatching.
+- Family tree.
+
+## Phase 6 — Cozy Life
+- Separate save system.
+- Starting sanctuary.
+- Pet care.
+- Habitat decoration.
+- Casual egg discovery.
+- Breeding.
+- Multiple sanctuaries.
+
+## Phase 7 — Polish
+- Animations.
+- Audio.
+- Visual quality.
+- Mobile optimization.
+- Save validation.
+- Performance testing.
+- Bug fixes.
+
+Do not skip Phase 1 and build the entire world out of primitive placeholder objects.
+
+---
+
+# 22. ACCEPTANCE TESTS
+
+Verify:
+
+1. All supplied 3D assets can be inspected and loaded.
+2. Asset licences and credits are preserved.
+3. The terrain has smooth, hand-painted stylized geometry.
+4. The meadow has detailed ground and vegetation.
+5. The world is actually 3D and explorable.
+6. The main menu opens successfully.
+7. Story Adventure can start independently.
+8. Cozy Life can start independently.
+9. Save slots remain separate.
+10. The first egg hatch works.
+11. The first creature can be named.
+12. The player can explore.
+13. The second egg appears at its scripted location.
+14. The second egg hatch works.
+15. Both creatures coexist and interact.
+16. Materials can be collected.
+17. Creature needs update.
+18. Story objectives persist.
+19. The breeding system uses actual genetic data.
+20. Crafted eggs produce persistent offspring.
+21. Creature family trees are accurate.
+22. Cozy Life supports free-form pet care.
+23. Habitat decoration works.
+24. Reloading does not duplicate or lose important game objects.
+25. Desktop and mobile layouts work.
+26. The application builds without major errors.
+
+Do not represent unimplemented functionality as working.
+
+---
+
+# 23. FINAL IMPLEMENTATION RULES
+
+1. Use the supplied assets and references rather than silently substituting unrelated assets.
+2. Do not produce faceted low-poly terrain.
+3. Do not use photorealistic terrain.
+4. Keep the hand-painted stylized visual direction consistent.
+5. Preserve the supplied Oddlings character identities.
+6. Make Bloom and Pebble the initial story protagonists.
+7. Keep major story discoveries scripted.
+8. Reuse the same egg-hatching system for all important discoveries.
+9. Make Story Adventure and Cozy Life genuinely separate playable modes.
+10. Keep their saves independent.
+11. Implement actual gameplay mechanics, not decorative buttons.
+12. Do not rebuild working code unnecessarily.
+13. Do not delete existing features when adding new functionality.
+14. Keep the project modular and maintainable.
+15. Prioritize a stable first playable chapter over an unfinished collection of advanced features.
+
+If a supplied asset cannot be used, explain why and provide an appropriate replacement strategy. Do not claim an integration succeeded without verifying it.
+
+# FINAL PRODUCT VISION
+
+Oddlings begins with a single egg.
+
+A little creature emerges.
+
+It discovers another life.
+
+Together, they explore an extraordinary world, discover hidden eggs, find unusual materials, build friendships and create generations of creatures with unique inherited traits.
+
+Players can experience this journey through a guided story adventure or simply enjoy raising creatures in their own peaceful sanctuary.
+
+The world should feel alive, the creatures should feel individual and every important egg hatching should feel like a memorable event.
+
+**ODDLINGS — Every egg holds a new beginning. Every creature has a story.**

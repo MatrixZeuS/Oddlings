@@ -1,0 +1,581 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ODDLINGS — A Tiny Beginning. An Extraordinary World.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'soft-cloud': '#F7F8F5',
+        'warm-white': '#FFFFFF',
+        'pale-cream': '#F6F1E8',
+        'deep-charcoal': '#30323A',
+        'secondary-grey': '#777B85',
+        'mint': '#B8DEC7',
+        'on-mint': '#143727',
+        'lavender': '#D9CEF1',
+        'on-lavender': '#1E1731',
+        'peach': '#F2CDBA',
+        'on-peach': '#2A170B',
+        'sky-blue': '#BFD9EA',
+        'on-sky-blue': '#031E2B',
+        'butter-yellow': '#F3E39D',
+        'on-butter-yellow': '#211B00',
+        'soft-coral': '#E9A9A2',
+        'on-soft-coral': '#34100D',
+        'primary': '#436653',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#B8DEC7',
+        'on-primary-container': '#143727',
+        'secondary': '#625A78',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D9CEF1',
+        'on-secondary-container': '#1E1731',
+        'tertiary': '#745849',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#F2CDBA',
+        'on-tertiary-container': '#2A170B',
+        'surface': '#F7F8F5',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F6F1E8',
+        'surface-container': '#EFF1EC',
+        'surface-container-high': '#E6E8E2',
+        'on-surface': '#30323A',
+        'on-surface-variant': '#5A5E68',
+        'outline': '#737781',
+        'outline-variant': '#DFE2EE',
+        'success': '#2C4D3C',
+        'on-success': '#FFFFFF',
+        'success-container': '#C5EBD4',
+        'on-success-container': '#002113',
+        'warning': '#6A5E26',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F3E39D',
+        'on-warning-container': '#211B00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-mint selection:text-on-mint">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sticky Floating Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full px-gutter-lg pt-gutter-md pb-gutter-sm">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-gutter-md rounded-full bg-surface-container-lowest border border-outline-variant px-gutter-lg py-gutter-sm shadow-sm">
+        <a href="#home" class="flex items-center gap-2.5 shrink-0 rounded-full pr-2">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-mint text-on-mint">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">eco</span>
+          </span>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tracking-tight">ODDLINGS</span>
+        </a>
+
+        <nav aria-label="Website navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="#home" class="rounded-full bg-mint text-on-mint px-4 py-2 font-label text-label-lg">Home</a>
+          <a href="#world" class="rounded-full text-on-surface hover:bg-surface-container-low px-4 py-2 font-label text-label-lg transition-colors duration-state-change">The World</a>
+          <a href="#oddlings" class="rounded-full text-on-surface hover:bg-surface-container-low px-4 py-2 font-label text-label-lg transition-colors duration-state-change">Meet the Oddlings</a>
+          <a href="#story" class="rounded-full text-on-surface hover:bg-surface-container-low px-4 py-2 font-label text-label-lg transition-colors duration-state-change">Our Story</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="#moments" class="hidden sm:inline-flex rounded-full text-on-surface-variant hover:text-on-surface px-3 py-2 font-label text-label-lg">Community</a>
+          <button type="button" onclick="openPrologue()" class="inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Play Now</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3. HERO SECTION — ENTER THE WORLD -->
+    <section id="home" class="px-gutter-lg pb-gutter-xl">
+      <div class="max-w-7xl mx-auto relative rounded-2xl overflow-hidden border border-outline-variant min-h-[640px] flex items-center shadow-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNLnQPL6fUTW0FT1QJT4gVkae5w_kuaX9ypM4gRNXgwu3gStj2J14GE5YNyk7FiahItQHAYwqb-l1JeGexkPeKOXbgAnVDfqupekSuuxeDK91ethUAqw1EL59NHN_jBleavYGvPQg6Mi48T7CNfS0XqW7GvvQkRZCZuJ6P0jsFlknji_2SFbYkroNfv8OmP55pxp-yci1M12Qnt_pPT5L25TNc68o7v6jmts_MoeQ0b50SeX71Pa5zzg" alt="The Whispering Meadow — floating grassy island with ancient tree, pond, waterfalls, and Oddlings" class="absolute inset-0 w-full h-full object-cover">
+
+        <!-- Readable Soft Ivory Hero Card -->
+        <div class="relative z-10 m-gutter-lg lg:m-gutter-xl max-w-xl rounded-2xl bg-surface-container-lowest border border-outline-variant p-gutter-xl shadow-md flex flex-col gap-gutter-md">
+          <span data-design-text-token="label-md" class="self-start rounded-full bg-mint text-on-mint px-3.5 py-1 font-label text-label-md">AN ORIGINAL CREATURE ADVENTURE</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">Every egg holds a new beginning.</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Discover a little world filled with extraordinary creatures. Explore magical places, uncover mysterious eggs, and create a family of Oddlings unlike any other.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
+            <button type="button" onclick="openPrologue()" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Begin Your Adventure</span>
+            </button>
+            <a href="#oddlings" class="inline-flex items-center gap-2 rounded-full bg-lavender text-on-lavender px-6 py-3 font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+              <span data-design-text-token="label-lg">Meet the Oddlings</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <a href="#story" class="hidden md:inline-flex absolute right-gutter-lg bottom-gutter-lg z-10 items-center gap-1.5 rounded-full bg-surface-container-lowest border border-outline-variant px-4 py-2 font-label text-label-sm text-on-surface shadow-sm">
+          <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">south</span>
+          <span data-design-text-token="label-sm">SCROLL TO EXPLORE</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. SECTION — HOW THE ADVENTURE BEGINS -->
+    <section id="story" class="py-section px-gutter-lg bg-surface-container-low border-y border-outline-variant">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+        <div class="text-center max-w-2xl mx-auto flex flex-col gap-2">
+          <span data-design-text-token="label-md" class="self-center rounded-full bg-lavender text-on-lavender px-3.5 py-1 font-label text-label-md">Our Story</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">It all begins with one little egg.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 rounded-2xl overflow-hidden border border-outline-variant bg-surface-container-lowest shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD1K3s0hfW7UFFtyxYlOlmWfRHDtzvqosw9IIQfCRs_eKbuIoBJavToN1L6XePpfrdq1Q1coFb2TIh9TXzSv3VOT6fZEM_0oSq5TJEj4r2jiZfGeMDAUGxHPMu5VF7N4vD6PqjF85d_WdlAQgYrN_nlo2lAZPRQb61oIf9MfAwFRwlE3_Q2mMKL0tzQQuEso5RLV1lVZ2GTgEZ9ZS3WTizY7Ga8dvc_DlLCTI5N1XO803cMTVp_" alt="A mysterious glowing egg resting in a mossy wildflower nest" class="w-full h-96 object-cover">
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <article class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex items-start gap-4">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-mint text-on-mint font-headline text-title-md shrink-0">1</span>
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Stage 1 — The First Awakening</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">An unexpected little life is about to begin in a quiet, sunlit meadow.</p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex items-start gap-4">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-peach text-on-peach font-headline text-title-md shrink-0">2</span>
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Stage 2 — A New Friend</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Your first Oddling discovers another hidden egg and meets a lifelong companion.</p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm flex items-start gap-4">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-butter-yellow text-on-butter-yellow font-headline text-title-md shrink-0">3</span>
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Stage 3 — A Growing Family</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Create, raise and discover creatures of your own as traits pass to a new generation.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SECTION — MEET THE ODDLINGS -->
+    <section id="oddlings" class="py-section px-gutter-lg">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="max-w-2xl">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Small creatures. Big personalities.</h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant mt-2">
+              No two Oddlings are quite alike. Each one has its own appearance, personality and little way of exploring the world.
+            </p>
+          </div>
+          <a href="#world" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 font-label text-label-lg shadow-sm hover:opacity-95">
+            <span data-design-text-token="label-lg">Discover Their World</span>
+          </a>
+        </div>
+
+        <!-- 12 Featured Collectible Characters Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <button type="button" onclick="openCharacter(&#39;Bloom&#39;, &#39;Purple, playful and endlessly curious around glowing flora.&#39;, &#39;../../images/creature_momo.jpg&#39;)" class="group h-full rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm hover:bg-surface-container-low transition-transform duration-state-change hover:-translate-y-1 text-left flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBiigCEXE2StxCWfLFQ3fBMMME6tBWDKWpWWT_2RHPIMJ7xBCeO5dVVDWxGvWMZFzss_KjBtRgCLueG6GpN7INFuol_p6g6vVJuly5r0bmKQSmJYWziMm7BpG0lzpZfPdI5D0_cs0OD2zFfEuUGROPPH_3wimhfyuwMMDmXORPU6SeQ5kgrf7mvTj5UqQdvtAyhJXqK2Bsz2nVT-3LJZd_CM6CvQ6bQa_l67L9PYxSm-FOSelX5Hw" alt="Bloom" class="w-full aspect-square rounded-xl object-cover bg-surface-container-low">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Bloom</span>
+              <span class="w-3 h-3 rounded-full bg-lavender border border-secondary"></span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Playful and curious.</p>
+          </button>
+
+          <button type="button" onclick="openCharacter(&#39;Pebble&#39;, &#39;Leafy green and gentle, always tending to quiet clover patches.&#39;, &#39;../../images/creature_pip.jpg&#39;)" class="group h-full rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm hover:bg-surface-container-low transition-transform duration-state-change hover:-translate-y-1 text-left flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6SyFhK3AjydgrD2PTFvsbjVFwBay1HDun8yrUpid0zRv3MpGlICOyRATX984Yz4PhBwnv2KQVPRTZCc8MJSCXUIDdJUp5QiAgnUXipk90xaRNOpnmyK1-VESi_M1NoeCj-hn4vysbrCZNZ_rOGUB1qU4L8Ib5XGIUGrVvuT4DfXckrJDqoE6NdBGdtElcZtni2I5MUNFR4hIrV2mNx9PzTOYVX6iZsuV7bLRLXjRuiYD4VMtp" alt="Pebble" class="w-full aspect-square rounded-xl object-cover bg-surface-container-low">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Pebble</span>
+              <span class="w-3 h-3 rounded-full bg-mint border border-primary"></span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Leafy green and gentle.</p>
+          </button>
+
+          <button type="button" onclick="openCharacter(&#39;Sunny&#39;, &#39;Warm orange and energetic, bounding across sunlit hills.&#39;, &#39;../../images/web_creature_sunny.jpg&#39;)" class="group h-full rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm hover:bg-surface-container-low transition-transform duration-state-change hover:-translate-y-1 text-left flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA00z3sU4QGiMWEymKin_hsEqwkl1VD-rlVoFLQzp4AnR6VPtR_qLiYMlIgi2Odu9jZOhHvIaMUskOnmUdMsbPfMH1IgmGp4VAthpoSXUqsRST1J035TvVv9vArRvcdOEx5CGsu5CO_9c0bwqjwPDRUmQ0RJcPGWFgHULovOgjkpCdMyTqrj9GHJ5pFwF49K9l57Ty-ZgVcJx6pYgC-ADOArQon9azlZK9MO5kh_7Y8PzYTmmprEg3qvEHUCw" alt="Sunny" class="w-full aspect-square rounded-xl object-cover bg-surface-container-low">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sunny</span>
+              <span class="w-3 h-3 rounded-full bg-peach border border-tertiary"></span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Warm and energetic.</p>
+          </button>
+
+          <button type="button" onclick="openCharacter(&#39;Frosty&#39;, &#39;Icy blue and adventurous, drawn to crystal caves.&#39;, &#39;../../images/creature_lumi.jpg&#39;)" class="group h-full rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm hover:bg-surface-container-low transition-transform duration-state-change hover:-translate-y-1 text-left flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2Bn6VRUAgc3qIODrgLvq3Jk2IAI_xknigKcD8I-0GG7G8KnZ3LF-CPLzGnl4QU5G30EDOCtVEzZFnLD5qZCIyqe2PIpWklkdGZ242BnuXiCnFfzfV00RWJeUg4ADgsndV4mpkhMDo814AgaADqr7uHkEjmp-q96dksVn146w3XOjn6zkKvMkUubCjdXR5JXkIHwWR2WKuZWKmCK49MoUIekDwuXX7eM43D_DNQYUKig5Ny7xi" alt="Frosty" class="w-full aspect-square rounded-xl object-cover bg-surface-container-low">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Frosty</span>
+              <span class="w-3 h-3 rounded-full bg-sky-blue border border-primary"></span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Icy blue and adventurous.</p>
+          </button>
+
+          <button type="button" onclick="openCharacter(&#39;Mellow&#39;, &#39;Pink and friendly, always first to greet new hatchlings.&#39;, &#39;../../images/creature_bramble.jpg&#39;)" class="group h-full rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm hover:bg-surface-container-low transition-transform duration-state-change hover:-translate-y-1 text-left flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC7Mt2ZB_v5huPRheIEipfD9JqyHZupMNezbh0F2VluH5B_dmwIcPBbL8eSSlEy-XYxi5X9uoPpY8HV-nAZ3wVkUsIBYQ05xThJ7HA7Sh8N2ffweY8waubvvb0YPWcWZapSSY6HwNvaBz3Es7VVYQPwKPmY4FP_QgV6ateIeNTzJSmeaKgiLigC-GbjirbN2O714rR7db1XITeXJF0oNa-piErWpqvCdDqGox_mFybUOzbihVqbB3U-k3s" alt="Mellow" class="w-full aspect-square rounded-xl object-cover bg-surface-container-low">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Mellow</span>
+              <span class="w-3 h-3 rounded-full bg-soft-coral border border-tertiary"></span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pink and friendly.</p>
+          </button>
+
+          <button type="button" onclick="openCharacter(&#39;Leafy&#39;, &#39;Botanical and nature-loving, humming beside wildflowers.&#39;, &#39;../../images/creator_preview.jpg&#39;)" class="group h-full rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm hover:bg-surface-container-low transition-transform duration-state-change hover:-translate-y-1 text-left flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBdBByitmXf2m4ygUgxp1wW78bCEVCuv6WfwXBGQ9c0oUz8uJTFnI9i1V2E1_HdFOoAEnOEuivWcUqXQwwjdcY-STJrFUbaazREEfgphEY8XZFhC5dh-DOLq8_rhkDplWdU-BBia8cfpsA7IguWeAFxXptbrkoHwKzx7UsxzJ3eaATAXAcACY78_pEJFnnhE5KSKBAyZZF3ek4hTnTAEnFPhSRn3ZsX6n0U64JjxayS9S0RkWvh2ihSpw" alt="Leafy" class="w-full aspect-square rounded-xl object-cover bg-surface-container-low">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Leafy</span>
+              <span class="w-3 h-3 rounded-full bg-mint border border-primary"></span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Botanical and nature-loving.</p>
+          </button>
+
+          <button type="button" onclick="openCharacter(&#39;Drizzle&#39;, &#39;Small, cheerful aquatic-inspired Oddling who loves pond ripples.&#39;, &#39;../../images/offspring_clover.jpg&#39;)" class="group h-full rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm hover:bg-surface-container-low transition-transform duration-state-change hover:-translate-y-1 text-left flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCVkXlJ8OVZhDHBU_KUNuH4t85uWgrvI3dD92rIIP0HPmmNcIVWC-7SAkbThn3qNVcct0OfOEq0OyFmLAuyCnikGIlB5TRVXjL4pNgg1lcyCa8u8NaiU3Of_9TnIahe3xjnfkRnhNuphlSLkUFIwFlZfUXreY-htGnKKNa2AP9Tl2RBvewAAfjBPc4qhX1iXUrOfwLUYcw1lpp5K4dPRCfA3hLA05Xd8sG687t4VUbeXai63kQlA9jsgQ" alt="Drizzle" class="w-full aspect-square rounded-xl object-cover bg-surface-container-low">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Drizzle</span>
+              <span class="w-3 h-3 rounded-full bg-sky-blue border border-primary"></span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cheerful and aquatic.</p>
+          </button>
+
+          <!-- Compact Companion Roster Card for Noctis, Nimbus, Juno, Ziggy, Peony -->
+          <div class="h-full rounded-2xl bg-surface-container-low border border-outline-variant p-4 flex flex-col justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">More Companions</span>
+            <div class="flex flex-wrap gap-1.5">
+              <span data-design-text-token="label-sm" class="rounded-full bg-lavender text-on-lavender px-2.5 py-1 font-label text-label-sm">Noctis</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-surface-container-lowest px-2.5 py-1 font-label text-label-sm text-on-surface">Nimbus</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-peach text-on-peach px-2.5 py-1 font-label text-label-sm">Juno</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-sky-blue text-on-sky-blue px-2.5 py-1 font-label text-label-sm">Ziggy</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-soft-coral text-on-soft-coral px-2.5 py-1 font-label text-label-sm">Peony</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Discover nocturnal, crystal, and floral variations in the wild.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SECTION — EXPLORE THE WORLD -->
+    <section id="world" class="py-section px-gutter-lg bg-surface-container-low border-y border-outline-variant">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+        <div class="max-w-2xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">One little world. Endless discoveries.</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant mt-2">Explore lush launch biomes today, with skyward islands and ancient sanctuaries arriving in future updates.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <button type="button" onclick="openBiome(&#39;The Whispering Meadow&#39;, &#39;The beginning of the adventure: the first egg, the Great Old Tree, and Stillwater Pond.&#39;, &#39;Playable Now&#39;)" class="h-full rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm text-left flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNLnQPL6fUTW0FT1QJT4gVkae5w_kuaX9ypM4gRNXgwu3gStj2J14GE5YNyk7FiahItQHAYwqb-l1JeGexkPeKOXbgAnVDfqupekSuuxeDK91ethUAqw1EL59NHN_jBleavYGvPQg6Mi48T7CNfS0XqW7GvvQkRZCZuJ6P0jsFlknji_2SFbYkroNfv8OmP55pxp-yci1M12Qnt_pPT5L25TNc68o7v6jmts_MoeQ0b50SeX71Pa5zzg" alt="The Whispering Meadow" class="w-full h-48 object-cover">
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span data-design-text-token="label-sm" class="self-start rounded-full bg-mint text-on-mint px-3 py-0.5 font-label text-label-sm">Available Now</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">The Whispering Meadow</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">The Great Old Tree, Stillwater Pond, hidden nests, and colourful wildflowers.</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="openBiome(&#39;The Mushroom Grove&#39;, &#39;A magical forest filled with oversized mushrooms, glowing Moonpetal flowers, and rare eggs.&#39;, &#39;Playable Now&#39;)" class="h-full rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm text-left flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyXf2KSd9kU4jt-ePGIvNxKcQg8m3OYmL7XUGYaUblea1k2qP97ugUnbGxkpXZwOMLWS_-f5s89UY4Wdc3_lEBWFB_IY51dQHDLDCsnf1bPmfzTV6wVeodQBd6ENGdfCn8XUYTH7AiSlG3wMx8Z2y-XfpDrCXy2VOImKPkXQ-CXXeFvzSJ9dMYpsqjuRjDOn5U-vSM55CV7LxbE98o0qQKODBWmHGuBwGdedr7MWi9LAlsl5fWd0xu6rY1" alt="The Mushroom Grove" class="w-full h-48 object-cover">
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span data-design-text-token="label-sm" class="self-start rounded-full bg-peach text-on-peach px-3 py-0.5 font-label text-label-sm">Available Now</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">The Mushroom Grove</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Oversized mushrooms, glowing Moonpetal flowers, and underground paths.</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="openBiome(&#39;Crystal Hollow&#39;, &#39;A mysterious mineral cave with glowing crystals, rare materials, and unusual creature traits.&#39;, &#39;Playable Now&#39;)" class="h-full rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm text-left flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvL81v7o1jDRA6Kxp4Z0B2pEX-hYnuhLv8UBis8koK1Vo_g3xl1t3AGuQ2nycQByRUSBD9gVbMsnz0-OzPwh1he6mbqDIAnhEUN_zM9hOV5teJzZ0hjL2Q1SoT4b1OZdCTE1XQMXAXD90zOFVgHF2JyR07IPrqqJcULeoNaaBG5bNDbsfFME3PhHizxoFaiCXBJ8eLDdAdVnoQi7WRrGUJpz48I8J9RvNxunUgOseDLVlmsmp8DDFru19l" alt="Crystal Hollow" class="w-full h-48 object-cover">
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span data-design-text-token="label-sm" class="self-start rounded-full bg-sky-blue text-on-sky-blue px-3 py-0.5 font-label text-label-sm">Available Now</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Crystal Hollow</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Glowing crystals, rare collectible materials, and unusual creature traits.</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Future Biomes Clearly Marked Coming Soon -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 flex items-center justify-between gap-4">
+            <div>
+              <span data-design-text-token="label-sm" class="rounded-full bg-lavender text-on-lavender px-3 py-0.5 font-label text-label-sm">Coming Soon</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-2">Cloud Gardens</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">A future floating environment with small sky islands and unusual flora.</p>
+            </div>
+            <span class="material-symbols-outlined text-headline-lg text-on-surface-variant shrink-0" aria-hidden="true">cloud</span>
+          </div>
+
+          <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 flex items-center justify-between gap-4">
+            <div>
+              <span data-design-text-token="label-sm" class="rounded-full bg-butter-yellow text-on-butter-yellow px-3 py-0.5 font-label text-label-sm">Coming Soon</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-2">The Forgotten Sanctuary</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">An ancient location with forgotten nests and secrets of earlier generations.</p>
+            </div>
+            <span class="material-symbols-outlined text-headline-lg text-on-surface-variant shrink-0" aria-hidden="true">temple_buddhist</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SECTION — DISCOVER, RAISE AND CREATE -->
+    <section class="py-section px-gutter-lg">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-center max-w-2xl mx-auto text-balance">
+          More than collecting creatures. It&#39;s about the life you create.
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          <article class="rounded-2xl bg-surface-container-low border border-outline-variant p-6 flex items-center gap-5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAx6eNePZMLvBl4aRO_seXef6RCvayMlSIWhxzRPrZPpuudXcbAybqrJP6HtfKDWZI5fDq78xofyvfxSFioTCAXdVHR7mT39b7d0I6t_bGH-CBmcrKtxB4vAUFmH3lN312aJO-HYh3S3zPBRYpMIyQyLXZh5sqwJEkGZ59oollMJs7afXt6WV_ERfOq0AZaLPLvS8H0FzDbu9rJisIz0wdoKx6vg7soq-8M5zJ8kwE_StjwGmB-" alt="Egg beneath giant mushroom" class="w-28 h-28 rounded-xl object-cover bg-surface-container-lowest shrink-0">
+            <div>
+              <span data-design-text-token="label-sm" class="rounded-full bg-mint text-on-mint px-2.5 py-0.5 font-label text-label-sm">Discover</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1">Find hidden eggs</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Explore the world and uncover mysterious eggs tucked beneath giant mushrooms.</p>
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-surface-container-low border border-outline-variant p-6 flex items-center gap-5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmP1GJgtmG0zp78E81kbjetBQ5GNF_wiW-mkWhBHCIirKHImjDttreB3DDYYgRr1043653Q8oXYLfFgfWAAC5mSSwXCNb0SG1e_RgYEPVec1SXdSa9_PkCGOHrLAFwzog5X0WIjAKf8SJ8baJCwL61GZnS4130S9JdgLC-kHOqOf24U775xbYEOquYuqs3oJya_PLDmqyZu9bByOz4-EH-A7VRf7J0ANGv7r4vrPmZDYLbRbZkwkK-sw" alt="Two creatures playing near pond" class="w-28 h-28 rounded-xl object-cover bg-surface-container-lowest shrink-0">
+            <div>
+              <span data-design-text-token="label-sm" class="rounded-full bg-peach text-on-peach px-2.5 py-0.5 font-label text-label-sm">Raise</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1">Watch them grow</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Care for your Oddlings, understand their personalities, and see friendships bloom.</p>
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-surface-container-low border border-outline-variant p-6 flex items-center gap-5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDYhSTJUrsX1EPta0tli3r8oSIW_H5Ryz1V_idPahbOwoKOd2U2Cm8DEUeNY51JPPUyChVzMBUwHh-fyZ-gblIodWO_PW7yBpg9F0sqv2vsbXYxAYDQiHMfZaS-US14Oav69XGFU1DgJKeZqdfzO9J4mPjEXvGmYi2TiDk-ku27Q5QtKE6P5BWiTCdfHulacGyOUj8kAOSh_b2UPhGfW-aBg5dxgMvorz-3BlnDcdWylRmpGTjz5K5y8QtP" alt="Wild fantasy resources" class="w-28 h-28 rounded-xl object-cover bg-surface-container-lowest shrink-0">
+            <div>
+              <span data-design-text-token="label-sm" class="rounded-full bg-sky-blue text-on-sky-blue px-2.5 py-0.5 font-label text-label-sm">Collect</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1">Gather wild materials</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Forage Moonpetals, crystals, seeds, and unusual wild materials across biomes.</p>
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-surface-container-low border border-outline-variant p-6 flex items-center gap-5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCVkXlJ8OVZhDHBU_KUNuH4t85uWgrvI3dD92rIIP0HPmmNcIVWC-7SAkbThn3qNVcct0OfOEq0OyFmLAuyCnikGIlB5TRVXjL4pNgg1lcyCa8u8NaiU3Of_9TnIahe3xjnfkRnhNuphlSLkUFIwFlZfUXreY-htGnKKNa2AP9Tl2RBvewAAfjBPc4qhX1iXUrOfwLUYcw1lpp5K4dPRCfA3hLA05Xd8sG687t4VUbeXai63kQlA9jsgQ" alt="Custom offspring" class="w-28 h-28 rounded-xl object-cover bg-surface-container-lowest shrink-0">
+            <div>
+              <span data-design-text-token="label-sm" class="rounded-full bg-lavender text-on-lavender px-2.5 py-0.5 font-label text-label-sm">Create</span>
+              <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface mt-1">Shape new generations</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Combine two parent creatures and special materials to influence new traits.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SECTION — THE MAGIC OF A NEW BEGINNING & 9. CREATE THE NEXT GENERATION -->
+    <section class="py-section px-gutter-lg bg-surface-container-low border-y border-outline-variant">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Every hatching is a little surprise.</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-2">
+            Some Oddlings are discovered in the wild. Others are born from the creatures you bring together. Each new arrival adds another little story to your world.
+          </p>
+        </div>
+
+        <!-- 5-Stage Hatching Sequence -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm">
+          <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 text-center flex flex-col items-center gap-2">
+            <span class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary"><span class="material-symbols-outlined" aria-hidden="true">egg</span></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">1. Quiet Nest</span>
+          </div>
+          <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 text-center flex flex-col items-center gap-2">
+            <span class="w-10 h-10 rounded-full bg-butter-yellow flex items-center justify-center text-on-butter-yellow"><span class="material-symbols-outlined" aria-hidden="true">flare</span></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">2. Soft Glow</span>
+          </div>
+          <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 text-center flex flex-col items-center gap-2">
+            <span class="w-10 h-10 rounded-full bg-peach flex items-center justify-center text-on-peach"><span class="material-symbols-outlined" aria-hidden="true">bolt</span></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">3. Tiny Cracks</span>
+          </div>
+          <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 text-center flex flex-col items-center gap-2">
+            <span class="w-10 h-10 rounded-full bg-lavender flex items-center justify-center text-on-lavender"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">4. Warm Light</span>
+          </div>
+          <div class="rounded-2xl bg-mint text-on-mint p-4 text-center flex flex-col items-center gap-2 col-span-2 sm:col-span-1">
+            <span class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary"><span class="material-symbols-outlined" aria-hidden="true">pets</span></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">5. New Friend!</span>
+          </div>
+        </div>
+
+        <!-- Next Generation Flow -->
+        <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Two little lives. A whole new possibility.</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Choose Parents → Gather Materials → Create an Egg → Discover Your Offspring</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <span data-design-text-token="label-sm" class="rounded-full bg-lavender text-on-lavender px-3 py-1 font-label text-label-sm">Moonpetal</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-mint text-on-mint px-3 py-1 font-label text-label-sm">Wildseed</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-sky-blue text-on-sky-blue px-3 py-1 font-label text-label-sm">Crystal Shard</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-butter-yellow text-on-butter-yellow px-3 py-1 font-label text-label-sm">Sunstone</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-peach text-on-peach px-3 py-1 font-label text-label-sm">Cloud Bloom</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. SECTION — MOMENTS FROM A LITTLE WORLD & 11. FINAL CTA -->
+    <section id="moments" class="py-section px-gutter-lg">
+      <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-center">Moments from a little world.</h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD1K3s0hfW7UFFtyxYlOlmWfRHDtzvqosw9IIQfCRs_eKbuIoBJavToN1L6XePpfrdq1Q1coFb2TIh9TXzSv3VOT6fZEM_0oSq5TJEj4r2jiZfGeMDAUGxHPMu5VF7N4vD6PqjF85d_WdlAQgYrN_nlo2lAZPRQb61oIf9MfAwFRwlE3_Q2mMKL0tzQQuEso5RLV1lVZ2GTgEZ9ZS3WTizY7Ga8dvc_DlLCTI5N1XO803cMTVp_" alt="First egg resting in nest" class="w-full h-48 rounded-2xl object-cover border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmP1GJgtmG0zp78E81kbjetBQ5GNF_wiW-mkWhBHCIirKHImjDttreB3DDYYgRr1043653Q8oXYLfFgfWAAC5mSSwXCNb0SG1e_RgYEPVec1SXdSa9_PkCGOHrLAFwzog5X0WIjAKf8SJ8baJCwL61GZnS4130S9JdgLC-kHOqOf24U775xbYEOquYuqs3oJya_PLDmqyZu9bByOz4-EH-A7VRf7J0ANGv7r4vrPmZDYLbRbZkwkK-sw" alt="Oddlings exploring the meadow" class="w-full h-48 rounded-2xl object-cover border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyXf2KSd9kU4jt-ePGIvNxKcQg8m3OYmL7XUGYaUblea1k2qP97ugUnbGxkpXZwOMLWS_-f5s89UY4Wdc3_lEBWFB_IY51dQHDLDCsnf1bPmfzTV6wVeodQBd6ENGdfCn8XUYTH7AiSlG3wMx8Z2y-XfpDrCXy2VOImKPkXQ-CXXeFvzSJ9dMYpsqjuRjDOn5U-vSM55CV7LxbE98o0qQKODBWmHGuBwGdedr7MWi9LAlsl5fWd0xu6rY1" alt="The Mushroom Grove" class="w-full h-48 rounded-2xl object-cover border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCVkXlJ8OVZhDHBU_KUNuH4t85uWgrvI3dD92rIIP0HPmmNcIVWC-7SAkbThn3qNVcct0OfOEq0OyFmLAuyCnikGIlB5TRVXjL4pNgg1lcyCa8u8NaiU3Of_9TnIahe3xjnfkRnhNuphlSLkUFIwFlZfUXreY-htGnKKNa2AP9Tl2RBvewAAfjBPc4qhX1iXUrOfwLUYcw1lpp5K4dPRCfA3hLA05Xd8sG687t4VUbeXai63kQlA9jsgQ" alt="New offspring reveal" class="w-full h-48 rounded-2xl object-cover border border-outline-variant">
+        </div>
+
+        <!-- Final Call to Action -->
+        <div class="relative rounded-2xl overflow-hidden border border-outline-variant p-gutter-xl text-center bg-surface-container-low flex flex-col items-center gap-gutter-md">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Your first little adventure awaits.</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-xl">
+            Follow the first tiny footsteps. Discover new lives. Create a world that grows with every discovery.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+            <button type="button" onclick="openPrologue()" class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 font-label text-label-lg shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Begin Your Adventure</span>
+            </button>
+            <a href="#oddlings" class="rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface px-6 py-3 font-label text-label-lg">Meet the Oddlings</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. FOOTER -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest py-gutter-xl px-gutter-lg">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">ODDLINGS</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">A tiny beginning. An extraordinary world.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-md font-label text-label-md text-on-surface-variant">
+          <a href="#home">Home</a>
+          <a href="#world">Explore the World</a>
+          <a href="#oddlings">Meet the Creatures</a>
+          <a href="#story">Story</a>
+          <a href="#moments">Credits</a>
+          <a href="#moments">Privacy</a>
+          <a href="#moments">Contact</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Interactive Detail Popup (Character / Biome / Prologue) -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-deep-charcoal/40 flex items-center justify-center p-gutter-lg">
+      <div class="w-full max-w-md rounded-2xl bg-surface-container-lowest border border-outline-variant p-gutter-lg shadow-lg flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Character</h3>
+          <button type="button" onclick="closeModal()" aria-label="Close popup" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <img id="modal-img" src="https://lh3.googleusercontent.com/aida/ALJJyrD1K3s0hfW7UFFtyxYlOlmWfRHDtzvqosw9IIQfCRs_eKbuIoBJavToN1L6XePpfrdq1Q1coFb2TIh9TXzSv3VOT6fZEM_0oSq5TJEj4r2jiZfGeMDAUGxHPMu5VF7N4vD6PqjF85d_WdlAQgYrN_nlo2lAZPRQb61oIf9MfAwFRwlE3_Q2mMKL0tzQQuEso5RLV1lVZ2GTgEZ9ZS3WTizY7Ga8dvc_DlLCTI5N1XO803cMTVp_" alt="Preview" class="w-full h-48 rounded-xl object-cover bg-surface-container-low">
+        <p id="modal-body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="78a6746d62d7ecf2===../../images/web_hero_meadow.jpg|||854e97cba2d7b9df===../../images/web_egg_nest.jpg">
+    function openCharacter(name, desc, img) {
+      document.getElementById('modal-title').textContent = name;
+      document.getElementById('modal-body').textContent = desc;
+      document.getElementById('modal-img').src = img;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+    function openBiome(name, desc, status) {
+      document.getElementById('modal-title').textContent = `${name} (${status})`;
+      document.getElementById('modal-body').textContent = desc;
+      document.getElementById('modal-img').src = 'https://lh3.googleusercontent.com/aida/ALJJyrDNLnQPL6fUTW0FT1QJT4gVkae5w_kuaX9ypM4gRNXgwu3gStj2J14GE5YNyk7FiahItQHAYwqb-l1JeGexkPeKOXbgAnVDfqupekSuuxeDK91ethUAqw1EL59NHN_jBleavYGvPQg6Mi48T7CNfS0XqW7GvvQkRZCZuJ6P0jsFlknji_2SFbYkroNfv8OmP55pxp-yci1M12Qnt_pPT5L25TNc68o7v6jmts_MoeQ0b50SeX71Pa5zzg';
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+    function openPrologue() {
+      document.getElementById('modal-title').textContent = 'Prologue — The First Egg';
+      document.getElementById('modal-body').textContent = 'Your adventure begins in The Whispering Meadow, where a mysterious glowing egg awaits your care.';
+      document.getElementById('modal-img').src = 'https://lh3.googleusercontent.com/aida/ALJJyrD1K3s0hfW7UFFtyxYlOlmWfRHDtzvqosw9IIQfCRs_eKbuIoBJavToN1L6XePpfrdq1Q1coFb2TIh9TXzSv3VOT6fZEM_0oSq5TJEj4r2jiZfGeMDAUGxHPMu5VF7N4vD6PqjF85d_WdlAQgYrN_nlo2lAZPRQb61oIf9MfAwFRwlE3_Q2mMKL0tzQQuEso5RLV1lVZ2GTgEZ9ZS3WTizY7Ga8dvc_DlLCTI5N1XO803cMTVp_';
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('info-modal').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

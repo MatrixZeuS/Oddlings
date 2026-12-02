@@ -2,12 +2,11 @@
 .panel-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 15;
+  z-index: 25;
   display: grid;
   place-items: center;
   padding: 76px 20px 90px;
-  background: rgba(48, 50, 58, 0.12);
-  backdrop-filter: blur(3px);
+  background: rgba(48, 50, 58, 0.26);
   animation: fadeIn 200ms ease-out;
 }
 .panel {
@@ -743,6 +742,192 @@
   flex-wrap: wrap;
   font-size: 13px;
 }
+.credits-list {
+  display: grid;
+  gap: 12px;
+}
+.credit-item {
+  background: var(--warm-white);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+  padding: 12px 14px;
+}
+.credit-item b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--primary);
+}
+.credit-item p {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  line-height: 1.45;
+}
+
+/* Cozy Habitat Builder extras */
+.hab-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--r-lg);
+  background: var(--warm-white);
+  border: 1px solid var(--outline-variant);
+}
+.hab-happiness-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--on-mint);
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+.hab-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.hab-item-name {
+  flex: 1;
+  min-width: 120px;
+}
+.hab-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--grey);
+}
+.hab-scale input {
+  width: 72px;
+  accent-color: var(--primary);
+}
+
+/* Sanctuaries Modal */
+.sanctuary-list {
+  display: grid;
+  gap: 10px;
+}
+.sanctuary-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-xl);
+  background: var(--pale-cream);
+  border: 1px solid var(--outline-variant);
+  flex-wrap: wrap;
+}
+.sanctuary-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  border: 1px solid var(--outline-variant);
+  flex: none;
+}
+.sanctuary-swatch {
+  width: 64px;
+  height: 52px;
+  border-radius: var(--r-md);
+  border: 2px solid;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 11px;
+  color: var(--charcoal);
+  flex: none;
+}
+.sanctuary-info {
+  flex: 1;
+  min-width: 180px;
+}
+.sanctuary-info h3 {
+  font-size: 17px;
+  font-weight: 900;
+}
+.sanctuary-info p {
+  font-size: 12.5px;
+  color: var(--grey);
+}
+.sanctuary-actions,
+.sanctuary-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Discover Panel */
+.discover-egg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.discover-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--warm-white);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-xl);
+  padding: 10px 12px;
+}
+.discover-card.hidden {
+  opacity: 0.85;
+}
+.discover-egg-art {
+  width: 82px;
+  flex: none;
+}
+.discover-mystery {
+  height: 92px;
+  border-radius: var(--r-lg);
+  background: var(--soft-cloud);
+  border: 1px dashed var(--outline-variant);
+  display: grid;
+  place-items: center;
+  color: var(--secondary);
+}
+.discover-egg-body {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.discover-egg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.discover-area {
+  font-size: 11.5px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.discover-egg-body p {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--on-surface-variant);
+}
 
 @media (max-width: 860px) {
   .panel-backdrop {
@@ -782,5 +967,12 @@
   }
   .slider {
     grid-template-columns: 96px 1fr 30px;
+  }
+  .hab-list li {
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+  .sanctuary-row {
+    align-items: flex-start;
   }
 }

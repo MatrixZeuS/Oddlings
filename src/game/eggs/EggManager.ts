@@ -85,7 +85,7 @@ function arrangeWatchers(pos: [number, number], opening: boolean): void {
   const leader = s.leaderId ? runtime.agents.get(s.leaderId) : null;
   let yaw = opening ? openingEndYaw() : leader ? Math.atan2(leader.x - ex, leader.z - ez) : runtime.camera.yaw + Math.PI;
   // make sure the camera side is open ground
-  for (let i = 0; i < 8 && !isWalkable(ex + Math.sin(yaw) * 2.2, ez + Math.cos(yaw) * 2.2, 0.3, s.story.chapterId); i++) yaw += Math.PI / 4;
+  for (let i = 0; i < 8 && !isWalkable(ex + Math.sin(yaw) * 2.2, ez + Math.cos(yaw) * 2.2, 0.3, s.story.chapterId, [], s.mode); i++) yaw += Math.PI / 4;
   runtime.hatchYaw = yaw;
   const watchers = [...runtime.agents.values()];
   watchers.forEach((a, i) => {
@@ -93,7 +93,7 @@ function arrangeWatchers(pos: [number, number], opening: boolean): void {
     const k = Math.floor(i / 2);
     const ang = yaw + side * (1.4 + k * 0.38);
     const r = 1.45 + k * 0.3;
-    const [x, z] = nearestWalkable(ex + Math.sin(ang) * r, ez + Math.cos(ang) * r, 0.3, s.story.chapterId);
+    const [x, z] = nearestWalkable(ex + Math.sin(ang) * r, ez + Math.cos(ang) * r, 0.3, s.story.chapterId, s.mode);
     a.x = x;
     a.z = z;
     a.heading = Math.atan2(ex - x, ez - z);

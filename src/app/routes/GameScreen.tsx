@@ -16,11 +16,15 @@ import { StoryDialog } from '../../components/dialogs/StoryDialog';
 import { CinematicOverlay } from '../../components/story/CinematicOverlay';
 import { RevealCard } from '../../components/eggs/RevealCard';
 import { PlacementBar } from '../../components/hud/PlacementBar';
+import { PauseModal } from '../../components/hud/PauseModal';
+import { PhotoModeOverlay } from '../../components/cozy/PhotoModeOverlay';
 import { attachKeyboard } from '../../game/world/MovementController';
 import { cancelPlacing, rotatePlacement } from '../../game/habitat/HabitatBuilder';
 import { closeDialog, pump } from '../../game/story/StoryPresenter';
 import { requestSave, saveNow } from '../../game/core/autosave';
 import { continueGame } from '../../game/core/GameManager';
+import { saveNow } from '../../game/core/autosave';
+import { continueGame, exitPhotoMode, newCozyGame, toggleMute, togglePause } from '../../game/core/GameManager';
 import { audio } from '../../services/audioService';
 
 function useTouch(): boolean {
@@ -36,6 +40,7 @@ function useTouch(): boolean {
 export function GameScreen() {
   const loaded = useGame((s) => s.ui.loaded);
   const mode = useGame((s) => s.ui.mode);
+  const paused = useGame((s) => s.ui.paused);
   const nav = useNavigate();
   const loc = useLocation();
   const touch = useTouch();
@@ -48,10 +53,21 @@ export function GameScreen() {
   useEffect(() => {
     if (!loaded && !resumeOnce.current) {
       resumeOnce.current = true;
-      continueGame();
+      const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+      const reqMode = params?.get('mode') === 'cozy' ? 'cozy' : undefined;
+      if (!continueGame(reqMode) && reqMode === 'cozy' && params?.get('autostart') === '1') {
+        newCozyGame('first_egg');
+      }
     }
     setTried(true);
   }, [loaded, tried]);
+
+  useEffect(() => {
+    if (!loaded) document.body.dataset.state = 'title';
+    else if (paused) document.body.dataset.state = 'paused';
+    else if (mode === 'photo') document.body.dataset.state = 'photo';
+    else document.body.dataset.state = 'playing';
+  }, [loaded, paused, mode]);
 
   useEffect(() => {
     if (!panelOpen) window.setTimeout(pump, 200);
@@ -63,12 +79,19 @@ export function GameScreen() {
       attachKeyboard({
         onEscape: () => {
           const ui = getUI();
-          if (ui.mode === 'placing') cancelPlacing();
+          if (ui.paused) togglePause(false);
+          else if (ui.mode === 'photo') exitPhotoMode();
+          else if (ui.mode === 'placing') cancelPlacing();
           else if (ui.careTarget) updateUI({ careTarget: null });
           else if (runtime.panelOpen) nav('/play');
           else if (ui.dialog) closeDialog();
-          else if (ui.mode === 'explore') nav('/play/settings');
+          else if (ui.mode === 'explore') togglePause(true);
         },
+        onPause: () => {
+          const ui = getUI();
+          if (!runtime.panelOpen && !ui.dialog && ui.mode !== 'title') togglePause();
+        },
+        onMute: () => toggleMute(),
         onRotateItem: () => getUI().mode === 'placing' && rotatePlacement(),
         onTogglePaint: () => {
           updateSave((d) => {
@@ -93,9 +116,10 @@ export function GameScreen() {
     };
   }, []);
 
-  if (!loaded) return tried ? <Navigate to="/" replace /> : null;
+  if (!loaded) return tried ? <Navigate to="/title" replace /> : null;
   const exploring = mode === 'explore';
   const placing = mode === 'placing';
+  const photo = mode === 'photo';
   return (
     <div className={`game ${touch ? 'is-touch' : ''} mode-${mode}`}>
       <GameCanvas />
@@ -112,11 +136,13 @@ export function GameScreen() {
             {placing && <PlacementBar />}
           </>
         )}
+        {photo && <PhotoModeOverlay />}
         <Toasts />
         <StoryDialog />
         <ChapterBanner />
         <CinematicOverlay />
         <RevealCard />
+        <PauseModal />
       </div>
       {exploring && <Outlet />}
     </div>

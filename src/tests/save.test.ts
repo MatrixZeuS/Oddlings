@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { createNewSave } from '../game/core/GameState';
 import { validateSave } from '../utils/validation';
-import { migrateSave } from '../services/saveService';
+import { migrateSave, saveService } from '../services/saveService';
+import { cozyLifeSaveService } from '../services/cozyLifeSaveService';
 import { CHAPTERS } from '../data/chapters';
 import { GATES, ZONES, COLLECTIBLE_SPAWNS, INTERACTABLES } from '../data/worldAreas';
 import { isWalkable } from '../game/world/WorldManager';
@@ -52,8 +53,89 @@ describe('world layout', () => {
       expect(ok, i.id).toBe(true);
     }
   });
-  it('locked gates block their paths', () => {
-    for (const g of GATES) expect(isWalkable(g.x, g.z, 0.3, 'ch1')).toBe(false);
+  it('locked gates block their paths in story mode and open in cozy mode', () => {
+    for (const g of GATES) {
+      expect(isWalkable(g.x, g.z, 0.3, 'ch1', [], 'story')).toBe(false);
+      if (g.opensAt !== null) expect(isWalkable(g.x, g.z, 0.3, 'prologue', [], 'cozy')).toBe(true);
+    }
     expect(ZONES.length).toBeGreaterThan(5);
+  });
+});
+
+describe('dual mode saves & multi-sanctuary cozy storage', () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+        clear: () => store.clear(),
+      },
+    });
+  });
+
+  it('validates both story and cozy saves', () => {
+    const story = createNewSave('story');
+    const cozy = createNewSave('cozy');
+    expect(story.mode).toBe('story');
+    expect(cozy.mode).toBe('cozy');
+    expect(cozy.cozyWishes?.length).toBe(5);
+    expect(validateSave(story).ok).toBe(true);
+    expect(validateSave(cozy).ok).toBe(true);
+  });
+
+  it('migrates legacy saves without mode to story', () => {
+    const legacy = createNewSave('story') as unknown as Record<string, unknown>;
+    delete legacy.mode;
+    delete legacy.autoDayCycle;
+    const migrated = migrateSave(legacy as never);
+    expect(migrated.mode).toBe('story');
+    expect(migrated.autoDayCycle).toBe(false);
+  });
+
+  it('creates, renames, duplicates, deletes Cozy sanctuaries without touching Story save', () => {
+    const storySave = createNewSave('story');
+    storySave.story.chapterId = 'ch3';
+    saveService.write(storySave);
+
+    const s1 = createNewSave('cozy');
+    s1.sanctuary = {
+      id: 'sanc_alpha',
+      name: 'Alpha Glade',
+      environment: 'meadow',
+      theme: 'moss_cream',
+      weather: 'sunshine',
+      autoWeather: true,
+      habitatHappiness: 60,
+      lastSimulatedAt: Date.now(),
+      discoveredEggs: ['first_egg'],
+      milestoneRewards: [],
+    };
+    expect(cozyLifeSaveService.saveSanctuary(s1)).toBe(true);
+    expect(cozyLifeSaveService.listSanctuaries().length).toBe(1);
+
+    expect(cozyLifeSaveService.renameSanctuary('sanc_alpha', 'Sunbeam Glade')).toBe(true);
+    expect(cozyLifeSaveService.loadSanctuary('sanc_alpha')?.sanctuary?.name).toBe('Sunbeam Glade');
+
+    const copy = cozyLifeSaveService.duplicateSanctuary('sanc_alpha', 'Crystal Twin');
+    expect(copy?.sanctuary?.name).toBe('Crystal Twin');
+    expect(cozyLifeSaveService.listSanctuaries().length).toBe(2);
+
+    cozyLifeSaveService.deleteSanctuary('sanc_alpha');
+    expect(cozyLifeSaveService.listSanctuaries().length).toBe(1);
+
+    // Story save stays completely isolated and intact
+    const reloadedStory = saveService.load('story');
+    expect(reloadedStory?.story.chapterId).toBe('ch3');
+  });
+
+  it('migrates legacy single-slot Cozy save into multi-sanctuary store automatically', () => {
+    const legacyCozy = createNewSave('cozy');
+    localStorage.setItem('oddlings.save.cozy', JSON.stringify(legacyCozy));
+    const list = cozyLifeSaveService.listSanctuaries();
+    expect(list.length).toBe(1);
+    expect(list[0].environment).toBe('meadow');
   });
 });

@@ -14,9 +14,19 @@ export function getRelationship(save: SaveData, a: string, b: string): number {
   return save.relationships[pairKey(a, b)] ?? 0;
 }
 
-/** Mutates the given save draft. */
-export function addRelationship(save: SaveData, a: string, b: string, amount: number): void {
-  if (a === b) return;
+/** Mutates the given save draft and reports whether a relationship milestone was crossed. */
+export function addRelationship(
+  save: SaveData,
+  a: string,
+  b: string,
+  amount: number,
+): { prevLevel: RelationshipLevel; nextLevel: RelationshipLevel; crossed: boolean } {
+  if (a === b) return { prevLevel: 'Strangers', nextLevel: 'Strangers', crossed: false };
   const k = pairKey(a, b);
-  save.relationships[k] = Math.max(0, Math.min(100, (save.relationships[k] ?? 0) + amount));
+  const prevVal = save.relationships[k] ?? 0;
+  const nextVal = Math.max(0, Math.min(100, prevVal + amount));
+  save.relationships[k] = nextVal;
+  const prevLevel = relationshipLevel(prevVal);
+  const nextLevel = relationshipLevel(nextVal);
+  return { prevLevel, nextLevel, crossed: prevLevel !== nextLevel && nextVal > prevVal };
 }

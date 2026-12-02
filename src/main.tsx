@@ -9,6 +9,7 @@ import './styles/tokens.css';
 import './styles/hud.css';
 import './styles/panels.css';
 import './styles/title.css';
+import './styles/home.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

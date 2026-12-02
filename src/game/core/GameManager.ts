@@ -1,26 +1,38 @@
-import { createNewSave, gameStore, getSave, getUI, initialUI, updateSave, updateUI } from './GameState';
+import { createNewSave, gameStore, getSave, getUI, initialUI, updateSave, updateUI, pushToast } from './GameState';
 import { runtime } from './Runtime';
 import { saveService } from '../../services/saveService';
+import { cozyLifeSaveService } from '../../services/cozyLifeSaveService';
 import { requestSave, saveNow } from './autosave';
 import { initStory, restoreStory, checkReach } from '../story/StoryManager';
-import { ensureStoryEgg } from '../eggs/EggManager';
-import { syncAgents, primeGrowthStages, tickCreatures, worldCreatures } from '../creatures/CreatureManager';
+import { ensureStoryEgg, beginHatch, findEggByDefinition } from '../eggs/EggManager';
+import { createStoryEgg } from '../eggs/EggFactory';
+import { syncAgents, primeGrowthStages, tickCreatures, worldCreatures, checkGrowthMilestone } from '../creatures/CreatureManager';
 import { clearPresenter, pump } from '../story/StoryPresenter';
 import { audio } from '../../services/audioService';
 import { updateInteractions, buildPois } from '../world/InteractionSystem';
 import { updateHatching } from '../eggs/EggHatchingController';
 import { updateLeader, updateCompanion, type BehaviorContext, type PointOfInterest } from '../creatures/CreatureBehavior';
-import { consumeBowlFood } from '../habitat/HabitatManager';
+import { consumeBowlFood, establishCozySanctuaryHabitat, clearHabitatHistory } from '../habitat/HabitatManager';
 import { areaAt, surfaceAt, POND, streamX } from '../world/WorldManager';
-import { AREAS } from '../../data/worldAreas';
+import { AREAS, GATES } from '../../data/worldAreas';
 import { events } from '../../services/eventService';
-import { pushToast } from './GameState';
 import { addJournal } from '../story/JournalManager';
 import { OPENING_DURATION } from '../world/CameraController';
-import { beginHatch, findEggByDefinition } from '../eggs/EggManager';
 import { currentObjective } from '../story/ObjectiveManager';
 import { getChapter } from '../../data/chapters';
-import type { SaveData } from '../../types/save';
+import { nextTimePreset } from '../../three/lighting/dayNight';
+import { createInitialCozyWishes, stepTimeOfDay } from '../cozy/CozyManager';
+import { applyOfflineProgression, nextWeather } from '../cozy/CozySimulation';
+import { COZY_WILD_EGG_IDS } from '../cozy/CozyDiscoveryManager';
+import { SANCTUARY_ENVIRONMENTS, WEATHER_LABELS } from '../../data/sanctuaries';
+import { nextId } from './GameState';
+import type {
+  ActiveSanctuaryEnvironment,
+  SanctuaryTheme,
+  SaveData,
+  SaveMode,
+  StarterEggChoice,
+} from '../../types/save';
 
 /** Opening cinematic clock (seconds). */
 export const cinematic = { time: 0, active: false };
@@ -33,21 +45,101 @@ function resetRuntime(): void {
   runtime.camera.yaw = 0;
   runtime.camera.pitch = 0.42;
   runtime.camera.distance = 6.5;
+  runtime.camera.panX = 0;
+  runtime.camera.panZ = 0;
+  clearHabitatHistory();
   clearPresenter();
 }
 
 function applyAudioSettings(): void {
   const st = getSave().settings;
-  audio.setVolumes({ master: st.master, music: st.music, ambience: st.ambience, sfx: st.sfx });
+  const muted = getUI().muted;
+  audio.setVolumes({ master: muted ? 0 : st.master, music: st.music, ambience: st.ambience, sfx: st.sfx });
 }
 
-/** Start a brand-new adventure: the opening cinematic begins immediately. */
+export function toggleMute(): void {
+  updateUI((ui) => ({ muted: !ui.muted }));
+  applyAudioSettings();
+}
+
+export function togglePause(force?: boolean): void {
+  const ui = getUI();
+  if (ui.mode === 'title') return;
+  const next = typeof force === 'boolean' ? force : !ui.paused;
+  updateUI({ paused: next });
+}
+
+export function setSimSpeed(speed: 1 | 2): void {
+  updateUI({ simSpeed: speed });
+}
+
+export function cycleTimeOfDay(): void {
+  const next = nextTimePreset(getSave().world.timeOfDay);
+  updateSave((s) => {
+    s.world.timeOfDay = next.timeOfDay;
+  });
+  pushToast({ title: `${next.label} light`, text: 'Whispering Meadow shifts gently.', tone: 'info', icon: 'sun' }, 1800);
+  requestSave();
+}
+
+export function toggleAutoDayCycle(): void {
+  const next = !getSave().autoDayCycle;
+  updateSave((s) => {
+    s.autoDayCycle = next;
+  });
+  requestSave();
+}
+
+export function cycleWeather(): void {
+  const s = getSave();
+  if (s.mode !== 'cozy' || !s.sanctuary) return;
+  const next = nextWeather(s.sanctuary.weather);
+  updateSave((d) => {
+    if (d.sanctuary) d.sanctuary.weather = next;
+  });
+  const info = WEATHER_LABELS[next];
+  pushToast({ title: info.label, text: info.description, tone: 'info', icon: 'cloud' }, 2000);
+  requestSave();
+}
+
+export function toggleAutoWeather(): void {
+  updateSave((d) => {
+    if (d.sanctuary) d.sanctuary.autoWeather = !d.sanctuary.autoWeather;
+  });
+  requestSave();
+}
+
+export function focusCreature(id: string | null): void {
+  runtime.camera.panX = 0;
+  runtime.camera.panZ = 0;
+  updateUI({ focusCreatureId: id });
+}
+
+export function enterPhotoMode(): void {
+  const s = getSave();
+  const ui = getUI();
+  runtime.panelOpen = false;
+  updateUI({
+    mode: 'photo',
+    prompt: null,
+    careTarget: null,
+    focusCreatureId: ui.focusCreatureId ?? s.leaderId,
+  });
+}
+
+export function exitPhotoMode(): void {
+  const ui = getUI();
+  if (ui.mode === 'photo') {
+    updateUI({ mode: 'explore' });
+  }
+}
+
+/** Start a brand-new Story Adventure: the opening cinematic begins immediately. */
 export function newGame(): void {
   resetRuntime();
-  const fresh = createNewSave();
-  // keep the player's settings across new games
+  const fresh = createNewSave('story');
   fresh.settings = { ...getSave().settings };
-  gameStore.set({ save: fresh, ui: { ...initialUI, mode: 'cinematic', loaded: true } });
+  gameStore.set({ save: fresh, ui: { ...initialUI, mode: 'cinematic', loaded: true, muted: getUI().muted } });
   initStory();
   ensureStoryEgg('first_egg');
   updateSave((s) => {
@@ -58,6 +150,96 @@ export function newGame(): void {
   cinematic.time = 0;
   cinematic.active = true;
   saveService.write(getSave());
+}
+
+export interface CozySanctuarySetupConfig {
+  name: string;
+  environment: ActiveSanctuaryEnvironment;
+  theme: SanctuaryTheme;
+  starterEgg: StarterEggChoice;
+}
+
+/** Create a brand-new personalized Cozy Life sanctuary and start hatching its first Oddling. */
+export function newCozySanctuary(config: CozySanctuarySetupConfig): void {
+  resetRuntime();
+  const now = Date.now();
+  const def = SANCTUARY_ENVIRONMENTS[config.environment] ?? SANCTUARY_ENVIRONMENTS.meadow;
+  const sanctuaryName = config.name.trim().slice(0, 32) || def.name;
+  const fresh = createNewSave('cozy');
+  fresh.settings = { ...getSave().settings };
+  fresh.story.flags = {
+    trail_revealed: true,
+    home_claimed: true,
+    clues_done: true,
+    lab_unlocked: true,
+  };
+  fresh.cozyWishes = createInitialCozyWishes();
+  fresh.world.player = [...def.spawnPoint];
+  fresh.world.discoveredAreas = [def.areaId];
+  fresh.sanctuary = {
+    id: `sanc_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    name: sanctuaryName,
+    environment: config.environment,
+    theme: config.theme,
+    weather: def.defaultWeather,
+    autoWeather: true,
+    habitatHappiness: 55,
+    lastSimulatedAt: now,
+    discoveredEggs: [config.starterEgg],
+    milestoneRewards: [],
+  };
+
+  gameStore.set({ save: fresh, ui: { ...initialUI, mode: 'explore', loaded: true, muted: getUI().muted } });
+  initStory();
+  establishCozySanctuaryHabitat(config.environment);
+  for (const g of GATES) if (g.opensAt !== null) runtime.gateOpen.set(g.id, 1);
+
+  // Place starter egg right in the chosen sanctuary clearing
+  const starterEgg = ensureStoryEgg(config.starterEgg);
+  updateSave((s) => {
+    const egg = s.eggs[starterEgg.id];
+    if (egg) {
+      egg.state = 'discovered';
+      egg.position = [def.spawnPoint[0], def.spawnPoint[1]];
+      egg.areaId = def.areaId;
+    }
+  });
+
+  // Populate remaining wild Cozy eggs cleanly as hidden discoveries across the biome map
+  for (const wildDefId of COZY_WILD_EGG_IDS) {
+    if (wildDefId === config.starterEgg) continue;
+    const eggId = nextId('egg');
+    const creatureId = nextId('odd');
+    const wildEgg = createStoryEgg(wildDefId, eggId, creatureId, fresh.createdAt);
+    if (Math.hypot(wildEgg.position[0] - def.homeCenter[0], wildEgg.position[1] - def.homeCenter[1]) < 6) {
+      wildEgg.position = config.environment === 'mushroom' ? [-19.8, 30.8] : config.environment === 'crystal' ? [41.0, 56.2] : [0.5, 2.2];
+    }
+    updateSave((s) => {
+      s.eggs[eggId] = wildEgg;
+    });
+  }
+
+  addJournal({
+    kind: 'story',
+    title: `Founded ${sanctuaryName}`,
+    text: `You settled into ${def.name}. Raise your Oddlings, decorate the sanctuary, and discover wild eggs at your own pace.`,
+  });
+
+  applyAudioSettings();
+  saveService.setActiveMode('cozy');
+  cozyLifeSaveService.setActiveSanctuaryId(fresh.sanctuary.id);
+  saveService.write(getSave());
+  beginHatch(starterEgg.id, { opening: true });
+}
+
+/** Backwards-compatible wrapper for launching a Cozy sanctuary directly (e.g., ?autostart=1&mode=cozy). */
+export function newCozyGame(starterChoice: StarterEggChoice = 'first_egg'): void {
+  newCozySanctuary({
+    name: 'Meadow Sanctuary',
+    environment: 'meadow',
+    theme: 'moss_cream',
+    starterEgg: starterChoice,
+  });
 }
 
 export function skipOpening(): void {
@@ -72,28 +254,46 @@ function finishOpening(): void {
   if (egg) beginHatch(egg.id, { opening: true });
 }
 
-/** Load the saved adventure (Continue). */
-export function continueGame(): boolean {
-  const loaded = saveService.load();
+/** Load the saved adventure (Continue) for the requested or active mode. */
+export function continueGame(mode?: SaveMode, sanctuaryId?: string): boolean {
+  const loaded =
+    mode === 'cozy' && sanctuaryId ? cozyLifeSaveService.loadSanctuary(sanctuaryId) : saveService.load(mode);
   if (!loaded) return false;
   startFromSave(loaded);
   return true;
 }
 
-export function startFromSave(save: SaveData): void {
+export function startFromSave(rawSave: SaveData): void {
   resetRuntime();
-  // Recover from a reload during a hatching animation: the creature already exists (unnamed).
+  let save = rawSave;
+  let offlineMinutes = 0;
+  let offlineGrew: string[] = [];
+
+  if (save.mode === 'cozy') {
+    const offline = applyOfflineProgression(save, Date.now());
+    save = offline.save;
+    offlineMinutes = offline.elapsedMinutes;
+    offlineGrew = offline.grewIds;
+    if (save.sanctuary) cozyLifeSaveService.setActiveSanctuaryId(save.sanctuary.id);
+  }
+
   for (const egg of Object.values(save.eggs)) {
     if (egg.state === 'hatching') egg.state = save.creatures[egg.creatureId] ? 'hatching' : 'discovered';
   }
-  gameStore.set({ save, ui: { ...initialUI, mode: 'explore', loaded: true } });
+  saveService.setActiveMode(save.mode ?? 'story');
+  gameStore.set({ save, ui: { ...initialUI, mode: 'explore', loaded: true, muted: getUI().muted } });
   initStory();
-  // The prologue may have been interrupted before the first egg hatched.
-  const first = findEggByDefinition('first_egg') ?? ensureStoryEgg('first_egg');
-  if (first.state === 'hidden') updateSave((s) => { s.eggs[first.id].state = 'discovered'; });
-  restoreStory();
+  if (save.mode === 'cozy') {
+    for (const g of GATES) if (g.opensAt !== null) runtime.gateOpen.set(g.id, 1);
+    saveService.write(getSave());
+  } else {
+    const first = findEggByDefinition('first_egg') ?? ensureStoryEgg('first_egg');
+    if (first.state === 'hidden') updateSave((s) => { s.eggs[first.id].state = 'discovered'; });
+    restoreStory();
+  }
   syncAgents();
   primeGrowthStages();
+  for (const id of offlineGrew) checkGrowthMilestone(id);
   applyAudioSettings();
   const s = getSave();
   const leader = s.leaderId ? runtime.agents.get(s.leaderId) : null;
@@ -102,13 +302,31 @@ export function startFromSave(save: SaveData): void {
   if (pendingName) {
     const egg = s.eggs[pendingName.eggId];
     updateUI({ mode: 'hatching', hatch: { eggId: pendingName.eggId, startedAt: Date.now(), skipRequested: false, opening: egg?.definitionId === 'first_egg' } });
-    runtime.hatchTime = 1000; // jump straight to the reveal; nothing is replayed or duplicated
+    runtime.hatchTime = 1000;
   } else if (!s.leaderId) {
-    // no creature yet: replay the opening hatch
-    newGameFromPrologue();
+    if (s.mode === 'cozy') {
+      const starter = Object.values(s.eggs).find((e) => e.state !== 'hatched');
+      if (starter) beginHatch(starter.id, { opening: true });
+    } else {
+      newGameFromPrologue();
+    }
   }
-  pushToast({ title: 'Welcome back!', text: `${getChapter(s.story.chapterId).subtitle}: ${getChapter(s.story.chapterId).title}`, tone: 'info', icon: 'book' }, 3200);
-  window.setTimeout(pump, 400);
+  const subtitle =
+    s.mode === 'cozy'
+      ? offlineMinutes >= 5
+        ? 'Your Oddlings rested & grew while you were away.'
+        : SANCTUARY_ENVIRONMENTS[s.sanctuary?.environment ?? 'meadow']?.name ?? 'Cozy Life Sanctuary'
+      : `${getChapter(s.story.chapterId).subtitle}: ${getChapter(s.story.chapterId).title}`;
+  pushToast(
+    {
+      title: s.mode === 'cozy' ? `Welcome back to ${s.sanctuary?.name ?? 'your sanctuary'}!` : 'Welcome back!',
+      text: subtitle,
+      tone: 'info',
+      icon: 'book',
+    },
+    3400,
+  );
+  if (s.mode !== 'cozy') window.setTimeout(pump, 400);
 }
 
 function newGameFromPrologue(): void {
@@ -117,13 +335,14 @@ function newGameFromPrologue(): void {
   updateUI({ mode: 'cinematic' });
 }
 
-export function resetProgress(): void {
-  saveService.clear();
+export function resetProgress(mode?: SaveMode): void {
+  const m = mode ?? getSave().mode;
+  saveService.clear(m);
   resetRuntime();
   const settings = getSave().settings;
-  const fresh = createNewSave();
+  const fresh = createNewSave(m);
   fresh.settings = settings;
-  gameStore.set({ save: fresh, ui: { ...initialUI } });
+  gameStore.set({ save: fresh, ui: { ...initialUI, muted: getUI().muted } });
 }
 
 export function importSave(save: SaveData): void {
@@ -135,7 +354,7 @@ export function quitToTitle(): void {
   saveNow();
   resetRuntime();
   cinematic.active = false;
-  updateUI({ ...initialUI, mode: 'title' });
+  updateUI({ ...initialUI, mode: 'title', muted: getUI().muted });
 }
 
 // ───────────────────────────── main update ─────────────────────────────
@@ -145,27 +364,57 @@ let poiTimer = 0;
 let pois: PointOfInterest[] = [];
 let periodicSave = 0;
 let waterTimer = 0;
+let dayCycleAccum = 0;
+let weatherAccum = 0;
 
 export function gameUpdate(dt: number, moveX: number, moveZ: number): void {
-  runtime.time += dt;
   const ui = getUI();
-  if (ui.mode === 'title') return;
+  if (ui.mode === 'title' || ui.paused) return;
+  const simDt = ui.mode === 'explore' || ui.mode === 'placing' || ui.mode === 'photo' ? dt * ui.simSpeed : dt;
+  runtime.time += simDt;
 
   if (cinematic.active) {
-    cinematic.time += dt;
+    cinematic.time += simDt;
     if (cinematic.time >= OPENING_DURATION) finishOpening();
   }
-  updateHatching(dt);
+  updateHatching(simDt);
 
   // gates opening animation
-  for (const [id, v] of runtime.gateOpen) if (v > 0 && v < 1) runtime.gateOpen.set(id, Math.min(1, v + dt * 0.35));
+  for (const [id, v] of runtime.gateOpen) if (v > 0 && v < 1) runtime.gateOpen.set(id, Math.min(1, v + simDt * 0.35));
 
   const s = getSave();
-  if (ui.mode !== 'explore' && ui.mode !== 'placing') {
-    // keep companions breathing during cinematics but frozen in place
+  if (ui.mode !== 'explore' && ui.mode !== 'placing' && ui.mode !== 'photo') {
     return;
   }
-  poiTimer -= dt;
+
+  // In photo mode, keyboard axes gently pan camera instead of steering the leader
+  if (ui.mode === 'photo' && (Math.abs(moveX) > 0.05 || Math.abs(moveZ) > 0.05)) {
+    runtime.camera.panX = Math.max(-7, Math.min(7, runtime.camera.panX + moveX * simDt * 3.2));
+    runtime.camera.panZ = Math.max(-7, Math.min(7, runtime.camera.panZ + moveZ * simDt * 3.2));
+  }
+
+  if (s.autoDayCycle) {
+    dayCycleAccum += simDt;
+    if (dayCycleAccum >= 0.4) {
+      const step = dayCycleAccum;
+      dayCycleAccum = 0;
+      updateSave((d) => {
+        d.world.timeOfDay = stepTimeOfDay(d.world.timeOfDay, step);
+      });
+    }
+  }
+
+  if (s.mode === 'cozy' && s.sanctuary?.autoWeather) {
+    weatherAccum += simDt;
+    if (weatherAccum >= 180) {
+      weatherAccum = 0;
+      updateSave((d) => {
+        if (d.sanctuary) d.sanctuary.weather = nextWeather(d.sanctuary.weather);
+      });
+    }
+  }
+
+  poiTimer -= simDt;
   if (poiTimer <= 0) {
     pois = buildPois();
     poiTimer = 1;
@@ -177,8 +426,8 @@ export function gameUpdate(dt: number, moveX: number, moveZ: number): void {
     chapter: s.story.chapterId,
     leader,
     pois,
-    moveX,
-    moveZ,
+    moveX: ui.mode === 'photo' ? 0 : moveX,
+    moveZ: ui.mode === 'photo' ? 0 : moveZ,
     controlsEnabled,
     onEatAtBowl: consumeBowlFood,
   };
@@ -186,15 +435,15 @@ export function gameUpdate(dt: number, moveX: number, moveZ: number): void {
   for (const c of worldCreatures()) {
     const a = runtime.agents.get(c.id);
     if (!a) continue;
-    if (c.id === s.leaderId) updateLeader(a, c, dt, ctx);
-    else updateCompanion(a, c, dt, ctx, list);
+    if (c.id === s.leaderId) updateLeader(a, c, simDt, ctx);
+    else updateCompanion(a, c, simDt, ctx, list);
     a.y = surfaceAt(a.x, a.z);
-    if (a.jump > 0) a.jump = Math.max(0, a.jump - dt * 1.6);
+    if (a.jump > 0) a.jump = Math.max(0, a.jump - simDt * 1.6);
   }
-  updateInteractions(dt);
-  tickCreatures(dt);
+  updateInteractions(simDt);
+  tickCreatures(simDt);
 
-  reachTimer -= dt;
+  reachTimer -= simDt;
   if (reachTimer <= 0 && leader) {
     reachTimer = 0.25;
     checkReach(leader.x, leader.z);
@@ -214,10 +463,10 @@ export function gameUpdate(dt: number, moveX: number, moveZ: number): void {
       requestSave(true);
     }
     const cur = currentObjective(s.story);
-    runtime.guide = cur?.guide && s.settings.showHints ? cur.guide : null;
+    runtime.guide = s.mode === 'story' && cur?.guide && s.settings.showHints ? cur.guide : null;
   }
 
-  waterTimer -= dt;
+  waterTimer -= simDt;
   if (waterTimer <= 0 && leader) {
     waterTimer = 0.5;
     const dp = Math.hypot(leader.x - POND.x, leader.z - POND.z) - POND.r;
@@ -225,7 +474,7 @@ export function gameUpdate(dt: number, moveX: number, moveZ: number): void {
     audio.setWater(Math.max(0, 1 - Math.min(dp, ds) / 9));
   }
 
-  periodicSave += dt;
+  periodicSave += simDt;
   if (periodicSave > 30) {
     periodicSave = 0;
     requestSave();

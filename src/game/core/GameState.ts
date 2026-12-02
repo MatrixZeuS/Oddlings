@@ -1,9 +1,10 @@
-import type { SaveData, Settings } from '../../types/save';
+import type { SaveData, SaveMode, Settings } from '../../types/save';
 import type { ChapterId } from '../../types/story';
 import type { HabitatItemId } from '../../types/habitat';
 import { createStore, useStoreSlice } from './store';
+import { createInitialCozyWishes } from '../cozy/CozyManager';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 3;
 
 export const DEFAULT_SETTINGS: Settings = {
   master: 0.8,
@@ -18,24 +19,51 @@ export const DEFAULT_SETTINGS: Settings = {
   showHints: true,
 };
 
-export function createNewSave(): SaveData {
+export function createNewSave(mode: SaveMode = 'story'): SaveData {
   const now = Date.now();
   return {
     version: SAVE_VERSION,
+    mode,
+    autoDayCycle: mode === 'cozy',
     createdAt: now,
     updatedAt: now,
-    story: { chapterId: 'prologue', completedObjectives: [], objectiveProgress: {}, flags: {}, completedChapters: [] },
+    story: { chapterId: mode === 'cozy' ? 'ch5' : 'prologue', completedObjectives: [], objectiveProgress: {}, flags: {}, completedChapters: [] },
     creatures: {},
     creatureOrder: [],
     leaderId: null,
     eggs: {},
-    inventory: { sweetberry: 0, moonpetal: 0, wildseed: 0, crystal_shard: 0, sunstone: 0, cloud_bloom: 0 },
+    inventory: {
+      sweetberry: mode === 'cozy' ? 4 : 0,
+      moonpetal: mode === 'cozy' ? 1 : 0,
+      wildseed: mode === 'cozy' ? 1 : 0,
+      crystal_shard: 0,
+      sunstone: 0,
+      cloud_bloom: 0,
+      soft_moss: mode === 'cozy' ? 1 : 0,
+      starlight_dust: 0,
+    },
     collected: {},
     habitat: { established: false, unlockedItems: [], objects: [] },
     relationships: {},
     world: { discoveredAreas: [], player: [0, 0.8], heading: 0, timeOfDay: 0.32 },
     journal: [],
     breedingHistory: [],
+    cozyWishes: mode === 'cozy' ? createInitialCozyWishes() : undefined,
+    sanctuary:
+      mode === 'cozy'
+        ? {
+            id: `sanc_${now.toString(36)}`,
+            name: 'Whispering Sanctuary',
+            environment: 'meadow',
+            theme: 'moss_cream',
+            weather: 'sunshine',
+            autoWeather: true,
+            habitatHappiness: 48,
+            lastSimulatedAt: now,
+            discoveredEggs: [],
+            milestoneRewards: [],
+          }
+        : undefined,
     settings: { ...DEFAULT_SETTINGS },
     idCounter: 1,
   };
@@ -57,7 +85,7 @@ export interface StoryDialog {
   onCloseEvent?: string;
 }
 
-export type GameMode = 'title' | 'cinematic' | 'explore' | 'hatching' | 'placing';
+export type GameMode = 'title' | 'cinematic' | 'explore' | 'hatching' | 'placing' | 'photo';
 
 export interface HatchSession {
   eggId: string;
@@ -69,6 +97,9 @@ export interface HatchSession {
 
 export interface UIState {
   mode: GameMode;
+  paused: boolean;
+  simSpeed: 1 | 2;
+  muted: boolean;
   hatch: HatchSession | null;
   hatchStage: string;
   caption: string | null;
@@ -78,7 +109,9 @@ export interface UIState {
   dialog: StoryDialog | null;
   prompt: { id: string; label: string; verb: string; secondary?: string[] } | null;
   careTarget: string | null;
-  placing: { itemId: HabitatItemId; moveUid?: string } | null;
+  placing: { itemId: HabitatItemId; moveUid?: string; scale?: number } | null;
+  gridSnap: boolean;
+  focusCreatureId: string | null;
   toasts: Toast[];
   fade: number; // 0..1 full-screen fade (rest / transitions)
   loaded: boolean;
@@ -88,6 +121,9 @@ export interface UIState {
 
 export const initialUI: UIState = {
   mode: 'title',
+  paused: false,
+  simSpeed: 1,
+  muted: false,
   hatch: null,
   hatchStage: '',
   caption: null,
@@ -98,6 +134,8 @@ export const initialUI: UIState = {
   prompt: null,
   careTarget: null,
   placing: null,
+  gridSnap: false,
+  focusCreatureId: null,
   toasts: [],
   fade: 0,
   loaded: false,

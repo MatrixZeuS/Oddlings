@@ -112,6 +112,8 @@ export interface CollectibleSpawn {
   activeFrom: ChapterId;
   /** minutes before it grows back */
   respawn: number;
+  /** optional mode restriction */
+  cozyOnly?: boolean;
 }
 
 export const COLLECTIBLE_SPAWNS: CollectibleSpawn[] = [
@@ -133,6 +135,11 @@ export const COLLECTIBLE_SPAWNS: CollectibleSpawn[] = [
   { id: 'sun_2', item: 'sunstone', x: 13.8, z: 0.6, activeFrom: 'ch3', respawn: 8 },
   { id: 'cloud_1', item: 'cloud_bloom', x: -36.5, z: 41, activeFrom: 'ch3', respawn: 8 },
   { id: 'cloud_2', item: 'cloud_bloom', x: -38, z: 44, activeFrom: 'ch3', respawn: 8 },
+  { id: 'moss_1', item: 'soft_moss', x: -5.2, z: 14.2, activeFrom: 'ch3', respawn: 5 },
+  { id: 'moss_2', item: 'soft_moss', x: -9.8, z: 32.0, activeFrom: 'ch3', respawn: 5 },
+  { id: 'moss_3', item: 'soft_moss', x: -1.8, z: 3.4, activeFrom: 'ch3', respawn: 5 },
+  { id: 'star_1', item: 'starlight_dust', x: -24.8, z: 62.6, activeFrom: 'ch4', respawn: 7 },
+  { id: 'star_2', item: 'starlight_dust', x: -18.8, z: 64.2, activeFrom: 'ch4', respawn: 7 },
 ];
 
 /** The glowing trail revealed by investigating the fallen tree */

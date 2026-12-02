@@ -11,7 +11,7 @@ import { EggsLayer } from './EggsLayer';
 import { Collectibles } from './Collectibles';
 import { HabitatLayer } from './HabitatLayer';
 import { GameLoopAndCamera } from './CameraRig';
-import { AmbientParticles, Fireflies, GlowTrail, GuideBeacon } from '../particles/Particles';
+import { AmbientParticles, Fireflies, GlowTrail, GuideBeacon, WeatherParticles } from '../particles/Particles';
 import { getSave, getUI, useGame } from '../../game/core/GameState';
 import { runtime } from '../../game/core/Runtime';
 import { confirmPlacement } from '../../game/habitat/HabitatBuilder';
@@ -34,10 +34,35 @@ export function GameCanvas() {
     <Canvas
       className="game-canvas"
       shadows={profile.shadows ? { type: THREE.PCFShadowMap } : false}
+import { isSoftwareGl } from '../utils/webgl';
+
+export function detectLowEnd(): boolean {
+  if (typeof window === 'undefined') return false;
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+  return coarse || window.innerWidth < 820 || (navigator.hardwareConcurrency ?? 8) <= 4;
+}
+
+export function GameCanvas() {
+  const quality = useGame((s) => s.save.settings.quality);
+  const swGl = useMemo(() => isSoftwareGl(), []);
+  const low = quality === 'low' || (quality === 'auto' && detectLowEnd());
+  const useShadows = !low && !swGl;
+  runtime.lowQuality = low || swGl;
+  const [dprCap, setDprCap] = useState(swGl ? 1 : low ? 1.25 : 2);
+  const dpr = useMemo<[number, number]>(
+    () => (swGl ? [1, 1] : [1, Math.min(dprCap, window.devicePixelRatio || 1)]),
+    [dprCap, swGl],
+  );
+  return (
+    <Canvas
+      className="game-canvas"
+      frameloop={swGl ? 'demand' : 'always'}
+      shadows={useShadows ? { type: THREE.PCFSoftShadowMap } : false}
       dpr={dpr}
-      gl={{ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false }}
+      gl={{ antialias: !swGl && !low, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false }}
       camera={{ fov: 50, near: 0.05, far: 400, position: [-5.6, 0.55, -9.4] }}
       onCreated={({ gl }) => {
+        gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
       }}
@@ -49,6 +74,17 @@ export function GameCanvas() {
         <Terrain segments={profile.terrainSegments} onGroundClick={onGroundClick} onGroundMove={onGroundMove} />
         <Suspense fallback={null}>
           <Vegetation density={profile.foliage} />
+      {!swGl && (
+        <PerformanceMonitor
+          onDecline={() => setDprCap((d) => Math.max(1, d - 0.25))}
+          onIncline={() => setDprCap((d) => Math.min(low ? 1.5 : 2, d + 0.25))}
+        />
+      )}
+      <Suspense fallback={null}>
+        <Lighting shadows={useShadows} mapSize={low ? 1024 : 2048} />
+        <Terrain segments={swGl ? 96 : low ? 140 : 230} onGroundClick={onGroundClick} onGroundMove={onGroundMove} />
+        <Suspense fallback={null}>
+          <Vegetation density={swGl ? 0.3 : low ? 0.5 : 1} />
         </Suspense>
         <Suspense fallback={null}>
           <Landmarks />
@@ -69,6 +105,14 @@ export function GameCanvas() {
         <ClickMarker />
         <GameLoopAndCamera />
         {profile.post && <PostFX profile={profile} />}
+        <AmbientParticles count={swGl ? 45 : low ? 70 : 160} />
+        <WeatherParticles lowQuality={low || swGl} />
+        <Fireflies center={[-27, 38]} radius={8} count={swGl ? 14 : low ? 22 : 45} color="#C9B6FF" />
+        <Fireflies center={[35, 50]} radius={7} count={swGl ? 10 : low ? 16 : 30} color="#9FF5FF" />
+        <Fireflies center={[-22, 62]} radius={7} count={swGl ? 10 : low ? 14 : 24} color="#FFD58A" />
+        <ClickMarker />
+        <GameLoopAndCamera />
+        {useShadows && <PostFX />}
       </Suspense>
     </Canvas>
   );
@@ -84,7 +128,7 @@ function onGroundClick(p: THREE.Vector3): void {
   }
   if (ui.mode !== 'explore' || runtime.panelOpen || ui.dialog || runtime.camera.dragging) return;
   if (!getSave().settings.clickToMove) return;
-  if (!isWalkable(p.x, p.z, 0.2, getSave().story.chapterId)) return;
+  if (!isWalkable(p.x, p.z, 0.2, getSave().story.chapterId, [], getSave().mode)) return;
   runtime.input.clickTarget = [p.x, p.z];
   clickFx.x = p.x;
   clickFx.z = p.z;

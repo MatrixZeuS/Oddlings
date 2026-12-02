@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSave, useGame } from '../../game/core/GameState';
 import { confirmName } from '../../game/creatures/CreatureManager';
 import { randomName } from '../../game/creatures/CreatureFactory';
+import { defaultEggNameSuggestion } from '../../game/cozy/CozyManager';
 import { isNameTaken } from '../../game/eggs/EggManager';
 import { describeGenome, sourceLabel, specialInfo } from '../../game/genetics/GeneticTraits';
 import { PERSONALITIES } from '../../data/personalities';
@@ -23,7 +24,15 @@ export function RevealCard() {
   const [name, setName] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const suggestion = useMemo(() => randomName(Object.values(getSave().creatures).map((x) => x.name)), [reveal?.creatureId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suggestion = useMemo(() => {
+    const s = getSave();
+    const creature = reveal ? s.creatures[reveal.creatureId] : null;
+    const egg = creature ? s.eggs[creature.eggId] : undefined;
+    const taken = Object.values(s.creatures)
+      .filter((x) => x.named)
+      .map((x) => x.name);
+    return defaultEggNameSuggestion(egg?.definitionId, taken, s.mode ?? 'story', randomName);
+  }, [reveal?.creatureId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     setName('');
     setErr(null);

@@ -28,7 +28,8 @@ function Spawn({ spawn }: { spawn: CollectibleSpawn }) {
   const glow = useRef<THREE.Sprite>(null);
   const y = heightAt(spawn.x, spawn.z);
   const chapter = useGame((s) => s.save.story.chapterId);
-  const unlocked = chapterAtLeast(chapter, spawn.activeFrom);
+  const mode = useGame((s) => s.save.mode);
+  const unlocked = mode === 'cozy' || chapterAtLeast(chapter, spawn.activeFrom);
   useFrame(({ clock }, dt) => {
     const g = item.current;
     if (!g) return;
@@ -158,6 +159,38 @@ export function ItemModel({ item }: { item: CollectibleSpawn['item'] }) {
             <mesh key={i} position={[x, yy, z]}>
               <sphereGeometry args={[r, 10, 8]} />
               <meshStandardMaterial color="#FFFFFF" emissive="#E6F0FF" emissiveIntensity={0.4} roughness={0.9} />
+            </mesh>
+          ))}
+        </group>
+      );
+    case 'soft_moss':
+      return (
+        <group>
+          <mesh position={[0, 0.08, 0]} scale={[0.18, 0.09, 0.16]} castShadow>
+            <sphereGeometry args={[1, 14, 10]} />
+            <meshStandardMaterial color="#76AD7D" roughness={0.95} emissive="#3E6E46" emissiveIntensity={0.2} />
+          </mesh>
+          <mesh position={[0.09, 0.11, 0.04]} scale={[0.1, 0.065, 0.09]} castShadow>
+            <sphereGeometry args={[1, 12, 8]} />
+            <meshStandardMaterial color="#9ED496" roughness={0.95} />
+          </mesh>
+          <mesh position={[-0.07, 0.14, -0.02]}>
+            <sphereGeometry args={[0.03, 8, 6]} />
+            <meshBasicMaterial color="#E6FCD1" toneMapped={false} />
+          </mesh>
+        </group>
+      );
+    case 'starlight_dust':
+      return (
+        <group position={[0, 0.24, 0]}>
+          <mesh scale={[0.11, 0.11, 0.11]} rotation={[0.4, 0.6, 0]} castShadow>
+            <octahedronGeometry args={[1, 0]} />
+            <meshStandardMaterial color="#FFE8A3" emissive="#FFD56B" emissiveIntensity={1.0} roughness={0.25} />
+          </mesh>
+          {[[0.11, 0.09, 0.02, 0.035], [-0.1, -0.05, 0.06, 0.03], [0.02, 0.14, -0.08, 0.028]].map(([x, yy, z, r], i) => (
+            <mesh key={i} position={[x, yy, z]}>
+              <sphereGeometry args={[r, 8, 6]} />
+              <meshBasicMaterial color={i === 1 ? '#D9CEF1' : '#FFF7D6'} toneMapped={false} />
             </mesh>
           ))}
         </group>

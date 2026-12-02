@@ -156,3 +156,77 @@ export function GuideBeacon() {
     </group>
   );
 }
+
+/** Cozy sanctuary weather particles: gentle rain streaks or drifting pastel breeze petals. */
+export function WeatherParticles({ lowQuality }: { lowQuality: boolean }) {
+  const mode = useGame((s) => s.save.mode);
+  const weather = useGame((s) => (s.save.mode === 'cozy' ? s.save.sanctuary?.weather ?? 'sunshine' : 'sunshine'));
+  const count = lowQuality ? 40 : 100;
+  const ref = useRef<THREE.Points>(null);
+
+  const data = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const seeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 26;
+      pos[i * 3 + 1] = Math.random() * 8 + 1;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 26;
+      seeds[i] = Math.random() * 100;
+    }
+    return { pos, seeds };
+  }, [count]);
+
+  useFrame(({ clock, camera }, dt) => {
+    const p = ref.current;
+    if (!p || mode !== 'cozy' || weather === 'sunshine') return;
+    const arr = (p.geometry.getAttribute('position') as THREE.BufferAttribute).array as Float32Array;
+    const t = clock.elapsedTime;
+    const cx = camera.position.x;
+    const cz = camera.position.z;
+    for (let i = 0; i < count; i++) {
+      const s = data.seeds[i];
+      let x = arr[i * 3];
+      let y = arr[i * 3 + 1];
+      let z = arr[i * 3 + 2];
+      if (weather === 'rain') {
+        x += dt * 0.8;
+        y -= dt * 7.2;
+        z += dt * 0.4;
+      } else {
+        // breeze: drifting pastel petals & leaves
+        x += dt * (1.8 + Math.sin(t * 0.6 + s) * 0.6);
+        y += Math.sin(t * 1.4 + s) * dt * 0.45 - dt * 0.35;
+        z += dt * (0.9 + Math.cos(t * 0.5 + s) * 0.5);
+      }
+      if (x - cx > 13) x -= 26;
+      if (x - cx < -13) x += 26;
+      if (z - cz > 13) z -= 26;
+      if (z - cz < -13) z += 26;
+      const g = heightAt(x, z);
+      if (y < g + 0.1) y = g + 6.5 + (s % 2.5);
+      if (y > g + 9) y = g + 0.6;
+      arr[i * 3] = x;
+      arr[i * 3 + 1] = y;
+      arr[i * 3 + 2] = z;
+    }
+    p.geometry.getAttribute('position').needsUpdate = true;
+  });
+
+  if (mode !== 'cozy' || weather === 'sunshine') return null;
+  const isRain = weather === 'rain';
+  return (
+    <points ref={ref} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[data.pos, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={isRain ? 0.14 : 0.18}
+        map={softDotTexture()}
+        color={isRain ? '#CBE7F5' : '#F4C6D7'}
+        transparent
+        opacity={isRain ? 0.65 : 0.85}
+        depthWrite={false}
+      />
+    </points>
+  );
+}

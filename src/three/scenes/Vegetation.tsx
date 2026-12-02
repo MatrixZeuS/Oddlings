@@ -265,7 +265,22 @@ export function Vegetation({ density }: { density: number }) {
   const bushMat = useMemo(() => new THREE.MeshLambertMaterial(), []);
   const rockGeo = useMemo(() => new THREE.DodecahedronGeometry(1, 1), []);
   const rockMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#B9B7AE', roughness: 0.95, flatShading: true }), []);
-
+  const blobMat = useMemo(() => withWind(new THREE.MeshStandardMaterial({ roughness: 0.85 }), 0.06, 3), []);
+  const bushMat = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.9 }), []);
+  const rockGeo = useMemo(() => {
+    const g = new THREE.IcosahedronGeometry(1, 2);
+    const pos = g.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const n = 1 + 0.11 * Math.sin(x * 3.2 + z * 2.4) * Math.cos(y * 3.1);
+      pos.setXYZ(i, x * n, y * n * 0.88, z * n);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  const rockMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#B9B7AE', roughness: 0.92 }), []);
   const gRef = useRef<THREE.InstancedMesh>(null);
   const fRef = useRef<THREE.InstancedMesh>(null);
   const sRef = useRef<THREE.InstancedMesh>(null);

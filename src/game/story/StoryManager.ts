@@ -10,6 +10,7 @@ import { addJournal } from './JournalManager';
 import { requestSave } from '../core/autosave';
 import { grantGrowthToAll } from '../creatures/CreatureManager';
 import { audio } from '../../services/audioService';
+import { applyCozyEvent, createInitialCozyWishes } from '../cozy/CozyManager';
 
 const OBJECTIVE_GROWTH = 10;
 
@@ -44,7 +45,24 @@ let transitioning = false;
 
 /** Record progress for every incomplete objective of the current chapter, then complete what is satisfied. */
 function handle(e: GameEvent): void {
-  const story = getSave().story;
+  const save = getSave();
+  if (save.mode === 'cozy') {
+    const currentWishes = save.cozyWishes ?? createInitialCozyWishes();
+    const { wishes, completed } = applyCozyEvent(currentWishes, e);
+    if (wishes !== currentWishes) {
+      updateSave((s) => {
+        s.cozyWishes = wishes;
+      });
+      for (const w of completed) {
+        pushToast({ title: 'Cozy Wish complete!', text: w.title, tone: 'story', icon: 'check' }, 3200);
+        audio.discovery();
+        grantGrowthToAll(OBJECTIVE_GROWTH);
+        requestSave(true);
+      }
+    }
+    return;
+  }
+  const story = save.story;
   const ch = getChapter(story.chapterId);
   if (ch.sealed) return;
   const all: ObjectiveDef[] = [...ch.objectives, ...(ch.optional ?? [])];
@@ -142,7 +160,9 @@ export function initStory(): void {
 
 /** Re-apply idempotent chapter effects after loading a save. */
 export function restoreStory(): void {
-  const id = getSave().story.chapterId;
+  const save = getSave();
+  if (save.mode === 'cozy') return;
+  const id = save.story.chapterId;
   const idx = getChapter(id).index;
   for (const ch of CHAPTERS) if (ch.index <= idx) applyChapterStart(ch.id, false);
   sweep();
