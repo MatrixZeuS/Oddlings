@@ -33,6 +33,8 @@ export interface Creature {
   inheritance?: InheritanceReport;
   /** stays in the home clearing instead of following the leader */
   staysHome?: boolean;
+  /** explicit Cozy follow target ('leader' or another creature id) */
+  followTargetId?: string | null;
   /** last known world position, for persistence */
   position: [number, number];
 }
@@ -50,4 +52,5 @@ export type BehaviorState =
   | 'socializing'
   | 'following'
   | 'reacting'
+  | 'celebrating'
   | 'controlled';

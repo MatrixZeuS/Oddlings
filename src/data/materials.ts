@@ -70,6 +70,24 @@ export const MATERIALS: Record<MaterialId, MaterialDef> = {
       { gene: 'special', value: 'floaty', chance: 0.35, label: 'Cloud Puffs' },
     ],
   },
+  soft_moss: {
+    id: 'soft_moss', name: 'Soft Moss', description: 'Plush velvety moss gathered beside shaded streams and old roots.', foundIn: 'Stillwater Pond & Mossy Clearing', color: '#7FAE70', glow: '#B8DEC7', eggTint: '#C8E6C0',
+    influences: [
+      { gene: 'tail', value: 'fluffy', chance: 0.45, guaranteeAt: 2, label: 'Fluffy moss tail' },
+      { gene: 'pattern', value: 'belly', chance: 0.4, label: 'Soft belly coat' },
+      { gene: 'special', value: 'sprout', chance: 0.35, label: 'Head Sprout' },
+      { gene: 'tint', target: 'main', color: '#9CC77F', strength: 0.45, chance: 0.6, label: 'Sage green tones' },
+    ],
+  },
+  starlight_dust: {
+    id: 'starlight_dust', name: 'Starlight Dust', description: 'Shimmering twilight motes found drifting over ancient stones.', foundIn: 'The Forgotten Nest', color: '#F3E39D', glow: '#FFE8A3', eggTint: '#F5E9BD',
+    influences: [
+      { gene: 'pattern', value: 'starfreckles', chance: 0.4, guaranteeAt: 2, label: 'Starlight speckles' },
+      { gene: 'special', value: 'shimmer', chance: 0.4, guaranteeAt: 2, label: 'Shimmering Coat' },
+      { gene: 'wing', value: 'tiny', chance: 0.35, label: 'Sparkle wings' },
+      { gene: 'tint', target: 'secondary', color: '#F3E39D', strength: 0.55, chance: 0.6, label: 'Starlight highlights' },
+    ],
+  },
 };
 
 export const MATERIAL_IDS = Object.keys(MATERIALS) as MaterialId[];

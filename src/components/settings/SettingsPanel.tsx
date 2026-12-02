@@ -2,15 +2,19 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getSave, updateSave, useGame } from '../../game/core/GameState';
 import { Panel, Button, Segmented } from '../common/ui';
-import { onSettingsChanged, resetProgress, quitToTitle, importSave } from '../../game/core/GameManager';
+import { onSettingsChanged, resetProgress, quitToTitle, importSave, toggleAutoDayCycle, cycleTimeOfDay } from '../../game/core/GameManager';
 import { saveService } from '../../services/saveService';
 import { saveNow, getLastSavedAt } from '../../game/core/autosave';
+import { evaluateDayNight } from '../../three/lighting/dayNight';
 import type { Settings } from '../../types/save';
-import { Settings as Cog, Download, Upload, Save, RotateCcw, LogOut, Volume2, Monitor, Gamepad2 } from 'lucide-react';
+import { Settings as Cog, Download, Upload, Save, RotateCcw, LogOut, Volume2, Monitor, Gamepad2, Sun } from 'lucide-react';
 
 export function SettingsPanel() {
   const nav = useNavigate();
   const st = useGame((s) => s.save.settings);
+  const autoDayCycle = useGame((s) => s.save.autoDayCycle);
+  const timeOfDay = useGame((s) => s.save.world.timeOfDay);
+  const dn = evaluateDayNight(timeOfDay);
   const [confirmReset, setConfirmReset] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -67,6 +71,15 @@ export function SettingsPanel() {
               { value: 'low', label: 'Battery saver' },
             ]}
           />
+          <label className="toggle">
+            <input type="checkbox" checked={autoDayCycle} onChange={toggleAutoDayCycle} />
+            <span>Automatic Day/Night cycle</span>
+          </label>
+          <div className="btn-row">
+            <Button variant="soft" size="sm" icon={<Sun size={15} />} onClick={cycleTimeOfDay}>
+              Light: {dn.label}
+            </Button>
+          </div>
           <h4><Gamepad2 size={16} /> Controls</h4>
           <label className="toggle">
             <input type="checkbox" checked={st.clickToMove} onChange={(e) => set('clickToMove', e.target.checked)} />
@@ -82,7 +95,7 @@ export function SettingsPanel() {
           </label>
           <ul className="controls-help">
             <li><kbd>W A S D</kbd> / arrows — move · <kbd>Shift</kbd> — scamper</li>
-            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>Esc</kbd> — close</li>
+            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>P</kbd> / <kbd>Esc</kbd> — pause · <kbd>M</kbd> — mute</li>
             <li>Drag — turn camera · Scroll / pinch — zoom</li>
           </ul>
         </section>
@@ -102,7 +115,7 @@ export function SettingsPanel() {
             <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])} />
           </div>
           <div className="btn-row">
-            <Button variant="ghost" icon={<LogOut size={16} />} onClick={() => { quitToTitle(); nav('/'); }}>
+            <Button variant="ghost" icon={<LogOut size={16} />} onClick={() => { quitToTitle(); nav('/title'); }}>
               Quit to title
             </Button>
             {!confirmReset ? (
@@ -112,7 +125,7 @@ export function SettingsPanel() {
             ) : (
               <div className="confirm">
                 <span>Erase this adventure forever?</span>
-                <Button variant="danger" size="sm" onClick={() => { resetProgress(); nav('/'); }}>
+                <Button variant="danger" size="sm" onClick={() => { resetProgress(); nav('/title'); }}>
                   Yes, erase
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setConfirmReset(false)}>
@@ -122,7 +135,9 @@ export function SettingsPanel() {
             )}
           </div>
           {msg && <p className="notice">{msg}</p>}
-          <p className="muted credits">Nature props: Kenney Nature Kit (CC0). Distant islands: Shuriken Studio sky-island kits.</p>
+          <p className="muted credits">
+            3D Assets: Enchanted Wilds Free Forest, Kenney Nature Kit (CC0 1.0), Shuriken Studio Sky Islands. Audio: original Web Audio synthesizer.
+          </p>
         </section>
       </div>
     </Panel>

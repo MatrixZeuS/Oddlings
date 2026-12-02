@@ -55,5 +55,24 @@ export function ItemIcon({ item, size = 22 }: { item: ItemId; size?: number }) {
           <circle cx="16" cy="9" r="5" fill="#FFFFFF" stroke="#BFD9EA" />
         </svg>
       );
+    case 'soft_moss':
+      return (
+        <svg {...common}>
+          <ellipse cx="16" cy="21" rx="11" ry="6.5" fill="#6F9C7F" />
+          <ellipse cx="13" cy="18" rx="6.5" ry="5" fill="#8CC594" />
+          <ellipse cx="20" cy="19" rx="5.5" ry="4" fill="#A4D99F" />
+          <circle cx="11" cy="16" r="1.4" fill="#E8F9D4" />
+          <circle cx="19" cy="17" r="1.2" fill="#E8F9D4" />
+        </svg>
+      );
+    case 'starlight_dust':
+      return (
+        <svg {...common}>
+          <path d="M16 3 L18.5 11.5 L27 14 L18.5 16.5 L16 25 L13.5 16.5 L5 14 L13.5 11.5 Z" fill="#FFE8A3" stroke="#E6B94D" strokeWidth="1.1" />
+          <circle cx="24" cy="7" r="2" fill="#FFF7D6" />
+          <circle cx="8" cy="24" r="1.8" fill="#D9CEF1" />
+          <circle cx="24" cy="24" r="1.5" fill="#BFD9EA" />
+        </svg>
+      );
   }
 }

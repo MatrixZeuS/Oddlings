@@ -11,7 +11,7 @@ import { EggsLayer } from './EggsLayer';
 import { Collectibles } from './Collectibles';
 import { HabitatLayer } from './HabitatLayer';
 import { GameLoopAndCamera } from './CameraRig';
-import { AmbientParticles, Fireflies, GlowTrail, GuideBeacon } from '../particles/Particles';
+import { AmbientParticles, Fireflies, GlowTrail, GuideBeacon, WeatherParticles } from '../particles/Particles';
 import { getSave, getUI, useGame } from '../../game/core/GameState';
 import { runtime } from '../../game/core/Runtime';
 import { confirmPlacement } from '../../game/habitat/HabitatBuilder';
@@ -19,6 +19,8 @@ import { heightAt, isWalkable } from '../../game/world/WorldManager';
 import { softDotTexture } from '../materials/textures';
 import { PostFX } from './PostFX';
 import { SkyIslands } from './SkyIslands';
+
+import { isSoftwareGl } from '../utils/webgl';
 
 export function detectLowEnd(): boolean {
   if (typeof window === 'undefined') return false;
@@ -28,28 +30,40 @@ export function detectLowEnd(): boolean {
 
 export function GameCanvas() {
   const quality = useGame((s) => s.save.settings.quality);
+  const swGl = useMemo(() => isSoftwareGl(), []);
   const low = quality === 'low' || (quality === 'auto' && detectLowEnd());
-  runtime.lowQuality = low;
-  const [dprCap, setDprCap] = useState(low ? 1.25 : 2);
-  const dpr = useMemo<[number, number]>(() => [1, Math.min(dprCap, window.devicePixelRatio || 1)], [dprCap]);
+  const useShadows = !low && !swGl;
+  runtime.lowQuality = low || swGl;
+  const [dprCap, setDprCap] = useState(swGl ? 1 : low ? 1.25 : 2);
+  const dpr = useMemo<[number, number]>(
+    () => (swGl ? [1, 1] : [1, Math.min(dprCap, window.devicePixelRatio || 1)]),
+    [dprCap, swGl],
+  );
   return (
     <Canvas
       className="game-canvas"
-      shadows={!low ? { type: THREE.PCFSoftShadowMap } : false}
+      frameloop={swGl ? 'demand' : 'always'}
+      shadows={useShadows ? { type: THREE.PCFSoftShadowMap } : false}
       dpr={dpr}
-      gl={{ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false }}
+      gl={{ antialias: !swGl && !low, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false }}
       camera={{ fov: 50, near: 0.05, far: 400, position: [-5.6, 0.55, -9.4] }}
       onCreated={({ gl }) => {
+        gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
       }}
     >
-      <PerformanceMonitor onDecline={() => setDprCap((d) => Math.max(1, d - 0.25))} onIncline={() => setDprCap((d) => Math.min(low ? 1.5 : 2, d + 0.25))} />
+      {!swGl && (
+        <PerformanceMonitor
+          onDecline={() => setDprCap((d) => Math.max(1, d - 0.25))}
+          onIncline={() => setDprCap((d) => Math.min(low ? 1.5 : 2, d + 0.25))}
+        />
+      )}
       <Suspense fallback={null}>
-        <Lighting shadows={!low} mapSize={low ? 1024 : 2048} />
-        <Terrain segments={low ? 140 : 230} onGroundClick={onGroundClick} onGroundMove={onGroundMove} />
+        <Lighting shadows={useShadows} mapSize={low ? 1024 : 2048} />
+        <Terrain segments={swGl ? 96 : low ? 140 : 230} onGroundClick={onGroundClick} onGroundMove={onGroundMove} />
         <Suspense fallback={null}>
-          <Vegetation density={low ? 0.4 : 1} />
+          <Vegetation density={swGl ? 0.3 : low ? 0.5 : 1} />
         </Suspense>
         <Suspense fallback={null}>
           <Landmarks />
@@ -63,13 +77,14 @@ export function GameCanvas() {
         <CreaturesLayer />
         <GlowTrail />
         <GuideBeacon />
-        <AmbientParticles count={low ? 60 : 160} />
-        <Fireflies center={[-27, 38]} radius={8} count={low ? 20 : 45} color="#C9B6FF" />
-        <Fireflies center={[35, 50]} radius={7} count={low ? 14 : 30} color="#9FF5FF" />
-        <Fireflies center={[-22, 62]} radius={7} count={low ? 12 : 24} color="#FFD58A" />
+        <AmbientParticles count={swGl ? 45 : low ? 70 : 160} />
+        <WeatherParticles lowQuality={low || swGl} />
+        <Fireflies center={[-27, 38]} radius={8} count={swGl ? 14 : low ? 22 : 45} color="#C9B6FF" />
+        <Fireflies center={[35, 50]} radius={7} count={swGl ? 10 : low ? 16 : 30} color="#9FF5FF" />
+        <Fireflies center={[-22, 62]} radius={7} count={swGl ? 10 : low ? 14 : 24} color="#FFD58A" />
         <ClickMarker />
         <GameLoopAndCamera />
-        {!low && <PostFX />}
+        {useShadows && <PostFX />}
       </Suspense>
     </Canvas>
   );
@@ -85,7 +100,7 @@ function onGroundClick(p: THREE.Vector3): void {
   }
   if (ui.mode !== 'explore' || runtime.panelOpen || ui.dialog || runtime.camera.dragging) return;
   if (!getSave().settings.clickToMove) return;
-  if (!isWalkable(p.x, p.z, 0.2, getSave().story.chapterId)) return;
+  if (!isWalkable(p.x, p.z, 0.2, getSave().story.chapterId, [], getSave().mode)) return;
   runtime.input.clickTarget = [p.x, p.z];
   clickFx.x = p.x;
   clickFx.z = p.z;

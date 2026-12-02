@@ -18,7 +18,7 @@ export function itemColor(id: ItemId): string {
 
 /** Is a collectible currently growing at its spawn point? */
 export function isSpawnAvailable(spawn: CollectibleSpawn, save: SaveData, now = Date.now()): boolean {
-  if (!chapterAtLeast(save.story.chapterId, spawn.activeFrom)) return false;
+  if (save.mode !== 'cozy' && !chapterAtLeast(save.story.chapterId, spawn.activeFrom)) return false;
   const t = save.collected[spawn.id];
   if (!t) return true;
   return now - t > spawn.respawn * 60_000;

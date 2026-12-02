@@ -111,6 +111,81 @@ export function Terrain({ onGroundClick, onGroundMove, segments }: { onGroundCli
       />
       <Pond />
       <Stream />
+      <IslandUnderside />
+    </group>
+  );
+}
+
+function IslandUnderside() {
+  const cx = (WORLD_BOUNDS.minX + WORLD_BOUNDS.maxX) * 0.5;
+  const cz = (WORLD_BOUNDS.minZ + WORLD_BOUNDS.maxZ) * 0.5;
+  const cliffGeo = useMemo(() => {
+    const g = new THREE.CylinderGeometry(68, 22, 34, 32, 4, true);
+    const pos = g.getAttribute('position') as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    const topCol = new THREE.Color('#B59A7D');
+    const midCol = new THREE.Color('#9D826D');
+    const tipCol = new THREE.Color('#6F666C');
+    const col = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const t = (y + 17) / 34; // 0 bottom .. 1 top rim
+      const ang = Math.atan2(z, x);
+      const ridge = 1 + 0.08 * Math.sin(ang * 5 + t * 3) + 0.05 * Math.cos(ang * 9 - t * 4);
+      pos.setXYZ(i, x * ridge, y - Math.sin(ang * 3) * (1 - t) * 2.2, z * ridge);
+      col.copy(tipCol).lerp(midCol, smooth(0.15, 0.65, t)).lerp(topCol, smooth(0.65, 1.0, t));
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    return g;
+  }, []);
+
+  const clouds = useMemo(
+    () => [
+      { pos: [-78, -6, 12] as [number, number, number], s: 1.4, phase: 0.2 },
+      { pos: [82, -4, 34] as [number, number, number], s: 1.6, phase: 1.8 },
+      { pos: [-56, -8, 92] as [number, number, number], s: 1.8, phase: 3.1 },
+      { pos: [64, -5, -24] as [number, number, number], s: 1.3, phase: 4.5 },
+    ],
+    [],
+  );
+
+  const cloudRef = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    cloudRef.current?.children.forEach((ch, idx) => {
+      const c = clouds[idx];
+      if (!c) return;
+      ch.position.y = c.pos[1] + Math.sin(clock.elapsedTime * 0.25 + c.phase) * 0.9;
+    });
+  });
+
+  return (
+    <group>
+      <mesh geometry={cliffGeo} position={[cx, -14.0, cz]} scale={[1.02, 1, 0.88]}>
+        <meshStandardMaterial vertexColors roughness={0.94} metalness={0} />
+      </mesh>
+      <group ref={cloudRef}>
+        {clouds.map((c, idx) => (
+          <group key={idx} position={c.pos} scale={c.s}>
+            {[
+              [0, 0, 0, 5.2],
+              [-3.6, -0.4, 0.8, 3.8],
+              [3.9, -0.5, -0.6, 4.0],
+              [0.6, 1.2, 0.4, 3.4],
+            ].map(([x, y, z, r], j) => (
+              <mesh key={j} position={[x, y, z]} scale={[1.25, 0.72, 1]}>
+                <sphereGeometry args={[r, 14, 10]} />
+                <meshStandardMaterial color="#FAFBFD" roughness={0.95} />
+              </mesh>
+            ))}
+          </group>
+        ))}
+      </group>
     </group>
   );
 }

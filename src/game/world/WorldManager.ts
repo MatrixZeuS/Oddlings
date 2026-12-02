@@ -1,5 +1,6 @@
 import { ZONES, GATES, OBSTACLES, AREAS, BRIDGES, type Zone, type GateDef } from '../../data/worldAreas';
 import type { ChapterId } from '../../types/story';
+import type { SaveMode } from '../../types/save';
 import { chapterAtLeast } from '../../data/chapters';
 
 /** Signed distance to a zone (negative inside). */
@@ -51,8 +52,10 @@ export function streamX(z: number): number {
 }
 export const STREAM_RANGE: [number, number] = [-22, 11.5];
 
-export function isGateOpen(g: GateDef, chapter: ChapterId): boolean {
-  return g.opensAt !== null && chapterAtLeast(chapter, g.opensAt);
+export function isGateOpen(g: GateDef, chapter: ChapterId, mode: SaveMode = 'story'): boolean {
+  if (g.opensAt === null) return false;
+  if (mode === 'cozy') return true;
+  return chapterAtLeast(chapter, g.opensAt);
 }
 
 export interface ExtraObstacle {
@@ -65,19 +68,19 @@ export interface ExtraObstacle {
  * Can a creature of radius `r` stand at (x, z)?
  * `extra` lets callers add dynamic obstacles (e.g. habitat objects).
  */
-export function isWalkable(x: number, z: number, r: number, chapter: ChapterId, extra: ExtraObstacle[] = []): boolean {
+export function isWalkable(x: number, z: number, r: number, chapter: ChapterId, extra: ExtraObstacle[] = [], mode: SaveMode = 'story'): boolean {
   if (walkSd(x, z) > -r * 0.6) return false;
-  for (const g of GATES) if (!isGateOpen(g, chapter) && Math.hypot(x - g.x, z - g.z) < g.radius + r * 0.5) return false;
+  for (const g of GATES) if (!isGateOpen(g, chapter, mode) && Math.hypot(x - g.x, z - g.z) < g.radius + r * 0.5) return false;
   for (const o of OBSTACLES) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return false;
   for (const o of extra) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return false;
   return true;
 }
 
 /** Move with sliding: tries the full step, then each axis. Returns the resolved position. */
-export function resolveMove(x: number, z: number, dx: number, dz: number, r: number, chapter: ChapterId, extra: ExtraObstacle[] = []): [number, number, boolean] {
-  if (isWalkable(x + dx, z + dz, r, chapter, extra)) return [x + dx, z + dz, false];
-  if (Math.abs(dx) > 1e-5 && isWalkable(x + dx, z, r, chapter, extra)) return [x + dx, z, true];
-  if (Math.abs(dz) > 1e-5 && isWalkable(x, z + dz, r, chapter, extra)) return [x, z + dz, true];
+export function resolveMove(x: number, z: number, dx: number, dz: number, r: number, chapter: ChapterId, extra: ExtraObstacle[] = [], mode: SaveMode = 'story'): [number, number, boolean] {
+  if (isWalkable(x + dx, z + dz, r, chapter, extra, mode)) return [x + dx, z + dz, false];
+  if (Math.abs(dx) > 1e-5 && isWalkable(x + dx, z, r, chapter, extra, mode)) return [x + dx, z, true];
+  if (Math.abs(dz) > 1e-5 && isWalkable(x, z + dz, r, chapter, extra, mode)) return [x, z + dz, true];
   // try sliding along a rotated direction (helps around round obstacles)
   const len = Math.hypot(dx, dz);
   for (const ang of [0.6, -0.6, 1.2, -1.2]) {
@@ -85,19 +88,19 @@ export function resolveMove(x: number, z: number, dx: number, dz: number, r: num
     const s = Math.sin(ang);
     const rx = (dx * c - dz * s) * 0.8;
     const rz = (dx * s + dz * c) * 0.8;
-    if (len > 1e-5 && isWalkable(x + rx, z + rz, r, chapter, extra)) return [x + rx, z + rz, true];
+    if (len > 1e-5 && isWalkable(x + rx, z + rz, r, chapter, extra, mode)) return [x + rx, z + rz, true];
   }
   return [x, z, true];
 }
 
 /** Find a walkable point near (x, z), searching outward in rings. */
-export function nearestWalkable(x: number, z: number, r: number, chapter: ChapterId): [number, number] {
-  if (isWalkable(x, z, r, chapter)) return [x, z];
+export function nearestWalkable(x: number, z: number, r: number, chapter: ChapterId, mode: SaveMode = 'story'): [number, number] {
+  if (isWalkable(x, z, r, chapter, [], mode)) return [x, z];
   for (let rad = 0.5; rad < 12; rad += 0.5) {
     for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
       const px = x + Math.cos(a) * rad;
       const pz = z + Math.sin(a) * rad;
-      if (isWalkable(px, pz, r, chapter)) return [px, pz];
+      if (isWalkable(px, pz, r, chapter, [], mode)) return [px, pz];
     }
   }
   return [0, 2];

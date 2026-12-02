@@ -7,9 +7,10 @@ import { inherit, influenceProbability, type MaterialRecipe } from './Inheritanc
 import { mutationChance } from './MutationEngine';
 import { MATERIALS } from '../../data/materials';
 import { BODY_LABEL, EAR_LABEL, HORN_LABEL, PATTERN_LABEL, TAIL_LABEL, WING_LABEL } from '../../data/creatureTraits';
-import { offspringEggAppearance } from '../eggs/EggFactory';
-import { HEART_NEST_POS } from '../../data/worldAreas';
 import { speciesFor } from '../../data/creatureTypes';
+import { offspringEggAppearance } from '../eggs/EggFactory';
+import { sanctuaryAnchor } from '../cozy/CozySimulation';
+import { SANCTUARY_ENVIRONMENTS } from '../../data/sanctuaries';
 import { randomSeed } from '../../utils/random';
 import { events } from '../../services/eventService';
 import { addJournal } from '../story/JournalManager';
@@ -20,7 +21,11 @@ export const MIN_MATERIALS = 1;
 export const MAX_MATERIALS = 4;
 
 export function isLabUnlocked(): boolean {
-  return !!getSave().story.flags.lab_unlocked;
+  const s = getSave();
+  if (s.mode === 'cozy') {
+    return !!s.story.flags.lab_unlocked || s.habitat.objects.some((o) => o.itemId === 'heart_nest');
+  }
+  return !!s.story.flags.lab_unlocked;
 }
 
 export function eligibility(c: Creature): { ok: boolean; reason?: string } {
@@ -104,18 +109,21 @@ export function craftOffspringEgg(aId: string, bId: string, recipe: MaterialReci
   const result = inherit(a!, b!, recipe, seed);
   const eggId = nextId('egg');
   const creatureId = nextId('odd');
+  const anchor = sanctuaryAnchor(s);
+  const heartNestObj = s.habitat.objects.find((o) => o.itemId === 'heart_nest');
+  const nestPos: [number, number] = heartNestObj ? [heartNestObj.x, heartNestObj.z] : [...anchor.heartNest];
   const egg: EggRecord = {
     id: eggId,
     kind: 'offspring',
     definitionId: 'crafted',
     state: 'discovered',
-    position: [...HEART_NEST_POS] as [number, number],
+    position: nestPos,
     appearance: offspringEggAppearance(a!, b!, result.genome, recipe, seed),
     creatureId,
     genome: result.genome,
     personality: result.personality,
     species: speciesFor(result.genome.body),
-    areaId: 'home_clearing',
+    areaId: SANCTUARY_ENVIRONMENTS[anchor.environment]?.areaId ?? 'home_clearing',
     parentIds: [a!.id, b!.id],
     createdAt: Date.now(),
     inheritance: result.report,
@@ -125,7 +133,7 @@ export function craftOffspringEgg(aId: string, bId: string, recipe: MaterialReci
     d.eggs[eggId] = egg;
     d.breedingHistory.push({ id: nextIdLocal(), at: Date.now(), parentA: a!.id, parentB: b!.id, materials: recipe, eggId, offspringId: creatureId });
   });
-  addJournal({ kind: 'family', title: 'A new life is taking shape…', text: `${a!.name} and ${b!.name} created an egg together. It rests in the Heart Nest at home.` });
+  addJournal({ kind: 'family', title: 'A new life is taking shape…', text: `${a!.name} and ${b!.name} created an egg together. It rests in the Heart Nest at your sanctuary.` });
   events.emit({ type: 'egg_crafted', eggId });
   requestSave(true);
   return { ok: true, egg };

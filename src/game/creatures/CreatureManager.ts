@@ -5,17 +5,33 @@ import { events } from '../../services/eventService';
 import { audio } from '../../services/audioService';
 import { addJournal } from '../story/JournalManager';
 import { requestSave } from '../core/autosave';
-import { addRelationship } from './CreatureRelationships';
+import { addRelationship, type RelationshipLevel } from './CreatureRelationships';
 import { tickNeeds, needsAverage } from './CreatureNeeds';
 import { PERSONALITIES } from '../../data/personalities';
-import { HOME_CENTER, HOME_RADIUS } from '../../data/worldAreas';
 import { growthStage, STAGE_LABEL } from '../genetics/GeneticTraits';
 import { nearestWalkable } from '../world/WorldManager';
 import { EGG_DEFINITIONS } from '../../data/eggDefinitions';
+import { relationshipMilestoneMessage, sanctuaryAnchor } from '../cozy/CozySimulation';
 
 export function worldCreatures(): Creature[] {
   const s = getSave();
   return s.creatureOrder.map((id) => s.creatures[id]).filter((c): c is Creature => !!c && c.named);
+}
+
+function recordRelationshipMilestones(
+  milestones: { aId: string; bId: string; level: RelationshipLevel }[],
+): void {
+  if (!milestones.length) return;
+  const s = getSave();
+  for (const m of milestones) {
+    const a = s.creatures[m.aId];
+    const b = s.creatures[m.bId];
+    if (!a || !b) continue;
+    const msg = relationshipMilestoneMessage(a.name, b.name, m.level);
+    if (!msg) continue;
+    pushToast({ title: `${m.level}!`, text: msg, tone: 'discovery', icon: 'heart' }, 3400);
+    addJournal({ kind: 'creature', title: `${a.name} & ${b.name}: ${m.level}`, text: msg, creatureId: a.id });
+  }
 }
 
 /** Make sure every named creature has a live agent in the world (and nothing else does). */
@@ -25,7 +41,7 @@ export function syncAgents(): void {
   for (const id of [...runtime.agents.keys()]) if (!valid.has(id)) runtime.agents.delete(id);
   for (const c of worldCreatures()) {
     if (!runtime.agents.has(c.id)) {
-      const [x, z] = nearestWalkable(c.position[0], c.position[1], 0.35, s.story.chapterId);
+      const [x, z] = nearestWalkable(c.position[0], c.position[1], 0.35, s.story.chapterId, s.mode);
       const a = makeAgent(c.id, x, z);
       if (c.id === s.leaderId) a.heading = s.world.heading;
       runtime.agents.set(c.id, a);
@@ -47,8 +63,9 @@ export function confirmName(creatureId: string, rawName: string): void {
     if (!d.creatureOrder.includes(creatureId)) d.creatureOrder.push(creatureId);
     if (d.eggs[cr.eggId]) d.eggs[cr.eggId].state = 'hatched';
     if (!d.leaderId) d.leaderId = creatureId;
-    // newcomers meet everyone present
-    for (const other of d.creatureOrder) if (other !== creatureId) addRelationship(d, other, creatureId, egg?.kind === 'offspring' && cr.parentIds?.includes(other) ? 30 : 8);
+    for (const other of d.creatureOrder) {
+      if (other !== creatureId) addRelationship(d, other, creatureId, egg?.kind === 'offspring' && cr.parentIds?.includes(other) ? 30 : 8);
+    }
   });
   syncAgents();
   const agent = runtime.agents.get(creatureId);
@@ -98,6 +115,7 @@ export function setLeader(id: string): void {
   updateSave((d) => {
     d.leaderId = id;
     d.creatures[id].staysHome = false;
+    d.creatures[id].followTargetId = null;
   });
   const a = runtime.agents.get(id);
   if (a) {
@@ -120,9 +138,66 @@ export function toggleStayHome(id: string): void {
   const s = getSave();
   if (id === s.leaderId || !s.habitat.established) return;
   updateSave((d) => {
-    if (d.creatures[id]) d.creatures[id].staysHome = !d.creatures[id].staysHome;
+    if (d.creatures[id]) {
+      d.creatures[id].staysHome = !d.creatures[id].staysHome;
+      if (d.creatures[id].staysHome) d.creatures[id].followTargetId = null;
+    }
   });
   requestSave();
+}
+
+export function setFollowTarget(creatureId: string, targetId: string | null): void {
+  const s = getSave();
+  const c = s.creatures[creatureId];
+  if (!c || creatureId === s.leaderId) return;
+  const resolved = targetId === creatureId ? null : targetId;
+  updateSave((d) => {
+    const cr = d.creatures[creatureId];
+    if (!cr) return;
+    cr.followTargetId = resolved;
+    if (resolved) cr.staysHome = false;
+  });
+  const a = runtime.agents.get(creatureId);
+  if (a) {
+    a.state = resolved ? 'following' : 'idle';
+    a.stateTime = 0;
+    a.target = null;
+    a.focus = null;
+    setEmote(a, resolved ? 'heart' : 'question', 1.8);
+  }
+  const targetName = resolved === 'leader' ? s.creatures[s.leaderId ?? '']?.name ?? 'Leader' : resolved ? s.creatures[resolved]?.name : null;
+  pushToast(
+    {
+      title: resolved ? `${c.name} is following ${targetName ?? 'along'}` : `${c.name} is roaming freely`,
+      tone: 'info',
+      icon: 'paw',
+    },
+    2000,
+  );
+  requestSave();
+}
+
+export function sendCreatureToRest(creatureId: string): void {
+  const s = getSave();
+  const c = s.creatures[creatureId];
+  const a = runtime.agents.get(creatureId);
+  if (!c || !a) return;
+  const beds = s.habitat.objects.filter((o) => o.itemId === 'moss_bed' || o.itemId === 'leaf_shelter' || o.itemId === 'fallen_log_bench');
+  const nearest = beds.sort((x, y) => Math.hypot(x.x - a.x, x.z - a.z) - Math.hypot(y.x - a.x, y.z - a.z))[0];
+  a.stateTime = 0;
+  if (nearest) {
+    a.state = 'walking';
+    a.target = [nearest.x, nearest.z];
+    a.focus = `rest:${nearest.uid}`;
+    setEmote(a, 'zzz', 2);
+  } else {
+    a.state = 'resting';
+    a.target = null;
+    a.focus = null;
+    a.nextDecision = 8;
+    setEmote(a, 'zzz', 2.5);
+  }
+  pushToast({ title: `${c.name} is curling up to rest`, tone: 'info', icon: 'moon' }, 2000);
 }
 
 const CARE = {
@@ -157,6 +232,7 @@ export function careAction(creatureId: string, action: 'pet' | 'play' | 'feed'):
     return false;
   }
   const fx = CARE[action];
+  const milestones: { aId: string; bId: string; level: RelationshipLevel }[] = [];
   updateSave((d) => {
     const cr = d.creatures[creatureId];
     cr.needs.happiness = Math.min(100, cr.needs.happiness + fx.happiness);
@@ -164,8 +240,12 @@ export function careAction(creatureId: string, action: 'pet' | 'play' | 'feed'):
     cr.needs.fullness = Math.max(5, Math.min(100, cr.needs.fullness + fx.fullness));
     cr.growth += fx.growth;
     if (action === 'feed') d.inventory.sweetberry -= 1;
-    if (leaderId && leaderId !== creatureId) addRelationship(d, leaderId, creatureId, fx.relationship);
+    if (leaderId && leaderId !== creatureId) {
+      const res = addRelationship(d, leaderId, creatureId, fx.relationship);
+      if (res.crossed) milestones.push({ aId: leaderId, bId: creatureId, level: res.nextLevel });
+    }
   });
+  recordRelationshipMilestones(milestones);
   const p = PERSONALITIES[c.personality];
   a.stateTime = 0;
   a.target = null;
@@ -215,6 +295,7 @@ export function restAtBed(bedX: number, bedZ: number): void {
     a.target = null;
     setEmote(a, 'zzz', 5);
   });
+  const milestones: { aId: string; bId: string; level: RelationshipLevel }[] = [];
   updateSave((d) => {
     for (const id of ids) {
       const cr = d.creatures[id];
@@ -223,8 +304,14 @@ export function restAtBed(bedX: number, bedZ: number): void {
       cr.needs.happiness = Math.min(100, cr.needs.happiness + 10);
       cr.growth += 4;
     }
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) addRelationship(d, ids[i], ids[j], 3);
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        const res = addRelationship(d, ids[i], ids[j], 3);
+        if (res.crossed) milestones.push({ aId: ids[i], bId: ids[j], level: res.nextLevel });
+      }
+    }
   });
+  recordRelationshipMilestones(milestones);
   window.setTimeout(() => updateUI({ fade: 0, caption: null }), 2200);
   updateUI({ caption: 'A cosy nap later…' });
   window.setTimeout(() => {
@@ -251,7 +338,10 @@ export function checkGrowthMilestone(id: string): void {
     const a = runtime.agents.get(id);
     if (a) {
       a.jump = 1;
-      setEmote(a, 'sparkle', 2.5);
+      a.state = 'celebrating';
+      a.stateTime = 0;
+      a.nextDecision = 2.4;
+      setEmote(a, 'sparkle', 2.8);
     }
     if (st === 'mature' && getSave().story.flags.lab_unlocked && !getSave().story.flags.first_mature_tip) {
       updateSave((d) => {
@@ -281,9 +371,18 @@ export function tickCreatures(dt: number): void {
   if (needsAccum < 2) return;
   const step = needsAccum;
   needsAccum = 0;
-  if (getUI().mode !== 'explore' && getUI().mode !== 'placing') return;
+  const mode = getUI().mode;
+  if (mode !== 'explore' && mode !== 'placing' && mode !== 'photo') return;
   const s = getSave();
-  const comforts = s.habitat.objects.filter((o) => o.itemId === 'moss_bed' || o.itemId === 'leaf_shelter' || o.itemId === 'pebble_lantern');
+  const anchor = sanctuaryAnchor(s);
+  const comforts = s.habitat.objects.filter(
+    (o) =>
+      o.itemId === 'moss_bed' ||
+      o.itemId === 'leaf_shelter' ||
+      o.itemId === 'pebble_lantern' ||
+      o.itemId === 'garden_pond' ||
+      o.itemId === 'fallen_log_bench',
+  );
   const pairs: [string, string, number][] = [];
   if (relAccum > 6) {
     relAccum = 0;
@@ -301,17 +400,22 @@ export function tickCreatures(dt: number): void {
         }
       }
   }
+  const milestones: { aId: string; bId: string; level: RelationshipLevel }[] = [];
   updateSave((d) => {
     for (const id of d.creatureOrder) {
       const c = d.creatures[id];
       if (!c?.named) continue;
       const a = runtime.agents.get(id);
-      const nearHome = !!a && d.habitat.established && Math.hypot(a.x - HOME_CENTER[0], a.z - HOME_CENTER[1]) < HOME_RADIUS + 1;
-      const nearComfort = !!a && comforts.some((o) => Math.hypot(a.x - o.x, a.z - o.z) < 2.2);
+      const nearHome = !!a && d.habitat.established && Math.hypot(a.x - anchor.center[0], a.z - anchor.center[1]) < anchor.radius + 1;
+      const nearComfort = !!a && comforts.some((o) => Math.hypot(a.x - o.x, a.z - o.z) < 2.4);
       c.needs = tickNeeds(c, a, step, nearHome, nearComfort);
       if (needsAverage(c.needs) > 50) c.growth = Math.min(160, c.growth + step * 0.02);
     }
-    for (const [a, b, v] of pairs) addRelationship(d, a, b, v);
+    for (const [a, b, v] of pairs) {
+      const res = addRelationship(d, a, b, v);
+      if (res.crossed) milestones.push({ aId: a, bId: b, level: res.nextLevel });
+    }
   });
+  recordRelationshipMilestones(milestones);
   for (const id of s.creatureOrder) checkGrowthMilestone(id);
 }

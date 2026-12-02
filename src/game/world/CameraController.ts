@@ -54,13 +54,24 @@ export function hatchCamera(t: number, egg: [number, number], baseYaw: number, p
   look.set(egg[0], gy + 0.32 + stage.emerge * 0.08, egg[1]);
 }
 
-/** Third-person follow camera. */
-export function followCamera(target: THREE.Vector3, yaw: number, pitch: number, distance: number, pos: THREE.Vector3, look: THREE.Vector3): void {
+/** Third-person follow camera with optional pan offset. */
+export function followCamera(
+  target: THREE.Vector3,
+  yaw: number,
+  pitch: number,
+  distance: number,
+  pos: THREE.Vector3,
+  look: THREE.Vector3,
+  panX = 0,
+  panZ = 0,
+): void {
+  const tx = target.x + panX;
+  const tz = target.z + panZ;
   const horiz = Math.cos(pitch) * distance;
-  pos.set(target.x - Math.sin(yaw) * horiz, target.y + Math.sin(pitch) * distance + 0.4, target.z - Math.cos(yaw) * horiz);
+  pos.set(tx - Math.sin(yaw) * horiz, target.y + Math.sin(pitch) * distance + 0.4, tz - Math.cos(yaw) * horiz);
   const minY = heightAt(pos.x, pos.z) + 0.4;
   if (pos.y < minY) pos.y = minY;
-  look.set(target.x, target.y + 0.45, target.z);
+  look.set(tx, target.y + 0.45, tz);
 }
 
 /** Points sampled along the opening glide (used to keep foliage out of the camera's face). */

@@ -1,11 +1,32 @@
-import { useEffect, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Genome } from '../../types/genetics';
 import type { EggAppearance } from '../../types/egg';
 import { animateCreature, buildCreature, disposeCreature } from '../models/CreatureModel';
 import { buildEgg } from '../models/EggModel';
 import { growthScale } from '../../game/genetics/GeneticTraits';
+import { isSoftwareGl, scheduleAfterDraw } from '../utils/webgl';
+
+function SoftwareGlPacer() {
+  const { gl, invalidate } = useThree();
+  const sw = useMemo(() => isSoftwareGl(), []);
+  const pendingRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!sw) return;
+    invalidate();
+    return () => {
+      pendingRef.current?.();
+      pendingRef.current = null;
+    };
+  }, [sw, invalidate]);
+  useFrame(() => {
+    if (!sw) return;
+    pendingRef.current?.();
+    pendingRef.current = scheduleAfterDraw(gl, () => invalidate(), 140);
+  });
+  return null;
+}
 
 function Turntable({ genome, growth }: { genome: Genome; growth: number }) {
   const rig = useMemo(() => buildCreature(genome, { castShadow: false }), [genome]);
@@ -21,12 +42,24 @@ function Turntable({ genome, growth }: { genome: Genome; growth: number }) {
 
 /** Small turntable preview of a creature, built from its genome. */
 export function CreaturePreview({ genome, growth = 100, height = 200 }: { genome: Genome; growth?: number; height?: number }) {
+  const sw = useMemo(() => isSoftwareGl(), []);
   return (
     <div className="preview-canvas" style={{ height }}>
-      <Canvas dpr={[1, 1.5]} camera={{ fov: 32, position: [0, 0.25, 2.1] }} gl={{ antialias: true, alpha: true }} onCreated={({ gl, camera }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; camera.lookAt(0, 0.0, 0); }}>
+      <Canvas
+        frameloop={sw ? 'demand' : 'always'}
+        dpr={sw ? [1, 1] : [1, 1.5]}
+        camera={{ fov: 32, position: [0, 0.25, 2.1] }}
+        gl={{ antialias: !sw, alpha: true }}
+        onCreated={({ gl, camera }) => {
+          gl.outputColorSpace = THREE.SRGBColorSpace;
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          camera.lookAt(0, 0.0, 0);
+        }}
+      >
         <hemisphereLight args={['#FFFFFF', '#B8DEC7', 1.6]} />
         <directionalLight position={[2, 3, 2]} intensity={1.8} />
         <Turntable genome={genome} growth={growth} />
+        <SoftwareGlPacer />
       </Canvas>
     </div>
   );
@@ -43,12 +76,24 @@ function EggSpin({ appearance }: { appearance: EggAppearance }) {
 }
 
 export function EggPreview({ appearance, height = 180 }: { appearance: EggAppearance; height?: number }) {
+  const sw = useMemo(() => isSoftwareGl(), []);
   return (
     <div className="preview-canvas" style={{ height }}>
-      <Canvas dpr={[1, 1.5]} camera={{ fov: 30, position: [0, 0.2, 2] }} gl={{ antialias: true, alpha: true }} onCreated={({ gl, camera }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; camera.lookAt(0, 0, 0); }}>
+      <Canvas
+        frameloop={sw ? 'demand' : 'always'}
+        dpr={sw ? [1, 1] : [1, 1.5]}
+        camera={{ fov: 30, position: [0, 0.2, 2] }}
+        gl={{ antialias: !sw, alpha: true }}
+        onCreated={({ gl, camera }) => {
+          gl.outputColorSpace = THREE.SRGBColorSpace;
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          camera.lookAt(0, 0, 0);
+        }}
+      >
         <hemisphereLight args={['#FFFFFF', '#F2CDBA', 1.4]} />
         <directionalLight position={[2, 3, 2]} intensity={1.6} />
         <EggSpin appearance={appearance} />
+        <SoftwareGlPacer />
       </Canvas>
     </div>
   );

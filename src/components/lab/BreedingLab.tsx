@@ -18,7 +18,13 @@ import { pushToast } from '../../game/core/GameState';
 
 export function BreedingLab() {
   const nav = useNavigate();
-  const unlocked = useGame((s) => !!s.save.story.flags.lab_unlocked);
+  const mode = useGame((s) => s.save.mode ?? 'story');
+  const sanctuaryName = useGame((s) => s.save.sanctuary?.name);
+  const unlocked = useGame((s) =>
+    s.save.mode === 'cozy'
+      ? !!s.save.story.flags.lab_unlocked || s.save.habitat.objects.some((o) => o.itemId === 'heart_nest')
+      : !!s.save.story.flags.lab_unlocked,
+  );
   const creatures = useGame((s) => s.save.creatureOrder.map((id) => s.save.creatures[id]).filter((c): c is Creature => !!c && c.named));
   const inv = useGame((s) => s.save.inventory);
   const pending = useGame(() => pendingOffspringEgg());
@@ -48,13 +54,14 @@ export function BreedingLab() {
     const egg = madeEgg ?? pending!;
     const pa = egg.parentIds ? getSave().creatures[egg.parentIds[0]] : null;
     const pb = egg.parentIds ? getSave().creatures[egg.parentIds[1]] : null;
+    const homeLabel = mode === 'cozy' ? (sanctuaryName ?? 'your sanctuary') : 'the Mossy Clearing';
     return (
       <Panel title="Breeding Lab" subtitle="Nursery" icon={<FlaskConical size={22} />} onClose={() => nav('/play')}>
         <div className="lab-made">
           <EggPreview appearance={egg.appearance} height={220} />
           <h3 className="lab-made-title">{madeEgg ? 'A new life is taking shape…' : 'An egg is waiting in the Heart Nest'}</h3>
           <p>
-            {pa?.name} and {pb?.name}'s egg rests in the Heart Nest in the Mossy Clearing. Walk there and help it hatch.
+            {pa?.name} and {pb?.name}'s egg rests in the Heart Nest in {homeLabel}. Walk there and help it hatch.
           </p>
           <Button variant="primary" size="lg" icon={<Egg size={18} />} onClick={() => nav('/play')}>
             Go to the Heart Nest

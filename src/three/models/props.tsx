@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { createRng } from '../../utils/random';
 import { mixHex } from '../../utils/color';
+import { isSoftwareGl } from '../utils/webgl';
 
 /** Shared, reusable prop pieces for the hand-authored landmarks. */
 
@@ -131,20 +132,44 @@ export function Nest({ position, radius = 0.55, moss = '#9CC27D', seed = 3, glow
   );
 }
 
+function createSmoothBoulderGeometry(): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(1, 2);
+  const pos = g.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const n = 1 + 0.12 * Math.sin(x * 3.1 + y * 2.3) * Math.cos(z * 2.9 - x * 1.4) + 0.06 * Math.cos(y * 4.2 + z * 3.7);
+    pos.setXYZ(i, x * n, y * n * (y < 0 ? 0.72 : 0.96), z * n);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 export function Rock({ position, scale = [1, 0.7, 1], color = '#B9B7AE', rotation = 0 }: { position: [number, number, number]; scale?: [number, number, number]; color?: string; rotation?: number }) {
+  const geo = useMemo(createSmoothBoulderGeometry, []);
   return (
-    <mesh position={position} scale={scale} rotation-y={rotation} castShadow receiveShadow>
-      <dodecahedronGeometry args={[1, 1]} />
-      <meshStandardMaterial color={color} roughness={0.92} flatShading />
+    <mesh geometry={geo} position={position} scale={scale} rotation-y={rotation} castShadow receiveShadow>
+      <meshStandardMaterial color={color} roughness={0.92} />
     </mesh>
   );
 }
 
 export function Crystal({ position, scale = 1, color = '#9FE7EA', rotation = [0, 0, 0] as [number, number, number] }: { position: [number, number, number]; scale?: number; color?: string; rotation?: [number, number, number] }) {
+  const sw = isSoftwareGl();
   return (
     <mesh position={position} rotation={rotation} scale={[0.35 * scale, 1.1 * scale, 0.35 * scale]} castShadow>
       <octahedronGeometry args={[1, 0]} />
-      <meshPhysicalMaterial color={color} roughness={0.08} transmission={0.55} thickness={0.6} emissive={color} emissiveIntensity={0.45} transparent opacity={0.92} />
+      <meshPhysicalMaterial
+        color={color}
+        roughness={0.12}
+        transmission={sw ? 0 : 0.55}
+        thickness={0.6}
+        emissive={color}
+        emissiveIntensity={0.45}
+        transparent
+        opacity={sw ? 0.78 : 0.92}
+      />
     </mesh>
   );
 }
