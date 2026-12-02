@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { MODEL_EXT } from '../models/kitProps';
 
 /**
  * Distant floating islands (Shuriken Studio sky-island kits) drifting beyond the meadow's hills —
@@ -16,7 +17,7 @@ const ISLANDS = [
 ];
 
 function Island({ file, pos, scale, rot, haze, bob }: (typeof ISLANDS)[number]) {
-  const { scene } = useGLTF(BASE + file);
+  const { scene } = useGLTF(BASE + file.replace('.glb', MODEL_EXT));
   const obj = useMemo(() => {
     const c = scene.clone(true);
     c.traverse((o) => {
@@ -57,4 +58,4 @@ export function SkyIslands() {
   );
 }
 
-for (const i of ISLANDS) useGLTF.preload(BASE + i.file);
+for (const i of ISLANDS) useGLTF.preload(BASE + i.file.replace('.glb', MODEL_EXT));

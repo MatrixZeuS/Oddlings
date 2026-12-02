@@ -7,6 +7,8 @@ import * as THREE from 'three';
  * Kenney names its materials (stone, woodBark, leafsGreen…) so each maps to one of ours.
  */
 const BASE = `${import.meta.env.BASE_URL}models/nature/`;
+/** Model file extension (hosted previews that cannot serve .glb use embedded glTF saved as .json). */
+export const MODEL_EXT: string = import.meta.env.VITE_MODEL_EXT || '.glb';
 export type KitName =
   | 'statue_obelisk' | 'statue_column' | 'statue_columnDamaged' | 'statue_ring' | 'statue_head'
   | 'bridge_woodRound' | 'path_stoneCircle' | 'stump_old' | 'stump_roundDetailed' | 'log_large' | 'log'
@@ -41,7 +43,7 @@ function paletteMaterial(name: string, tint?: string): THREE.MeshStandardMateria
 }
 
 export function kitUrl(name: KitName): string {
-  return `${BASE}${name}.glb`;
+  return `${BASE}${name}${MODEL_EXT}`;
 }
 
 /** A single recoloured kit prop. */
