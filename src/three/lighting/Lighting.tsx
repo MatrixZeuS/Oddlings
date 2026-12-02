@@ -4,89 +4,75 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { getSave } from '../../game/core/GameState';
 import { runtime } from '../../game/core/Runtime';
+import { sky, setHour, autoHour, HOUR_PRESETS } from '../painterly/timeOfDay';
 
-const SUN_DIR = new THREE.Vector3(-0.55, 0.78, -0.3).normalize();
-
-/** Soft ambient + warm directional sun whose shadow frustum follows the action. */
+/**
+ * Painted lighting driven by the sky keys: a warm sun whose shadow frustum follows the action, and a
+ * hemisphere light whose ground colour is the cool "shade" colour that every cel-shaded surface falls
+ * back to out of the sun. Also owns the time-of-day clock.
+ */
 export function Lighting({ shadows, mapSize }: { shadows: boolean; mapSize: number }) {
   const sun = useRef<THREE.DirectionalLight>(null);
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const amb = useRef<THREE.AmbientLight>(null);
   const target = useMemo(() => new THREE.Object3D(), []);
   const { scene, gl } = useThree();
+  const clock = useRef({ hour: -1 });
   useMemo(() => {
-    scene.fog = new THREE.Fog('#E3ECDF', 34, 120);
-    scene.background = new THREE.Color('#CFE4EE');
-    // soft image-based light so fur sheen, glossy eyes and crystals pick up reflections
+    scene.fog = new THREE.Fog(sky.fog.clone(), 40, 190);
+    scene.background = sky.horizon.clone();
     const pmrem = new THREE.PMREMGenerator(gl);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.18;
+    scene.environmentIntensity = 0.12;
     pmrem.dispose();
   }, [scene, gl]);
-  useFrame(() => {
+  useFrame(({ clock: c }, dt) => {
+    // ── time of day ──
+    const pref = getSave().settings.timeOfDay ?? 'auto';
+    const targetHour = pref === 'auto' ? autoHour(c.elapsedTime + 16 * 60 * 0.62) : HOUR_PRESETS[pref];
+    const cur = clock.current.hour < 0 ? targetHour : clock.current.hour + (targetHour - clock.current.hour) * Math.min(1, dt * 0.8);
+    clock.current.hour = cur;
+    setHour(cur);
+    // ── lights ──
     const s = getSave();
     const leader = s.leaderId ? runtime.agents.get(s.leaderId) : null;
-    const fx = leader?.x ?? 0;
-    const fz = leader?.z ?? 0;
-    // snap to texel-ish grid to reduce shimmering
-    const sx = Math.round(fx * 2) / 2;
-    const sz = Math.round(fz * 2) / 2;
+    const sx = Math.round((leader?.x ?? 0) * 2) / 2;
+    const sz = Math.round((leader?.z ?? 0) * 2) / 2;
     target.position.set(sx, 0, sz);
     if (sun.current) {
-      sun.current.position.set(sx + SUN_DIR.x * 40, SUN_DIR.y * 40, sz + SUN_DIR.z * 40);
+      sun.current.position.set(sx + sky.sunDir.x * 50, Math.max(6, sky.sunDir.y * 50), sz + sky.sunDir.z * 50);
       sun.current.target = target;
+      sun.current.color.copy(sky.sun);
+      sun.current.intensity = sky.sunIntensity;
     }
+    if (hemi.current) {
+      hemi.current.color.copy(sky.hemiSky);
+      hemi.current.groundColor.copy(sky.shade);
+    }
+    if (amb.current) amb.current.color.copy(sky.shade);
+    (scene.fog as THREE.Fog).color.copy(sky.fog);
+    (scene.background as THREE.Color).copy(sky.horizon);
   });
   return (
     <>
       <primitive object={target} />
-      <hemisphereLight args={['#E4F1FF', '#8FAE7E', 1.25]} />
-      <ambientLight intensity={0.18} color="#FFF4E6" />
+      <hemisphereLight ref={hemi} args={['#E4F1FF', '#7D8FB8', 0.9]} />
+      <ambientLight ref={amb} intensity={0.16} />
       <directionalLight
         ref={sun}
-        color="#FFF0D6"
-        intensity={2.4}
+        intensity={2.6}
         castShadow={shadows}
         shadow-mapSize={[mapSize, mapSize]}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
+        shadow-camera-left={-24}
+        shadow-camera-right={24}
+        shadow-camera-top={24}
+        shadow-camera-bottom={-24}
         shadow-camera-near={5}
-        shadow-camera-far={90}
+        shadow-camera-far={120}
         shadow-bias={-0.0006}
         shadow-normalBias={0.04}
-        shadow-radius={4}
+        shadow-radius={3}
       />
-      <SkyDome />
     </>
-  );
-}
-
-function SkyDome() {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        fog: false,
-        uniforms: {
-          top: { value: new THREE.Color('#8EC0E6') },
-          mid: { value: new THREE.Color('#CFE4EE') },
-          horizon: { value: new THREE.Color('#F7EEDC') },
-        },
-        vertexShader: `varying vec3 vPos; void main(){ vPos = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; varying vec3 vPos;
-          void main(){ float h = vPos.y; vec3 c = mix(horizon, mid, smoothstep(-0.02, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.7, h));
-          gl_FragColor = vec4(c, 1.0); }`,
-      }),
-    [],
-  );
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame(({ camera }) => {
-    if (ref.current) ref.current.position.copy(camera.position);
-  });
-  return (
-    <mesh ref={ref} material={mat} renderOrder={-1} frustumCulled={false}>
-      <sphereGeometry args={[180, 32, 16]} />
-    </mesh>
   );
 }

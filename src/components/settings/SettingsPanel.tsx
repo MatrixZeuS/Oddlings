@@ -6,7 +6,7 @@ import { onSettingsChanged, resetProgress, quitToTitle, importSave } from '../..
 import { saveService } from '../../services/saveService';
 import { saveNow, getLastSavedAt } from '../../game/core/autosave';
 import type { Settings } from '../../types/save';
-import { Settings as Cog, Download, Upload, Save, RotateCcw, LogOut, Volume2, Monitor, Gamepad2 } from 'lucide-react';
+import { Settings as Cog, Download, Upload, Save, RotateCcw, LogOut, Volume2, Monitor, Gamepad2, Sun } from 'lucide-react';
 
 export function SettingsPanel() {
   const nav = useNavigate();
@@ -63,8 +63,26 @@ export function SettingsPanel() {
             onChange={(v) => set('quality', v)}
             options={[
               { value: 'auto', label: 'Auto' },
+              { value: 'low', label: 'Low' },
+              { value: 'medium', label: 'Medium' },
               { value: 'high', label: 'High' },
-              { value: 'low', label: 'Battery saver' },
+            ]}
+          />
+          <label className="toggle">
+            <input type="checkbox" checked={st.paintFinish !== false} onChange={(e) => set('paintFinish', e.target.checked)} />
+            <span>Painted finish — brush filter and ink lines (P)</span>
+          </label>
+          <h4><Sun size={16} /> Time of day</h4>
+          <Segmented<Settings['timeOfDay']>
+            value={st.timeOfDay ?? 'auto'}
+            onChange={(v) => set('timeOfDay', v)}
+            options={[
+              { value: 'auto', label: 'Passing' },
+              { value: 'morning', label: 'Morning' },
+              { value: 'noon', label: 'Noon' },
+              { value: 'afternoon', label: 'Afternoon' },
+              { value: 'golden', label: 'Golden hour' },
+              { value: 'sunset', label: 'Sunset' },
             ]}
           />
           <h4><Gamepad2 size={16} /> Controls</h4>
@@ -82,7 +100,7 @@ export function SettingsPanel() {
           </label>
           <ul className="controls-help">
             <li><kbd>W A S D</kbd> / arrows — move · <kbd>Shift</kbd> — scamper</li>
-            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>Esc</kbd> — close</li>
+            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>Esc</kbd> — close · <kbd>P</kbd> — painted finish</li>
             <li>Drag — turn camera · Scroll / pinch — zoom</li>
           </ul>
         </section>

@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { getSave, useGame } from '../../game/core/GameState';
 import { runtime } from '../../game/core/Runtime';
 import { buildEgg, type EggModel } from '../models/EggModel';
-import { buildCreature, animateCreature, disposeCreature } from '../models/CreatureModel';
+import { buildCreature, animateCreature, disposeCreature, inkCreature } from '../models/CreatureModel';
+import { markInk, newInkGroup, unmarkInk } from '../painterly/ink';
 import { heightAt } from '../../game/world/WorldManager';
 import { hatchVisuals } from '../../game/eggs/HatchingEvents';
 import { growthScale } from '../../game/genetics/GeneticTraits';
@@ -32,7 +33,11 @@ function WorldEgg({ egg }: { egg: EggRecord }) {
   const model = useMemo(() => buildEgg(egg.appearance), [egg.appearance]);
   useEffect(() => {
     if (egg.state === 'hatched' || egg.state === 'hatching') model.setOpenedStatic();
-    return () => model.dispose();
+    markInk(model.shell, newInkGroup() + 1);
+    return () => {
+      unmarkInk(model.root);
+      model.dispose();
+    };
   }, [model, egg.state]);
   const y = heightAt(egg.position[0], egg.position[1]) + 0.04;
   useFrame(({ clock }, dt) => {
@@ -60,13 +65,17 @@ function HatchStage({ eggId }: { eggId: string }) {
     return { n, pos, vel };
   }, []);
   hatchBaseYaw = runtime.hatchYaw;
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const g = newInkGroup();
+    if (model) markInk(model.shell, g + 1);
+    if (rig) inkCreature(rig, newInkGroup());
+    return () => {
+      if (model) unmarkInk(model.root);
+      if (rig) unmarkInk(rig.root);
       model?.dispose();
       if (rig) disposeCreature(rig);
-    },
-    [model, rig],
-  );
+    };
+  }, [model, rig]);
   useFrame(({ clock }, dt) => {
     if (!model || !egg || !rig) return;
     const t = runtime.hatchTime;

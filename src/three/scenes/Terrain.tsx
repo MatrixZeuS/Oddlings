@@ -3,6 +3,8 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { heightAt, walkSd, POND, streamX, STREAM_RANGE, WORLD_BOUNDS } from '../../game/world/WorldManager';
 import { ZONES } from '../../data/worldAreas';
+import { paintGroundMaterial, paintUniforms } from '../painterly/strokes';
+import { sky } from '../painterly/timeOfDay';
 
 function smooth(a: number, b: number, x: number) {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -23,23 +25,27 @@ function pathDist(x: number, z: number): number {
 }
 
 const C = (h: string) => new THREE.Color(h);
-const GRASS_A = C('#9CC77F');
-const GRASS_B = C('#B7D58C');
-const GRASS_SHADE = C('#7FAF73');
-const HILL = C('#86AE72');
-const HILL_HIGH = C('#9AB58A');
-const PATH = C('#D9CBA3');
-const SAND = C('#E6D9B5');
-const GROVE = C('#6F9C7F');
-const CRYSTAL = C('#A9BFC4');
-const ANCIENT = C('#97A88E');
+// one shared palette (meadowGreen / meadowLight) so near ground, hills and far fields read as one picture
+const GRASS_A = C('#8DBE5E');
+const GRASS_B = C('#B4D46E');
+const GRASS_SHADE = C('#6FA35F');
+const HILL = C('#79A95E');
+const HILL_HIGH = C('#8FB36E');
+const PATH = C('#E0C99A');
+const SAND = C('#ECD9A8');
+const GROVE = C('#5E9377');
+const CRYSTAL = C('#9DB7C4');
+const ANCIENT = C('#8FA582');
 
 export function terrainColor(x: number, z: number, h: number, sd: number, out: THREE.Color): THREE.Color {
   const n = Math.sin(x * 0.45) * Math.cos(z * 0.37) * 0.5 + 0.5;
   out.copy(GRASS_A).lerp(GRASS_B, n * 0.7);
   // meadow sun patch
   const sun = Math.exp(-((x - 7) ** 2 + (z - 11) ** 2) / 40);
-  out.lerp(C('#C9DD8E'), sun * 0.5);
+  out.lerp(C('#C8DC74'), sun * 0.55);
+  // broad painted light & shade patches across the meadow
+  const wash = Math.sin(x * 0.09 + z * 0.05) * Math.cos(z * 0.08 - x * 0.03);
+  out.lerp(wash > 0 ? C('#B8D46A') : C('#6E9E58'), Math.abs(wash) * 0.35);
   // grove shade
   const grove = Math.exp(-((x + 27) ** 2 + (z - 38) ** 2) / 90);
   out.lerp(GROVE, grove * 0.75);
@@ -83,7 +89,7 @@ export function Terrain({ onGroundClick, onGroundMove, segments }: { onGroundCli
     g.computeVertexNormals();
     return g;
   }, [segments]);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), []);
+  const mat = useMemo(() => paintGroundMaterial(new THREE.MeshLambertMaterial({ vertexColors: true })), []);
   // A coarse, never-rendered copy of the terrain is used for pointer picking (much cheaper raycasts).
   const pick = useMemo(() => {
     const w = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX;
@@ -122,22 +128,35 @@ function Pond() {
     () =>
       new THREE.ShaderMaterial({
         transparent: true,
-        uniforms: { time: { value: 0 }, deep: { value: new THREE.Color('#6FB7C9') }, shallow: { value: new THREE.Color('#BFE3E6') } },
+        uniforms: { time: { value: 0 }, deep: { value: new THREE.Color('#3F8FB0') }, mid: { value: new THREE.Color('#6DBBC8') }, shallow: { value: new THREE.Color('#B9E4D8') }, skyCol: { value: sky.skyMid }, sunDir: { value: sky.sunDir } },
         vertexShader: waterVertex,
-        fragmentShader: `uniform float time; uniform vec3 deep; uniform vec3 shallow; varying vec2 vUv; varying vec3 vWorld;
+        fragmentShader: `uniform float time; uniform vec3 deep; uniform vec3 mid; uniform vec3 shallow; uniform vec3 skyCol; uniform vec3 sunDir; varying vec2 vUv; varying vec3 vWorld;
           void main(){
             float r = length(vUv - 0.5) * 2.0;
-            float rip = sin(vWorld.x*3.1 + time*1.3)*sin(vWorld.z*2.7 - time*1.1)*0.5+0.5;
-            vec3 c = mix(deep, shallow, smoothstep(0.35, 1.0, r));
-            c += vec3(1.0) * smoothstep(0.82, 1.0, rip) * 0.12;
-            float alpha = mix(0.88, 0.0, smoothstep(0.86, 1.0, r));
+            // painted colour bands from the deep middle to the bright shallows
+            vec3 c = mix(deep, mid, smoothstep(0.2, 0.55, r));
+            c = mix(c, shallow, smoothstep(0.62, 0.8, r));
+            // soft sky reflection on the far side
+            vec3 v = normalize(cameraPosition - vWorld);
+            float fres = pow(1.0 - max(v.y, 0.0), 3.0);
+            c = mix(c, skyCol, fres * 0.45);
+            // stylised glints: elongated wavelets catching the sun
+            float w = sin(vWorld.x * 2.2 + sin(vWorld.z * 1.3 + time * 0.7) * 1.4 + time * 0.9) * sin(vWorld.z * 3.1 - time * 0.6);
+            float glint = smoothstep(0.86, 0.95, w) * (0.5 + 0.5 * max(0.0, sunDir.y));
+            c = mix(c, vec3(1.0), glint * 0.55);
+            // shoreline foam ring that breathes slowly
+            float foam = smoothstep(0.78, 0.84, r + sin(atan(vUv.y - 0.5, vUv.x - 0.5) * 9.0 + time * 0.8) * 0.012) * (1.0 - smoothstep(0.86, 0.92, r));
+            c = mix(c, vec3(0.97, 0.99, 0.96), foam * 0.75);
+            float alpha = mix(0.94, 0.0, smoothstep(0.9, 1.0, r));
             gl_FragColor = vec4(c, alpha);
+            #include <colorspace_fragment>
           }`,
       }),
     [],
   );
   useFrame((_, dt) => {
     mat.uniforms.time.value += dt;
+    paintUniforms.uTime.value += dt;
   });
   return (
     <group position={[POND.x, POND.level, POND.z]}>
@@ -213,8 +232,10 @@ function Stream() {
         void main(){
           float edge = smoothstep(0.0, 0.3, vUv.x) * smoothstep(1.0, 0.7, vUv.x);
           float flow = sin(vUv.y*6.0 - time*3.0 + sin(vUv.x*9.0)*0.8)*0.5+0.5;
-          vec3 c = mix(vec3(0.55,0.78,0.84), vec3(0.86,0.95,0.96), flow*0.5 + (1.0-edge)*0.4);
-          gl_FragColor = vec4(c, edge*0.85);
+          vec3 c = mix(vec3(0.27,0.6,0.7), vec3(0.62,0.86,0.86), flow*0.45 + (1.0-edge)*0.55);
+          c = mix(c, vec3(1.0), smoothstep(0.9, 0.98, flow) * edge * 0.45);
+          gl_FragColor = vec4(c, edge*0.9);
+          #include <colorspace_fragment>
         }`,
     });
     return { geometry: g, mat: m };

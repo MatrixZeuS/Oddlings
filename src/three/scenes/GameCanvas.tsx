@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
@@ -18,24 +18,22 @@ import { confirmPlacement } from '../../game/habitat/HabitatBuilder';
 import { heightAt, isWalkable } from '../../game/world/WorldManager';
 import { softDotTexture } from '../materials/textures';
 import { PostFX } from './PostFX';
+import { qualityProfile, resolveQuality } from '../painterly/quality';
+import { PainterlySky } from '../painterly/PainterlySky';
 import { SkyIslands } from './SkyIslands';
-
-export function detectLowEnd(): boolean {
-  if (typeof window === 'undefined') return false;
-  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-  return coarse || window.innerWidth < 820 || (navigator.hardwareConcurrency ?? 8) <= 4;
-}
 
 export function GameCanvas() {
   const quality = useGame((s) => s.save.settings.quality);
-  const low = quality === 'low' || (quality === 'auto' && detectLowEnd());
+  const profile = useMemo(() => qualityProfile(resolveQuality(quality)), [quality]);
+  const low = profile.level === 'low';
   runtime.lowQuality = low;
-  const [dprCap, setDprCap] = useState(low ? 1.25 : 2);
+  const [dprCap, setDprCap] = useState(profile.dpr);
+  useEffect(() => setDprCap(profile.dpr), [profile.dpr]);
   const dpr = useMemo<[number, number]>(() => [1, Math.min(dprCap, window.devicePixelRatio || 1)], [dprCap]);
   return (
     <Canvas
       className="game-canvas"
-      shadows={!low ? { type: THREE.PCFSoftShadowMap } : false}
+      shadows={profile.shadows ? { type: THREE.PCFShadowMap } : false}
       dpr={dpr}
       gl={{ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false }}
       camera={{ fov: 50, near: 0.05, far: 400, position: [-5.6, 0.55, -9.4] }}
@@ -44,12 +42,13 @@ export function GameCanvas() {
         gl.toneMappingExposure = 1.05;
       }}
     >
-      <PerformanceMonitor onDecline={() => setDprCap((d) => Math.max(1, d - 0.25))} onIncline={() => setDprCap((d) => Math.min(low ? 1.5 : 2, d + 0.25))} />
+      <PerformanceMonitor onDecline={() => setDprCap((d) => Math.max(1, d - 0.25))} onIncline={() => setDprCap((d) => Math.min(profile.dpr, d + 0.25))} />
       <Suspense fallback={null}>
-        <Lighting shadows={!low} mapSize={low ? 1024 : 2048} />
-        <Terrain segments={low ? 140 : 230} onGroundClick={onGroundClick} onGroundMove={onGroundMove} />
+        <Lighting shadows={profile.shadows} mapSize={profile.shadowMap} />
+        <PainterlySky clouds={profile.clouds} />
+        <Terrain segments={profile.terrainSegments} onGroundClick={onGroundClick} onGroundMove={onGroundMove} />
         <Suspense fallback={null}>
-          <Vegetation density={low ? 0.4 : 1} />
+          <Vegetation density={profile.foliage} />
         </Suspense>
         <Suspense fallback={null}>
           <Landmarks />
@@ -63,13 +62,13 @@ export function GameCanvas() {
         <CreaturesLayer />
         <GlowTrail />
         <GuideBeacon />
-        <AmbientParticles count={low ? 60 : 160} />
+        <AmbientParticles count={profile.particles} />
         <Fireflies center={[-27, 38]} radius={8} count={low ? 20 : 45} color="#C9B6FF" />
         <Fireflies center={[35, 50]} radius={7} count={low ? 14 : 30} color="#9FF5FF" />
         <Fireflies center={[-22, 62]} radius={7} count={low ? 12 : 24} color="#FFD58A" />
         <ClickMarker />
         <GameLoopAndCamera />
-        {!low && <PostFX />}
+        {profile.post && <PostFX profile={profile} />}
       </Suspense>
     </Canvas>
   );

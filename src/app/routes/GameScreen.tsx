@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { getUI, updateUI, useGame } from '../../game/core/GameState';
+import { getUI, updateSave, updateUI, useGame } from '../../game/core/GameState';
 import { runtime } from '../../game/core/Runtime';
 import { GameCanvas } from '../../three/scenes/GameCanvas';
 import { TopBar } from '../../components/hud/TopBar';
@@ -19,7 +19,7 @@ import { PlacementBar } from '../../components/hud/PlacementBar';
 import { attachKeyboard } from '../../game/world/MovementController';
 import { cancelPlacing, rotatePlacement } from '../../game/habitat/HabitatBuilder';
 import { closeDialog, pump } from '../../game/story/StoryPresenter';
-import { saveNow } from '../../game/core/autosave';
+import { requestSave, saveNow } from '../../game/core/autosave';
 import { continueGame } from '../../game/core/GameManager';
 import { audio } from '../../services/audioService';
 
@@ -70,6 +70,12 @@ export function GameScreen() {
           else if (ui.mode === 'explore') nav('/play/settings');
         },
         onRotateItem: () => getUI().mode === 'placing' && rotatePlacement(),
+        onTogglePaint: () => {
+          updateSave((d) => {
+            d.settings.paintFinish = d.settings.paintFinish === false;
+          });
+          requestSave();
+        },
       }),
     [nav],
   );

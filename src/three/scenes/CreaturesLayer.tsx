@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getSave, useGame } from '../../game/core/GameState';
 import { runtime } from '../../game/core/Runtime';
-import { animateCreature, buildCreature, disposeCreature } from '../models/CreatureModel';
+import { animateCreature, buildCreature, disposeCreature, inkCreature } from '../models/CreatureModel';
+import { newInkGroup, unmarkInk } from '../painterly/ink';
 import { growthScale } from '../../game/genetics/GeneticTraits';
 import type { Genome } from '../../types/genetics';
 
@@ -23,7 +24,13 @@ function CreatureActor({ id }: { id: string }) {
   const genomeKey = useGame((s) => JSON.stringify(s.save.creatures[id]?.genome ?? null));
   const isLeader = useGame((s) => s.save.leaderId === id);
   const rig = useMemo(() => buildCreature(JSON.parse(genomeKey) as Genome), [genomeKey]);
-  useEffect(() => () => disposeCreature(rig), [rig]);
+  useEffect(() => {
+    inkCreature(rig, newInkGroup());
+    return () => {
+      unmarkInk(rig.root);
+      disposeCreature(rig);
+    };
+  }, [rig]);
   const ring = useRef<THREE.Mesh>(null);
   useFrame(({ clock }, dt) => {
     const a = runtime.agents.get(id);
