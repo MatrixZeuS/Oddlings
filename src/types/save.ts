@@ -59,7 +59,11 @@ export interface Settings {
   music: number;
   ambience: number;
   sfx: number;
-  quality: 'auto' | 'high' | 'low';
+  quality: 'auto' | 'high' | 'medium' | 'low';
+  /** painted time of day: a fixed preset or the slow automatic cycle */
+  timeOfDay: 'auto' | 'morning' | 'noon' | 'afternoon' | 'golden' | 'sunset';
+  /** the painterly finish (brush filter + ink lines) */
+  paintFinish: boolean;
   clickToMove: boolean;
   invertCamera: boolean;
   showHints: boolean;

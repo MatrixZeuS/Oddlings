@@ -12,6 +12,8 @@ export const DEFAULT_SETTINGS: Settings = {
   ambience: 0.6,
   sfx: 0.8,
   quality: 'auto',
+  timeOfDay: 'auto',
+  paintFinish: true,
   clickToMove: true,
   invertCamera: false,
   showHints: true,

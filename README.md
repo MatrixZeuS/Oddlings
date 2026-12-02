@@ -20,6 +20,29 @@ Keep models/leafy-sprout-blob/model.glb.import in the Godot project. Its tested 
 
 ## Matching creatures
 
+## Painterly world (graphics settings)
+
+The world is rendered as a hand-painted fantasy film. All modules live in `src/three/painterly/`:
+
+| Module | What it does |
+|---|---|
+| `celShading.ts` | Global soft two-band cel shading (patches three's lambert/physical light chunks) + softened shadow edges |
+| `timeOfDay.ts` | Morning / Noon / Afternoon / Golden hour / Sunset keys; "Passing" mode drifts slowly through the day |
+| `PainterlySky.tsx`, `backdropPainter.ts` | Gradient sky dome with sun glow, faceted sun-lit mountains, three hazy foothill ranks, soft cumulus |
+| `strokes.ts` | Brush-stroke texture on terrain (follows slope, fades with distance) + drifting cloud shadows |
+| `ink.ts`, `PaintFrame.ts` | Object-ID ink outlines (creatures, eggs, landmarks) and a depth-aware Kuwahara paint filter that skips the sky and keeps faces crisp |
+| `quality.ts` | Low / Medium / High / Auto presets |
+
+Vegetation uses rounded crown normals, tip-gradient grass and flower drifts; water uses banded colour with fresnel sky and foam.
+
+**Presets** (Settings → Graphics): *High* — Kuwahara r3, ink, AO, bloom, DoF in cinematics, 2048 shadows, full foliage.
+*Medium* — Kuwahara r2, ink, bloom, 1024 shadows, 70% foliage. *Low* — no post-processing or shadows, 40% foliage
+(cel shading, painted sky and brush terrain stay on). Press **P** to toggle the painted finish; time of day is in Settings.
+
+**Note on Painted Valley:** its source (patch.gg/blendi/painted-valley) could not be downloaded from the build environment
+(HTTP 403), so no code from it is included. The techniques it describes — Kuwahara paint filter, line-ID ink, cel bands,
+layered painted backdrops, stylised water — were reimplemented here from scratch for three.js 0.187 / R3F 9.
+
 Leafy is free: https://ritzman99.itch.io/enchanted-wilds-fantasy-monsters#demo
 Optional paid monster pack: https://ritzman99.itch.io/enchanted-wilds-fantasy-monsters#purchase
 The paid pack costs $4.99 and contains eight creatures including Leafy, 99 animation clips and editable Blender sources. It is a separate purchase. No paid purchase is needed to use any of these twelve forest props or the included Leafy demo.

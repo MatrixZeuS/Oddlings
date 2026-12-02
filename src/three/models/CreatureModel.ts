@@ -3,6 +3,7 @@ import type { Genome } from '../../types/genetics';
 import type { BehaviorState } from '../../types/creature';
 import { emoteTexture, softDotTexture, type EmoteIcon } from '../materials/textures';
 import { coatTexture } from '../materials/creatureTextures';
+import { markInk } from '../painterly/ink';
 import { mixHex } from '../../utils/color';
 import { BODY_TYPES } from '../../data/creatureTypes';
 
@@ -551,6 +552,7 @@ export function buildCreature(g: Genome, opts: { castShadow?: boolean } = {}): C
   const shadow = new THREE.Mesh(cachedGeo('shadowplane', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), shadowMat);
   shadow.scale.set(0.55, 1, isLong ? 0.75 : 0.55);
   shadow.position.y = 0.01;
+  shadow.userData.noInk = true;
   root.add(shadow);
 
   if (g.special.includes('glow') || g.pattern === 'glowmarks' || g.pattern === 'starfreckles') {
@@ -720,4 +722,15 @@ export function animateCreature(rig: CreatureRig, a: AnimParams): void {
   const pop = want ? 1 + Math.sin(t * 6) * 0.05 : 1;
   rig.emote.scale.setScalar(Math.max(0.0001, rig.emoteScale * pop));
   rig.emote.position.y = rig.height + 0.32 + Math.sin(t * 2) * 0.02 + jumpY;
+}
+
+/** Give a creature's parts their own ink line ids (lines appear where head meets body, around ears, eyes…). */
+export function inkCreature(rig: CreatureRig, base: number): void {
+  markInk(rig.root, base + 1);
+  markInk(rig.head, base + 2);
+  for (const e of rig.ears) markInk(e, base + 3);
+  for (const t of rig.tails) markInk(t, base + 4);
+  for (const e of rig.eyes) markInk(e, base + 5);
+  for (const f of rig.feet) markInk(f, base + 6);
+  for (const w of rig.wings) markInk(w, base + 7);
 }

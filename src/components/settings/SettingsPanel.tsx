@@ -67,8 +67,26 @@ export function SettingsPanel() {
             onChange={(v) => set('quality', v)}
             options={[
               { value: 'auto', label: 'Auto' },
+              { value: 'low', label: 'Low' },
+              { value: 'medium', label: 'Medium' },
               { value: 'high', label: 'High' },
-              { value: 'low', label: 'Battery saver' },
+            ]}
+          />
+          <label className="toggle">
+            <input type="checkbox" checked={st.paintFinish !== false} onChange={(e) => set('paintFinish', e.target.checked)} />
+            <span>Painted finish — brush filter and ink lines (P)</span>
+          </label>
+          <h4><Sun size={16} /> Time of day</h4>
+          <Segmented<Settings['timeOfDay']>
+            value={st.timeOfDay ?? 'auto'}
+            onChange={(v) => set('timeOfDay', v)}
+            options={[
+              { value: 'auto', label: 'Passing' },
+              { value: 'morning', label: 'Morning' },
+              { value: 'noon', label: 'Noon' },
+              { value: 'afternoon', label: 'Afternoon' },
+              { value: 'golden', label: 'Golden hour' },
+              { value: 'sunset', label: 'Sunset' },
             ]}
           />
           <label className="toggle">
@@ -95,6 +113,7 @@ export function SettingsPanel() {
           </label>
           <ul className="controls-help">
             <li><kbd>W A S D</kbd> / arrows — move · <kbd>Shift</kbd> — scamper</li>
+            <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>Esc</kbd> — close · <kbd>P</kbd> — painted finish</li>
             <li><kbd>E</kbd> / <kbd>Space</kbd> — interact · <kbd>P</kbd> / <kbd>Esc</kbd> — pause · <kbd>M</kbd> — mute</li>
             <li>Drag — turn camera · Scroll / pinch — zoom</li>
           </ul>
